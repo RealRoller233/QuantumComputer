@@ -198,5 +198,3 @@ git log --oneline -5       # 看最近5条提交
 
 有问题先在群里问，不要直接改 main。
 ```
-
-保存时注意文件名用 `START.md`（你消息里写的是 start.md，GitHub 上大写更醒目，不影响使用）。如果你们仓库已经有 README，可以在 README 里加一行：`新手先看 [START.md](START.md)`。

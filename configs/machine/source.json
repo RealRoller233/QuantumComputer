@@ -1,0 +1,43 @@
+{
+  "source": "Illustrative ballistic cold-source, gravity and finite apertures; empirical 3D MOT capture cutoff and uncalibrated tweezer loading coefficient",
+  "source_xyz_m": [
+    0,
+    -0.4,
+    0
+  ],
+  "science_xyz_m": [
+    0,
+    0,
+    0
+  ],
+  "tube_faces_y_m": [
+    -0.352,
+    -0.058
+  ],
+  "tube_radius_m": 0.002,
+  "source_sigma_m": 0.0004,
+  "speed_y_m_s": 14,
+  "speed_sigma_m_s": 3,
+  "transverse_sigma_m_s": 0.071,
+  "bore_samples": 65,
+  "samples": 16384,
+  "mot_radius_m": 0.006,
+  "capture_speed_m_s": 20,
+  "mot_loss_hz": 1.3,
+  "source_flux_s": 50000000.0,
+  "per_mot_atom_capture": 1.8e-07,
+  "hardware": {
+    "source_cell_m": [
+      0.068,
+      0.082,
+      0.062
+    ],
+    "science_cell_m": [
+      0.055,
+      0.056,
+      0.023
+    ],
+    "tube_outer_radius_m": 0.014,
+    "viewport_outer_radius_m": 0.021
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "source": "87Rb level topology from Bluvstein et al. and Evered et al.; effective 3 MHz and positive scalar blockade calibrated by assumption, square-pulse reference, no dissipation",
+  "states": {
+    "zero": "5S1/2 F=1 mF=0",
+    "one": "5S1/2 F=2 mF=0",
+    "intermediate": "6P3/2 effective eliminated manifold",
+    "rydberg": "53S1/2 effective level"
+  },
+  "beams": [
+    "blue420",
+    "infrared1013"
+  ],
+  "reference_irradiance_w_m2": [
+    22104853.207207683,
+    84882636.31567751
+  ],
+  "reference_omega_rad_s": 18849555.92153876,
+  "reference_blockade_radius_m": 4.3e-06,
+  "detuning_rad_s": 0,
+  "addressing": {
+    "beam_id": "spectator_address",
+    "peak_shift_rad_s": 282743338.8230814,
+    "site_foci_m": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        3.4e-06,
+        0,
+        0
+      ]
+    ],
+    "source": "Proposed spectator light-shift scheme; 45 MHz and 1.1 um waist are uncalibrated design inputs",
+    "reference_power_w": 0.001
+  }
+}

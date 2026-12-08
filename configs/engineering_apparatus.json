@@ -1,0 +1,16 @@
+{
+  "machine": "machine/paper_machine.json",
+  "physics": "knobs/physics.json",
+  "precision": "knobs/precision.json",
+  "threads": "knobs/threads.json",
+  "output": "knobs/output.json",
+  "field": "../examples/foundation/field.json",
+  "preparation": "../examples/foundation/preparation.json",
+  "arrival": "../examples/foundation/arrival.json",
+  "gate": "../examples/foundation/paper_gate.json",
+  "control": "../examples/foundation/paper_control.json",
+  "bell": "../examples/foundation/bell.json",
+  "geometry": "machine/engineering_geometry.json",
+  "rydberg": "machine/addressed_rydberg.json",
+  "transport": "machine/thermal_transport.json"
+}

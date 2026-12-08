@@ -1,0 +1,35 @@
+{
+  "source": "computed cold-center transport at CZ start",
+  "success": true,
+  "reason": null,
+  "atoms": [
+    {
+      "atom_id": "a0",
+      "xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "velocity_m_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "residual_phase_rad": 0
+    },
+    {
+      "atom_id": "a1",
+      "xyz_m": [
+        3.399250441706049e-06,
+        0.0,
+        0.0
+      ],
+      "velocity_m_s": [
+        0.00029049448056575014,
+        -0.0,
+        -0.0
+      ],
+      "residual_phase_rad": 0
+    }
+  ]
+}

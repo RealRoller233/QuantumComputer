@@ -1,0 +1,144 @@
+{
+  "run_id": "paper-apparatus",
+  "validation": "physical_validation_pending",
+  "scope": "configured_physics_reference",
+  "full_process_success_rate": 0.71245,
+  "readout": {
+    "model": {
+      "load_per_atom": 0.9,
+      "transport_survival_per_atom": 0.98,
+      "readout_survival_per_atom": 0.99,
+      "readout_flip_per_atom": 0.02,
+      "source": "independent Bernoulli demo assumptions"
+    },
+    "observed_z": {
+      "00": 7318,
+      "01": 315,
+      "10": 534,
+      "11": 6931
+    },
+    "loss_count": 332
+  },
+  "fields": {
+    "source": "Layout topology guided by Bluvstein et al., Nature 626 (2024), Extended Data Fig. 1a. Dimensions, beam profiles, optical power and coil geometry are local reference assumptions.",
+    "validation": "physical_validation_pending",
+    "intensity_unit": "W/m^2",
+    "magnetic_unit": "T",
+    "frame": "lab_xyz_m",
+    "gate_event_ref": "cz-001",
+    "gate_site_fields": {
+      "a0": {
+        "x_m": 0.0,
+        "y_m": 0.0,
+        "z_m": 0.0,
+        "bx_t": -2.5798807534727075e-20,
+        "by_t": 1.2967404927621828e-19,
+        "bz_t": 0.0,
+        "mot_x_m": 596.8310365946076,
+        "mot_x_p": 596.8310365946076,
+        "mot_y_m": 596.8310365946076,
+        "mot_y_p": 596.8310365946076,
+        "mot_z_m": 596.8310365946076,
+        "mot_z_p": 596.8310365946076,
+        "blue420": 22104853.207207683,
+        "infrared1013": 84882636.31567751,
+        "global_raman": 1909.8593171027442,
+        "local_imaging": 63661.97723675814,
+        "local_raman": 31830988.61837907,
+        "static_slm": 6287602690.050187,
+        "moving_aod": 0.002525378890443686
+      },
+      "a1": {
+        "x_m": 3.4e-06,
+        "y_m": 0.0,
+        "z_m": 0.0,
+        "bx_t": -1.197154161731496e-07,
+        "by_t": -1.1546319456101627e-20,
+        "bz_t": 0.0,
+        "mot_x_m": 596.8310365946057,
+        "mot_x_p": 596.8310365946057,
+        "mot_y_m": 596.8301741743828,
+        "mot_y_p": 596.8301741743828,
+        "mot_z_m": 596.8301741743828,
+        "mot_z_p": 596.8301741743828,
+        "blue420": 22104632.957676202,
+        "infrared1013": 84880621.10483101,
+        "global_raman": 1909.8593171013304,
+        "local_imaging": 63661.976783101345,
+        "local_raman": 98316.86500826254,
+        "static_slm": 0.002525378889878794,
+        "moving_aod": 6287602690.050187
+      }
+    },
+    "mot_origin": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "z_m": 0.0,
+      "bx_t": -2.5798807534727075e-20,
+      "by_t": 1.2967404927621828e-19,
+      "bz_t": 0.0,
+      "mot_x_m": 596.8310365946076,
+      "mot_x_p": 596.8310365946076,
+      "mot_y_m": 596.8310365946076,
+      "mot_y_p": 596.8310365946076,
+      "mot_z_m": 596.8310365946076,
+      "mot_z_p": 596.8310365946076,
+      "blue420": 22104853.207207683,
+      "infrared1013": 84882636.31567751,
+      "global_raman": 1909.8593171027442,
+      "local_imaging": 63661.97723675814,
+      "local_raman": 31830988.61837907,
+      "static_slm": 6287602690.050187,
+      "moving_aod": 0.002525378890443686
+    },
+    "mot_axial_gradient_t_m": 0.07041152303952992,
+    "field_files": [
+      "ray_paths.json",
+      "field_xz.csv",
+      "focal_xy.csv"
+    ]
+  },
+  "status": "completed",
+  "qec_status": "pending_validated_noise_mapping",
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 3839,
+      "rearrangement_failed": 0,
+      "transport_loss": 656,
+      "readout_loss": 332,
+      "correct_parity": 14249,
+      "wrong_parity": 849,
+      "gate_leakage": 75
+    },
+    "observed_z": {
+      "00": 7318,
+      "01": 315,
+      "10": 534,
+      "11": 6931
+    },
+    "full_process_success_rate": 0.71245,
+    "full_success": {
+      "successes": 14249,
+      "total": 20000,
+      "rate": 0.71245,
+      "wilson95": [
+        0.7061367916666689,
+        0.7186816122130922
+      ]
+    },
+    "conditional_success": {
+      "successes": 14249,
+      "total": 15098,
+      "rate": 0.9437673864087959,
+      "wilson95": [
+        0.9399785972901099,
+        0.9473304131069843
+      ]
+    },
+    "logical_survival": 0.9946033280065225,
+    "fidelity": 0.9755106902670394,
+    "xx": 0.9673475870582979,
+    "success_definition": "both atoms retained and observed Z parity even"
+  }
+}

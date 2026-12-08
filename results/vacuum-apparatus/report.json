@@ -1,0 +1,540 @@
+{
+  "run_id": "vacuum-apparatus",
+  "validation": "physical_validation_pending",
+  "scope": "configured_physics_reference",
+  "full_process_success_rate": 0.0043,
+  "readout": {
+    "model": {
+      "load_per_atom": 0.0672802434048984,
+      "transport_survival_per_atom": 0.98,
+      "readout_survival_per_atom": 0.99,
+      "readout_flip_per_atom": 0.02,
+      "source": "independent Bernoulli demo assumptions"
+    },
+    "observed_z": {
+      "00": 36,
+      "01": 2,
+      "10": 2,
+      "11": 50
+    },
+    "loss_count": 1
+  },
+  "transport": {
+    "event_ref": "move-001",
+    "gate_event_ref": "cz-001",
+    "source": "Illustrative trap depth, cold-center initial conditions, straight minimum-jerk transport",
+    "atoms": {
+      "a0": {
+        "path_length_m": 0.0,
+        "energy_above_bottom_k": 0.0,
+        "waist_m": 9e-07,
+        "depth_k": 0.0007,
+        "trap_frequency_hz": 91525.24554655084,
+        "peak_lag_m": 0.0,
+        "gate_offset_m": 0.0,
+        "gate_speed_m_s": 0.0,
+        "thermal_reference": {
+          "temperature_k": 5e-06,
+          "samples": 2048,
+          "initially_bound": 2048,
+          "retained": 2048,
+          "offset_rms_m": 3.8225630209552684e-08,
+          "velocity_rms_m_s": 0.021656657962518474
+        }
+      },
+      "a1": {
+        "path_length_m": 2.6e-06,
+        "energy_above_bottom_k": 1.4121159761656838e-09,
+        "waist_m": 9e-07,
+        "depth_k": 0.0007,
+        "trap_frequency_hz": 91525.24554655084,
+        "peak_lag_m": 5.408431207023501e-09,
+        "gate_offset_m": 7.495582939511788e-10,
+        "gate_speed_m_s": -0.00029049448056575014,
+        "thermal_reference": {
+          "temperature_k": 5e-06,
+          "samples": 2048,
+          "initially_bound": 2048,
+          "retained": 2048,
+          "offset_rms_m": 3.7756837593550744e-08,
+          "velocity_rms_m_s": 0.02174714434051746
+        }
+      }
+    },
+    "gate_time_s": 0.1201002,
+    "travel_duration_s": 0.0001
+  },
+  "fields": {
+    "source": "Paper-inspired optical routing in nominal bench envelope. Table, posts, dimensions and powers are conceptual; not derived from the paper.",
+    "validation": "physical_validation_pending",
+    "intensity_unit": "W/m^2",
+    "magnetic_unit": "T",
+    "frame": "lab_xyz_m",
+    "gate_event_ref": "cz-001",
+    "gate_site_fields": {
+      "a0": {
+        "x_m": 0.0,
+        "y_m": 0.0,
+        "z_m": 0.0,
+        "bx_t": -2.5798807534727075e-20,
+        "by_t": 1.2967404927621828e-19,
+        "bz_t": 0.0,
+        "mot_x_m": 596.8310365946076,
+        "mot_x_p": 596.8310365946076,
+        "mot_y_m": 596.8310365946076,
+        "mot_y_p": 596.8310365946076,
+        "mot_z_m": 596.8310365946076,
+        "mot_z_p": 596.8310365946076,
+        "blue420": 22104853.207207683,
+        "infrared1013": 84882636.31567751,
+        "global_raman": 1909.8593171027442,
+        "local_imaging": 63661.97723675814,
+        "local_raman": 31830988.61837907,
+        "static_slm": 6287602690.050187,
+        "moving_aod": 0.002525378890443686
+      },
+      "a1": {
+        "x_m": 3.399250441706049e-06,
+        "y_m": 0.0,
+        "z_m": 0.0,
+        "bx_t": -1.1968902391336345e-07,
+        "by_t": 1.234568003383174e-19,
+        "bz_t": 0.0,
+        "mot_x_m": 596.8310365946057,
+        "mot_x_p": 596.8310365946057,
+        "mot_y_m": 596.8301745545959,
+        "mot_y_p": 596.8301745545959,
+        "mot_z_m": 596.8301745545959,
+        "mot_z_p": 596.8301745545959,
+        "blue420": 22104633.054776214,
+        "infrared1013": 84880621.993252,
+        "global_raman": 1909.859317101331,
+        "local_imaging": 63661.976783301354,
+        "local_raman": 98567.71721988158,
+        "static_slm": 0.002557358515505305,
+        "moving_aod": 6287593967.557888
+      }
+    },
+    "beam_paths": {
+      "mot_x_m": {
+        "vertices_m": [
+          [
+            0.04,
+            -0.0,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07,
+        "waist_m": 0.004,
+        "power_w": 0.015
+      },
+      "mot_x_p": {
+        "vertices_m": [
+          [
+            -0.04,
+            -0.0,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07,
+        "waist_m": 0.004,
+        "power_w": 0.015
+      },
+      "mot_y_m": {
+        "vertices_m": [
+          [
+            -0.0,
+            0.04,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07,
+        "waist_m": 0.004,
+        "power_w": 0.015
+      },
+      "mot_y_p": {
+        "vertices_m": [
+          [
+            -0.0,
+            -0.04,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07,
+        "waist_m": 0.004,
+        "power_w": 0.015
+      },
+      "mot_z_m": {
+        "vertices_m": [
+          [
+            -0.0,
+            -0.0,
+            0.04
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07,
+        "waist_m": 0.004,
+        "power_w": 0.015
+      },
+      "mot_z_p": {
+        "vertices_m": [
+          [
+            -0.0,
+            -0.0,
+            -0.04
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07,
+        "waist_m": 0.004,
+        "power_w": 0.015
+      },
+      "blue420": {
+        "vertices_m": [
+          [
+            -0.06,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "rydberg_demo",
+        "wavelength_m": 4.2e-07,
+        "waist_m": 1.2e-05,
+        "power_w": 0.005
+      },
+      "infrared1013": {
+        "vertices_m": [
+          [
+            0.04,
+            -0.03,
+            0.0
+          ],
+          [
+            0.04,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          -0.9999999999999998,
+          2.220446049250313e-16,
+          0.0
+        ],
+        "waist_xyz_m": [
+          6.938893903907228e-18,
+          8.881784197001253e-18,
+          0.0
+        ],
+        "role": "rydberg_demo",
+        "wavelength_m": 1.013e-06,
+        "waist_m": 1.5e-05,
+        "power_w": 0.03
+      },
+      "global_raman": {
+        "vertices_m": [
+          [
+            0.085,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "raman",
+        "wavelength_m": 7.95e-07,
+        "waist_m": 0.001,
+        "power_w": 0.003
+      },
+      "local_imaging": {
+        "vertices_m": [
+          [
+            0.065,
+            -0.035,
+            0.0
+          ],
+          [
+            0.065,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          -0.9999999999999998,
+          2.220446049250313e-16,
+          0.0
+        ],
+        "waist_xyz_m": [
+          1.3877787807814457e-17,
+          1.4432899320127036e-17,
+          0.0
+        ],
+        "role": "imaging",
+        "wavelength_m": 7.8e-07,
+        "waist_m": 0.0001,
+        "power_w": 0.001
+      },
+      "local_raman": {
+        "vertices_m": [
+          [
+            -0.035,
+            0.0,
+            -0.044
+          ],
+          [
+            0.0,
+            0.0,
+            -0.044
+          ]
+        ],
+        "final_direction": [
+          2.220446049250313e-16,
+          0.0,
+          0.9999999999999998
+        ],
+        "waist_xyz_m": [
+          9.769962616701377e-18,
+          0.0,
+          -6.938893903907228e-18
+        ],
+        "role": "raman",
+        "wavelength_m": 7.95e-07,
+        "waist_m": 2e-06,
+        "power_w": 0.0002
+      },
+      "static_slm": {
+        "vertices_m": [
+          [
+            0.04,
+            0.0,
+            -0.06
+          ],
+          [
+            0.0,
+            0.0,
+            -0.06
+          ]
+        ],
+        "final_direction": [
+          -2.220446049250313e-16,
+          0.0,
+          0.9999999999999998
+        ],
+        "waist_xyz_m": [
+          -1.3322676295501878e-17,
+          0.0,
+          -1.3877787807814457e-17
+        ],
+        "role": "tweezer_demo",
+        "wavelength_m": 8.52e-07,
+        "waist_m": 9e-07,
+        "power_w": 0.008
+      },
+      "moving_aod": {
+        "vertices_m": [
+          [
+            3.4e-06,
+            0.0,
+            -0.085
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "waist_xyz_m": [
+          3.4e-06,
+          0.0,
+          0.0
+        ],
+        "role": "tweezer_demo",
+        "wavelength_m": 8.5e-07,
+        "waist_m": 9e-07,
+        "power_w": 0.008
+      }
+    },
+    "mot_origin": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "z_m": 0.0,
+      "bx_t": -2.5798807534727075e-20,
+      "by_t": 1.2967404927621828e-19,
+      "bz_t": 0.0,
+      "mot_x_m": 596.8310365946076,
+      "mot_x_p": 596.8310365946076,
+      "mot_y_m": 596.8310365946076,
+      "mot_y_p": 596.8310365946076,
+      "mot_z_m": 596.8310365946076,
+      "mot_z_p": 596.8310365946076,
+      "blue420": 22104853.207207683,
+      "infrared1013": 84882636.31567751,
+      "global_raman": 1909.8593171027442,
+      "local_imaging": 63661.97723675814,
+      "local_raman": 31830988.61837907,
+      "static_slm": 6287602690.050187,
+      "moving_aod": 0.002525378890443686
+    },
+    "mot_axial_gradient_t_m": 0.07041152303952992,
+    "field_files": [
+      "ray_paths.json",
+      "field_xz.csv",
+      "focal_xy.csv"
+    ]
+  },
+  "thermal_gate": {
+    "event_ref": "cz-001",
+    "thermal_pairs": 2048,
+    "retained_pairs": 2048,
+    "metrics": {
+      "mean_logical_survival": 0.9984752304344177,
+      "cz_process_overlap_including_leakage": 0.9970280980315388
+    },
+    "distance_std_m": 5.399485807084342e-08,
+    "doppler_std_hz": [
+      30150.867024940115,
+      30310.559903457528
+    ],
+    "method": "incoherent average over bound pairs; frozen positions and velocities during gate"
+  },
+  "status": "completed",
+  "qec_status": "pending_validated_noise_mapping",
+  "source_loading": {
+    "source_to_science_m": 0.4,
+    "tube_length_m": 0.294,
+    "tube_radius_m": 0.002,
+    "samples": 16384,
+    "forward": 16384,
+    "passed_bore": 3181,
+    "accepted_by_mot": 2976,
+    "captured_before_end": 2976,
+    "accepted_mean_tof_s": 0.026080953163781558,
+    "model_mot_population": 802876.6297719091,
+    "applied_load_per_atom": 0.0672802434048984,
+    "load_duration_s": 0.12,
+    "assumptions": "Illustrative ballistic cold-source, gravity and finite apertures; empirical 3D MOT capture cutoff and uncalibrated tweezer loading coefficient"
+  },
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 19904,
+      "rearrangement_failed": 0,
+      "transport_loss": 5,
+      "readout_loss": 1,
+      "correct_parity": 86,
+      "wrong_parity": 4,
+      "gate_leakage": 0
+    },
+    "observed_z": {
+      "00": 36,
+      "01": 2,
+      "10": 2,
+      "11": 50
+    },
+    "full_process_success_rate": 0.0043,
+    "full_success": {
+      "successes": 86,
+      "total": 20000,
+      "rate": 0.0043,
+      "wilson95": [
+        0.0034834544469812927,
+        0.005306930099040822
+      ]
+    },
+    "conditional_success": {
+      "successes": 86,
+      "total": 90,
+      "rate": 0.9555555555555556,
+      "wilson95": [
+        0.8912314496718801,
+        0.9825827581472908
+      ]
+    },
+    "logical_survival": 0.9984752304344175,
+    "fidelity": 0.9985506576840681,
+    "xx": 0.9981954534493629,
+    "success_definition": "both atoms retained and observed Z parity even"
+  }
+}

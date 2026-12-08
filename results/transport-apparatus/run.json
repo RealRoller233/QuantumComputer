@@ -1,0 +1,17 @@
+{
+  "commit": "ba9571f8a31175401853f3d8a16338b649605f12",
+  "dirty": true,
+  "finished_utc": "2026-12-08T10:44:49.520088+00:00",
+  "elapsed_s": 0.7970159579999745,
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.11.9",
+  "seed": 42,
+  "dependencies": {
+    "stim": "1.16.0",
+    "pymatching": "2.4.0",
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2",
+    "jsonschema": "4.26.0",
+    "scipy": "1.17.1"
+  }
+}

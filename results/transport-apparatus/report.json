@@ -1,0 +1,468 @@
+{
+  "run_id": "transport-apparatus",
+  "validation": "physical_validation_pending",
+  "scope": "configured_physics_reference",
+  "full_process_success_rate": 0.71255,
+  "readout": {
+    "model": {
+      "load_per_atom": 0.9,
+      "transport_survival_per_atom": 0.98,
+      "readout_survival_per_atom": 0.99,
+      "readout_flip_per_atom": 0.02,
+      "source": "independent Bernoulli demo assumptions"
+    },
+    "observed_z": {
+      "00": 7324,
+      "01": 316,
+      "10": 534,
+      "11": 6927
+    },
+    "loss_count": 329
+  },
+  "transport": {
+    "event_ref": "move-001",
+    "gate_event_ref": "cz-001",
+    "source": "Illustrative trap depth, cold-center initial conditions, straight minimum-jerk transport",
+    "atoms": {
+      "a0": {
+        "path_length_m": 0.0,
+        "energy_above_bottom_k": 0.0,
+        "waist_m": 9e-07,
+        "depth_k": 0.0007,
+        "trap_frequency_hz": 91525.24554655084,
+        "peak_lag_m": 0.0,
+        "gate_offset_m": 0.0,
+        "gate_speed_m_s": 0.0
+      },
+      "a1": {
+        "path_length_m": 2.6e-06,
+        "energy_above_bottom_k": 1.4121159761688522e-09,
+        "waist_m": 9e-07,
+        "depth_k": 0.0007,
+        "trap_frequency_hz": 91525.24554655084,
+        "peak_lag_m": 5.4084312070247715e-09,
+        "gate_offset_m": 7.495582939528729e-10,
+        "gate_speed_m_s": -0.00029049448056534796
+      }
+    },
+    "gate_time_s": 0.0011002000000000002,
+    "travel_duration_s": 0.0001
+  },
+  "fields": {
+    "source": "Layout topology guided by Bluvstein et al., Nature 626 (2024), Extended Data Fig. 1a. Dimensions, beam profiles, optical power and coil geometry are local reference assumptions.",
+    "validation": "physical_validation_pending",
+    "intensity_unit": "W/m^2",
+    "magnetic_unit": "T",
+    "frame": "lab_xyz_m",
+    "gate_event_ref": "cz-001",
+    "gate_site_fields": {
+      "a0": {
+        "x_m": 0.0,
+        "y_m": 0.0,
+        "z_m": 0.0,
+        "bx_t": -2.5798807534727075e-20,
+        "by_t": 1.2967404927621828e-19,
+        "bz_t": 0.0,
+        "mot_x_m": 596.8310365946076,
+        "mot_x_p": 596.8310365946076,
+        "mot_y_m": 596.8310365946076,
+        "mot_y_p": 596.8310365946076,
+        "mot_z_m": 596.8310365946076,
+        "mot_z_p": 596.8310365946076,
+        "blue420": 22104853.207207683,
+        "infrared1013": 84882636.31567751,
+        "global_raman": 1909.8593171027442,
+        "local_imaging": 63661.97723675814,
+        "local_raman": 31830988.61837907,
+        "static_slm": 6287602690.050187,
+        "moving_aod": 0.002525378890443686
+      },
+      "a1": {
+        "x_m": 3.399250441706047e-06,
+        "y_m": 0.0,
+        "z_m": 0.0,
+        "bx_t": -1.1968902391336345e-07,
+        "by_t": 1.234568003383174e-19,
+        "bz_t": 0.0,
+        "mot_x_m": 596.8310365946057,
+        "mot_x_p": 596.8310365946057,
+        "mot_y_m": 596.8301745545959,
+        "mot_y_p": 596.8301745545959,
+        "mot_z_m": 596.8301745545959,
+        "mot_z_p": 596.8301745545959,
+        "blue420": 22104633.054776214,
+        "infrared1013": 84880621.993252,
+        "global_raman": 1909.859317101331,
+        "local_imaging": 63661.976783301354,
+        "local_raman": 98567.7172198822,
+        "static_slm": 0.002557358515505378,
+        "moving_aod": 6287593967.557888
+      }
+    },
+    "beam_paths": {
+      "mot_x_m": {
+        "vertices_m": [
+          [
+            0.04,
+            -0.0,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07
+      },
+      "mot_x_p": {
+        "vertices_m": [
+          [
+            -0.04,
+            -0.0,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07
+      },
+      "mot_y_m": {
+        "vertices_m": [
+          [
+            -0.0,
+            0.04,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07
+      },
+      "mot_y_p": {
+        "vertices_m": [
+          [
+            -0.0,
+            -0.04,
+            -0.0
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07
+      },
+      "mot_z_m": {
+        "vertices_m": [
+          [
+            -0.0,
+            -0.0,
+            0.04
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07
+      },
+      "mot_z_p": {
+        "vertices_m": [
+          [
+            -0.0,
+            -0.0,
+            -0.04
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "mot",
+        "wavelength_m": 7.8024e-07
+      },
+      "blue420": {
+        "vertices_m": [
+          [
+            -0.06,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "rydberg_demo",
+        "wavelength_m": 4.2e-07
+      },
+      "infrared1013": {
+        "vertices_m": [
+          [
+            0.04,
+            -0.03,
+            0.0
+          ],
+          [
+            0.04,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          -0.9999999999999998,
+          2.220446049250313e-16,
+          0.0
+        ],
+        "waist_xyz_m": [
+          6.938893903907228e-18,
+          8.881784197001253e-18,
+          0.0
+        ],
+        "role": "rydberg_demo",
+        "wavelength_m": 1.013e-06
+      },
+      "global_raman": {
+        "vertices_m": [
+          [
+            0.085,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "waist_xyz_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "role": "raman",
+        "wavelength_m": 7.95e-07
+      },
+      "local_imaging": {
+        "vertices_m": [
+          [
+            0.065,
+            -0.035,
+            0.0
+          ],
+          [
+            0.065,
+            0.0,
+            0.0
+          ]
+        ],
+        "final_direction": [
+          -0.9999999999999998,
+          2.220446049250313e-16,
+          0.0
+        ],
+        "waist_xyz_m": [
+          1.3877787807814457e-17,
+          1.4432899320127036e-17,
+          0.0
+        ],
+        "role": "imaging",
+        "wavelength_m": 7.8e-07
+      },
+      "local_raman": {
+        "vertices_m": [
+          [
+            -0.035,
+            0.0,
+            -0.044
+          ],
+          [
+            0.0,
+            0.0,
+            -0.044
+          ]
+        ],
+        "final_direction": [
+          2.220446049250313e-16,
+          0.0,
+          0.9999999999999998
+        ],
+        "waist_xyz_m": [
+          9.769962616701377e-18,
+          0.0,
+          -6.938893903907228e-18
+        ],
+        "role": "raman",
+        "wavelength_m": 7.95e-07
+      },
+      "static_slm": {
+        "vertices_m": [
+          [
+            0.04,
+            0.0,
+            -0.06
+          ],
+          [
+            0.0,
+            0.0,
+            -0.06
+          ]
+        ],
+        "final_direction": [
+          -2.220446049250313e-16,
+          0.0,
+          0.9999999999999998
+        ],
+        "waist_xyz_m": [
+          -1.3322676295501878e-17,
+          0.0,
+          -1.3877787807814457e-17
+        ],
+        "role": "tweezer_demo",
+        "wavelength_m": 8.52e-07
+      },
+      "moving_aod": {
+        "vertices_m": [
+          [
+            3.4e-06,
+            0.0,
+            -0.085
+          ]
+        ],
+        "final_direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "waist_xyz_m": [
+          3.4e-06,
+          0.0,
+          0.0
+        ],
+        "role": "tweezer_demo",
+        "wavelength_m": 8.5e-07
+      }
+    },
+    "mot_origin": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "z_m": 0.0,
+      "bx_t": -2.5798807534727075e-20,
+      "by_t": 1.2967404927621828e-19,
+      "bz_t": 0.0,
+      "mot_x_m": 596.8310365946076,
+      "mot_x_p": 596.8310365946076,
+      "mot_y_m": 596.8310365946076,
+      "mot_y_p": 596.8310365946076,
+      "mot_z_m": 596.8310365946076,
+      "mot_z_p": 596.8310365946076,
+      "blue420": 22104853.207207683,
+      "infrared1013": 84882636.31567751,
+      "global_raman": 1909.8593171027442,
+      "local_imaging": 63661.97723675814,
+      "local_raman": 31830988.61837907,
+      "static_slm": 6287602690.050187,
+      "moving_aod": 0.002525378890443686
+    },
+    "mot_axial_gradient_t_m": 0.07041152303952992,
+    "field_files": [
+      "ray_paths.json",
+      "field_xz.csv",
+      "focal_xy.csv"
+    ]
+  },
+  "status": "completed",
+  "qec_status": "pending_validated_noise_mapping",
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 3840,
+      "rearrangement_failed": 0,
+      "transport_loss": 652,
+      "readout_loss": 329,
+      "correct_parity": 14251,
+      "wrong_parity": 850,
+      "gate_leakage": 78
+    },
+    "observed_z": {
+      "00": 7324,
+      "01": 316,
+      "10": 534,
+      "11": 6927
+    },
+    "full_process_success_rate": 0.71255,
+    "full_success": {
+      "successes": 14251,
+      "total": 20000,
+      "rate": 0.71255,
+      "wilson95": [
+        0.706237422961665,
+        0.7187809425108849
+      ]
+    },
+    "conditional_success": {
+      "successes": 14251,
+      "total": 15101,
+      "rate": 0.943712336931329,
+      "wilson95": [
+        0.9399222602439474,
+        0.9472767240376312
+      ]
+    },
+    "logical_survival": 0.9943847258080478,
+    "fidelity": 0.9755718017534436,
+    "xx": 0.9673790852265209,
+    "success_definition": "both atoms retained and observed Z parity even"
+  }
+}

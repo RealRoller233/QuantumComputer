@@ -1,0 +1,45 @@
+{
+  "event_ref": "move-001",
+  "gate_event_ref": "cz-001",
+  "source": "Illustrative trap depth, cold-center initial conditions, straight minimum-jerk transport",
+  "atoms": {
+    "a0": {
+      "path_length_m": 0.0,
+      "energy_above_bottom_k": 0.0,
+      "waist_m": 9e-07,
+      "depth_k": 0.0007,
+      "trap_frequency_hz": 91525.24554655084,
+      "peak_lag_m": 0.0,
+      "gate_offset_m": 0.0,
+      "gate_speed_m_s": 0.0,
+      "thermal_reference": {
+        "temperature_k": 5e-06,
+        "samples": 2048,
+        "initially_bound": 2048,
+        "retained": 2048,
+        "offset_rms_m": 3.8225630209552684e-08,
+        "velocity_rms_m_s": 0.021656657962518474
+      }
+    },
+    "a1": {
+      "path_length_m": 2.6e-06,
+      "energy_above_bottom_k": 1.4121159761656838e-09,
+      "waist_m": 9e-07,
+      "depth_k": 0.0007,
+      "trap_frequency_hz": 91525.24554655084,
+      "peak_lag_m": 5.408431207023501e-09,
+      "gate_offset_m": 7.495582939511788e-10,
+      "gate_speed_m_s": -0.00029049448056575014,
+      "thermal_reference": {
+        "temperature_k": 5e-06,
+        "samples": 2048,
+        "initially_bound": 2048,
+        "retained": 2048,
+        "offset_rms_m": 3.7756837593550744e-08,
+        "velocity_rms_m_s": 0.02174714434051746
+      }
+    }
+  },
+  "gate_time_s": 0.1201002,
+  "travel_duration_s": 0.0001
+}

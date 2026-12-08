@@ -1,0 +1,187 @@
+{
+  "mot_x_m": {
+    "vertices_m": [
+      [
+        0.04,
+        -0.0,
+        -0.0
+      ]
+    ],
+    "final_direction": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "waist_xyz_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "role": "mot"
+  },
+  "mot_x_p": {
+    "vertices_m": [
+      [
+        -0.04,
+        -0.0,
+        -0.0
+      ]
+    ],
+    "final_direction": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "waist_xyz_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "role": "mot"
+  },
+  "mot_y_m": {
+    "vertices_m": [
+      [
+        -0.0,
+        0.04,
+        -0.0
+      ]
+    ],
+    "final_direction": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "waist_xyz_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "role": "mot"
+  },
+  "mot_y_p": {
+    "vertices_m": [
+      [
+        -0.0,
+        -0.04,
+        -0.0
+      ]
+    ],
+    "final_direction": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "waist_xyz_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "role": "mot"
+  },
+  "mot_z_m": {
+    "vertices_m": [
+      [
+        -0.0,
+        -0.0,
+        0.04
+      ]
+    ],
+    "final_direction": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "waist_xyz_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "role": "mot"
+  },
+  "mot_z_p": {
+    "vertices_m": [
+      [
+        -0.0,
+        -0.0,
+        -0.04
+      ]
+    ],
+    "final_direction": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "waist_xyz_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "role": "mot"
+  },
+  "gate_blue": {
+    "vertices_m": [
+      [
+        -0.035,
+        -0.025,
+        0.0
+      ],
+      [
+        -0.035,
+        0.0,
+        0.0
+      ]
+    ],
+    "final_direction": [
+      0.9999999999999998,
+      2.220446049250313e-16,
+      0.0
+    ],
+    "waist_xyz_m": [
+      -6.938893903907228e-18,
+      7.771561172376097e-18,
+      0.0
+    ],
+    "role": "rydberg_demo"
+  },
+  "tweezer_q0": {
+    "vertices_m": [
+      [
+        0.0,
+        0.0,
+        -0.03
+      ]
+    ],
+    "final_direction": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "waist_xyz_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "role": "tweezer_demo"
+  },
+  "tweezer_q1": {
+    "vertices_m": [
+      [
+        3.4e-06,
+        0.0,
+        -0.03
+      ]
+    ],
+    "final_direction": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "waist_xyz_m": [
+      3.4e-06,
+      0.0,
+      0.0
+    ],
+    "role": "tweezer_demo"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "load_per_atom": 0.9,
+  "transport_survival_per_atom": 0.98,
+  "readout_survival_per_atom": 0.99,
+  "readout_flip_per_atom": 0.02,
+  "source": "independent Bernoulli demo assumptions"
+}

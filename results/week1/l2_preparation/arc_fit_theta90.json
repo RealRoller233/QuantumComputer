@@ -1,0 +1,45 @@
+{
+  "tag": "theta90",
+  "c6_GHz_um6": 638.6959204254151,
+  "config": {
+    "n": 70,
+    "l": 0,
+    "j": 0.5,
+    "m1": 0.5,
+    "m2": 0.5,
+    "theta": 1.5707963267948966,
+    "phi": 0.0,
+    "n_range": 3,
+    "l_range": 3,
+    "energy_delta_Hz": 25000000000.0,
+    "r_min_um": 2.0,
+    "r_max_um": 8.0,
+    "n_points": 25,
+    "n_eigenvectors_requested": 200,
+    "n_eigenvectors_actual": 200,
+    "basis_dimension": 3364,
+    "min_state_contribution": 0.0,
+    "arc_version": "3.10.2"
+  },
+  "fit": {
+    "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+    "c6_GHz_um6": 638.6959204254151,
+    "offset_GHz": 0.0015909720584563409,
+    "c6_standard_error_GHz_um6": 50.24113689812643,
+    "offset_standard_error_GHz": 0.0007346739081765748,
+    "n_fit_points": 25,
+    "rms_residual_GHz": 1.3648049958462458,
+    "max_abs_residual_GHz": 6.421821190364584,
+    "max_abs_log_residual": 1.031114623266327,
+    "min_pair_state_weight": 0.10802325779491873,
+    "max_pair_state_weight": 0.4981621218729901,
+    "arc_fit_log_curve_max_difference": 0.0
+  },
+  "artifacts": [
+    "arc_fit_theta90.csv",
+    "arc_fit_theta90.png",
+    "arc_theta90_r.csv",
+    "arc_theta90_energyLevels.csv",
+    "arc_theta90_highlight.csv"
+  ]
+}

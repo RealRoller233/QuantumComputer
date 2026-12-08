@@ -1,0 +1,48 @@
+{
+  "schema": "neutral_atom/machine-l2-preparation-v1",
+  "description": "A/L2 第一周的机器与几何描述；坐标位于 xy 平面，z 为阵列法向。",
+  "atom": {
+    "species": "Rb87",
+    "qubit_states": [
+      "|5S1/2,F=1,mF=0>",
+      "|5S1/2,F=2,mF=0>"
+    ],
+    "hyperfine_splitting_Hz": 6834682610.0,
+    "bias_field_G": 9.0,
+    "bias_field_direction": "z",
+    "status": "文献值（能级）/演示假设（偏置场）"
+  },
+  "zones": [
+    {
+      "name": "reservoir",
+      "rows": 4,
+      "cols": 4,
+      "spacing_um": 6.0,
+      "origin_um": [0.0, 0.0]
+    },
+    {
+      "name": "gate",
+      "rows": 2,
+      "cols": 2,
+      "spacing_um": 3.6,
+      "origin_um": [0.0, 30.0]
+    }
+  ],
+  "tweezer": {
+    "wavelength_nm": 850.0,
+    "waist_um": 1.0,
+    "depth_mK": 1.0,
+    "status": "设计候选；双线模型仅作功率与频移量级预算"
+  },
+  "rydberg": {
+    "state": "70S1/2",
+    "excitation": "5S1/2 -> 6P3/2 (420 nm) -> 70S1/2 (1013 nm)",
+    "omega_rabi_Hz": 4510000.0,
+    "c6_GHz_um6": 854.8081418313144,
+    "c6_theta_deg": 90.0,
+    "arc_record": "results/week1/l2_preparation/rydberg_c6.json",
+    "arc_assessment": "results/week1/l2_preparation/arc_assessment.json",
+    "arc_preferred_tag": "theta90",
+    "status": "6–8 μm 局部 ARC 候选；已扫描基组变化 <10%；物理验证待完成"
+  }
+}

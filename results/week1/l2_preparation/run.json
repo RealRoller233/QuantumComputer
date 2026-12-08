@@ -1,0 +1,26 @@
+{
+  "started_at": "2026-12-08T22:20:29+0800",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
+  "logical_cpu_count": 8,
+  "python": "3.12.3",
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "matplotlib": "3.10.8",
+  "config_paths": {
+    "machine": "configs\\machine\\l2_preparation.json",
+    "models": "configs\\knobs\\l2_preparation_models.json",
+    "precision": "configs\\knobs\\l2_preparation_precision.json",
+    "runtime": "configs\\knobs\\l2_preparation_runtime.json"
+  },
+  "seed": 42,
+  "git_commit": "8cffdcf901bcb82dc9260f67c95df48cd5e70d62",
+  "git_dirty": true,
+  "week": 1,
+  "owner": "A",
+  "layer": "L2",
+  "run_id": "week1-a-preparation-pr",
+  "threads": 1,
+  "validation": "physical_validation_pending"
+}

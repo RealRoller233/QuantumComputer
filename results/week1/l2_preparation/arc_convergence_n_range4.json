@@ -1,0 +1,159 @@
+{
+  "label": "n_range4",
+  "status": "computed",
+  "c6_arc_3p5_to_8_GHz_um6": 793.1655825581325,
+  "config": {
+    "n": 70,
+    "l": 0,
+    "j": 0.5,
+    "m1": 0.5,
+    "m2": 0.5,
+    "theta": 1.5707963267948966,
+    "phi": 0.0,
+    "n_range": 4,
+    "l_range": 3,
+    "energy_delta_Hz": 25000000000.0,
+    "r_min_um": 3.5,
+    "r_max_um": 8.0,
+    "r_grid_um": [
+      3.5,
+      3.6,
+      4.0,
+      4.5,
+      5.0,
+      5.5,
+      6.0,
+      6.5,
+      7.0,
+      7.5,
+      8.0
+    ],
+    "n_points": 11,
+    "n_eigenvectors_requested": 400,
+    "n_eigenvectors_actual": 400,
+    "basis_dimension": 6140,
+    "min_state_contribution": 0.0,
+    "arc_version": "3.10.2"
+  },
+  "fit_all_3p5_to_8": {
+    "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+    "c6_GHz_um6": 793.1655825581325,
+    "offset_GHz": 0.0003953195305613164,
+    "c6_standard_error_GHz_um6": 18.357330879970693,
+    "offset_standard_error_GHz": 0.00018552399687817473,
+    "n_fit_points": 11,
+    "rms_residual_GHz": 0.015751029662057794,
+    "max_abs_residual_GHz": 0.043276807268836814,
+    "max_abs_log_residual": 0.10559152620137202,
+    "min_pair_state_weight": 0.34827945837865715,
+    "max_pair_state_weight": 0.498162121652337,
+    "arc_fit_log_curve_max_difference": 0.0
+  },
+  "direct": [
+    {
+      "R_um": 3.6,
+      "detuning_GHz": 0.335966014236272,
+      "v_over_omega": 74.49357300139069,
+      "pair_state_weight": 0.36226992602651736
+    },
+    {
+      "R_um": 4.5,
+      "detuning_GHz": 0.09870825382120396,
+      "v_over_omega": 21.886530780754757,
+      "pair_state_weight": 0.4476418480722495
+    },
+    {
+      "R_um": 6.0,
+      "detuning_GHz": 0.018313602290089208,
+      "v_over_omega": 4.060665696250378,
+      "pair_state_weight": 0.4892744362418791
+    }
+  ],
+  "local_fits": [
+    {
+      "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+      "c6_GHz_um6": 793.1655825581325,
+      "offset_GHz": 0.0003953195305613164,
+      "c6_standard_error_GHz_um6": 18.357330879970693,
+      "offset_standard_error_GHz": 0.00018552399687817473,
+      "n_fit_points": 11,
+      "rms_residual_GHz": 0.015751029662057794,
+      "max_abs_residual_GHz": 0.043276807268836814,
+      "max_abs_log_residual": 0.10559152620137202,
+      "fit_min_um": 3.5,
+      "fit_max_um": 8.0,
+      "min_pair_state_weight": 0.34827945837865715
+    },
+    {
+      "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+      "c6_GHz_um6": 827.0648708658623,
+      "offset_GHz": 0.00018725591070737103,
+      "c6_standard_error_GHz_um6": 10.44104457538748,
+      "offset_standard_error_GHz": 9.179791322435923e-05,
+      "n_fit_points": 9,
+      "rms_residual_GHz": 0.0036952757715999784,
+      "max_abs_residual_GHz": 0.01099223647148903,
+      "max_abs_log_residual": 0.05592304525214242,
+      "fit_min_um": 4.0,
+      "fit_max_um": 8.0,
+      "min_pair_state_weight": 0.4089364892072655
+    },
+    {
+      "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+      "c6_GHz_um6": 839.7780176122528,
+      "offset_GHz": 0.00011195038139702916,
+      "c6_standard_error_GHz_um6": 5.95597981085964,
+      "offset_standard_error_GHz": 4.874967155267899e-05,
+      "n_fit_points": 8,
+      "rms_residual_GHz": 0.0009061471644354098,
+      "max_abs_residual_GHz": 0.0025358883315922953,
+      "max_abs_log_residual": 0.02536628074743197,
+      "fit_min_um": 4.5,
+      "fit_max_um": 8.0,
+      "min_pair_state_weight": 0.4476418480722495
+    },
+    {
+      "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+      "c6_GHz_um6": 847.2865077987752,
+      "offset_GHz": 6.887989103285632e-05,
+      "c6_standard_error_GHz_um6": 3.4872816776331463,
+      "offset_standard_error_GHz": 2.6522295807810865e-05,
+      "n_fit_points": 7,
+      "rms_residual_GHz": 0.0002350222207339886,
+      "max_abs_residual_GHz": 0.0006110963462442262,
+      "max_abs_log_residual": 0.011318885459742134,
+      "fit_min_um": 5.0,
+      "fit_max_um": 8.0,
+      "min_pair_state_weight": 0.4698969467666998
+    },
+    {
+      "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+      "c6_GHz_um6": 851.8802370557795,
+      "offset_GHz": 4.352861472021555e-05,
+      "c6_standard_error_GHz_um6": 2.1079493553981736,
+      "offset_standard_error_GHz": 1.479964506338485e-05,
+      "n_fit_points": 6,
+      "rms_residual_GHz": 6.356322358656607e-05,
+      "max_abs_residual_GHz": 0.0001503114113054968,
+      "max_abs_log_residual": 0.004889190459873127,
+      "fit_min_um": 5.5,
+      "fit_max_um": 8.0,
+      "min_pair_state_weight": 0.48229931729966824
+    },
+    {
+      "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+      "c6_GHz_um6": 854.808673609012,
+      "offset_GHz": 2.8135022309779394e-05,
+      "c6_standard_error_GHz_um6": 1.314645299169332,
+      "offset_standard_error_GHz": 8.433449569876452e-06,
+      "n_fit_points": 5,
+      "rms_residual_GHz": 1.7432073999967902e-05,
+      "max_abs_residual_GHz": 3.6049227612633405e-05,
+      "max_abs_log_residual": 0.0019665051781228016,
+      "fit_min_um": 6.0,
+      "fit_max_um": 8.0,
+      "min_pair_state_weight": 0.4892744362418791
+    }
+  ],
+  "elapsed_s": 857.658383846283
+}

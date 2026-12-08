@@ -1,7 +1,7 @@
 # 软件、文献与参数来源台账
 
 本页是仓库唯一的来源登记处。任何进入 `configs/` 或 `examples/` 的物理参数，都应能在此找到出处，
-或明确标注为演示假设。PDF 存放在 `docs/references/`。
+或明确标注为演示假设。文献原文不入库，按 DOI 自行获取。
 
 ## 一、文献
 
@@ -10,7 +10,6 @@
 - **标题**：Logical quantum processor based on reconfigurable atom arrays
 - **作者**：Dolev Bluvstein, Simon J. Evered, Alexandra A. Geim, Sophie H. Li, Hengyun Zhou, … , Vladan Vuletić, Mikhail D. Lukin
 - **出处**：*Nature* **626**, 58–65（2024 年 2 月 1 日）；DOI [10.1038/s41586-023-06927-3](https://doi.org/10.1038/s41586-023-06927-3)；开放获取
-- **本地文件**：[docs/references/2024-bluvstein-logical-quantum-processor.pdf](references/2024-bluvstein-logical-quantum-processor.pdf)
 - **摘要要点**：可编程逻辑量子处理器，最多 280 个物理比特；分区（zoned）架构与逻辑级控制；
   通过 color code 的距离 scaling（d = 3 到 7）展示双比特逻辑门的改善，制备达到 break-even 保真度的
   color code，并演示容错的 GHZ 制备与前馈纠缠；用三维 [[8,3,2]] 码块实现 48 个逻辑比特、
@@ -25,7 +24,6 @@
 - **标题**：A fault-tolerant neutral-atom architecture for universal quantum computation
 - **作者**：Dolev Bluvstein†, Alexandra A. Geim†, Sophie H. Li, Simon J. Evered, J. Pablo Bonilla Ataides, Gefen Baranes, Andi Gu, Tom Manovitz, Muqing Xu, … , Madelyn Cain, Mikhail D. Lukin（† 共同贡献）
 - **出处**：*Nature* **649**, 39–（2026 年 1 月 1 日）；在线发表 2025 年 11 月 10 日；DOI [10.1038/s41586-025-09848-5](https://doi.org/10.1038/s41586-025-09848-5)；开放获取
-- **本地文件**：[docs/references/2026-bluvstein-fault-tolerant-architecture.pdf](references/2026-bluvstein-fault-tolerant-architecture.pdf)
 - **摘要要点**：可重构阵列最多 448 个中性原子；用表面码研究重复 QEC 如何压制误差，
   借助原子丢失探测与机器学习译码，在四轮表征线路中给出 **2.14(13)× 的低于阈值表现**；
   研究横向门与格点手术（lattice surgery）下的逻辑纠缠，并借助三维 [[15,1,3]] 码的横向传送

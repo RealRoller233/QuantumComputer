@@ -4,8 +4,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# 文献原文：只在本地阅读，仓库里由 docs/references.md 登记 DOI 与链接
-docs/references/*.pdf
+# 文献原文按 DOI 获取，不入库；本地临时下载目录也不提交
+docs/references/
 Reference/
 
 # 系统垃圾文件

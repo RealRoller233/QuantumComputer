@@ -244,7 +244,7 @@ git log --oneline -5                     # 查看最近 5 条提交记录
 
 [装置几何与物理场交接](docs/apparatus-fields.md)给出了激光反射、光镊强度和 MOT 线圈场的复跑命令，以及 A–D 各自的接入入口。
 
-[文献与参数来源台账](docs/references.md)登记了两篇 Bluvstein 论文（Nature 2024、Nature 2026）、所用软件版本，以及尚未复核的演示假设数值。原文 PDF 放在 `docs/references/`。
+[文献与参数来源台账](docs/references.md)登记了两篇 Bluvstein 论文（Nature 2024、Nature 2026）、所用软件版本，以及尚未复核的演示假设数值。原文按 DOI 获取，不放进仓库。
 
 [论文参考装置和两原子门计算](docs/paper-apparatus.md)将 420/1013 nm 门区光强接入两原子有效 Hamiltonian，并给出该运行的光路图、场分布和 Bell 读数。
 

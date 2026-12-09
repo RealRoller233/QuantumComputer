@@ -15,6 +15,7 @@ from .fields import evaluate, resolve_geometry, ray
 from .io import check, check_geometry, index_atoms, load, read, table, write
 from .plot import render
 from .qec import compare
+from .qec_mapping import build_mapping
 from .rydberg import model_gate, thermal_gate, gate_channel_record, error_budget_record
 from .transport import evaluate_transport
 from .source import evaluate_source
@@ -177,10 +178,33 @@ def execute(config, out, validate=False):
             if thermal_channels is not None:
                 np.savez_compressed(root/"L4"/"thermal_channels.npz",kraus=thermal_channels,
                                     draw_indices=np.asarray(thermal_draws,dtype=int))
+            mapping = build_mapping(gate["event_ref"],nominal_channel,thermal_channels,budget)
+            budget["channel_mapping"] = dict(target="stim",status=mapping["status"],
+                                             validated=mapping["validated"],
+                                             conditional_on_no_leakage=True)
+            write(root/"L4"/"error_budget.json",budget)
+            write(root/"L4"/"mapping.json",mapping)
+            l5 = root/"L5"
+            l5.mkdir(exist_ok=True)
+            gate_noise = {"pauli2":mapping["cx_pauli_channel_2"]}
+            comparison = compare(l5,data["physics"],data["machine"],data["precision"],gate_noise)
+            write(l5/"comparison.json",comparison)
+            if validate:
+                zero = root/"validation"
+                zero.mkdir()
+                idle_zero = dict(data["physics"],idle_flip_rate_hz=0)
+                ideal = compare(zero,idle_zero,data["machine"],data["precision"],{"pauli2":[0.]*15})
+                if any(r["errors"] for b in ideal["bases"].values() for r in b.values()):
+                    raise ValueError("zero noise validation failed")
+                write(zero/"zero_noise.json",ideal)
             report.update(status="completed",scope="configured_physics_reference",
-                          error_budget=budget,
+                          error_budget=budget,comparison=comparison,excluded=mapping["excluded"],
+                          qec_mapping={key:mapping[key] for key in
+                                       ("status","validated","conditional_on_no_leakage",
+                                        "survival_probability","leakage_probability_excluded",
+                                        "full_process_qec_status","integration_review")},
                           gate_channel_completeness_max_error=channels["nominal"]["completeness_max_error"],
-                          qec_status="pending_validated_noise_mapping")
+                          qec_status=mapping["status"])
         elif arrival["success"]:
             write(root/"L4"/"gate.json",data["gate"])
             mapping = map_noise(read(root/"L4"/"gate.json"))

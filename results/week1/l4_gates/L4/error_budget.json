@@ -1,0 +1,99 @@
+{
+  "schema": "neutral_atom/cz-error-budget-v1",
+  "event_ref": "cz-001",
+  "target": "CZ",
+  "validation": "physical_validation_pending",
+  "non_additive": true,
+  "nominal_metrics": {
+    "mean_logical_survival": 0.999905942316949,
+    "mean_leakage_probability": 9.40576830510409e-05,
+    "cz_process_overlap_including_leakage": 0.9999056913985055,
+    "cz_average_state_fidelity_including_leakage": 0.9999057415821941,
+    "cz_average_state_infidelity_including_leakage": 9.42584178058592e-05,
+    "closest_unitary_cz_process_fidelity": 0.9999997555953214,
+    "coherent_phase_rotation_infidelity": 2.444046786065357e-07
+  },
+  "thermal_metrics": {
+    "mean_logical_survival": 0.9984752304344175,
+    "mean_leakage_probability": 0.0015247695655823549,
+    "cz_process_overlap_including_leakage": 0.9970280980315388,
+    "cz_average_state_fidelity_including_leakage": 0.9973175245121146,
+    "cz_average_state_infidelity_including_leakage": 0.002682475487885418,
+    "closest_unitary_cz_process_fidelity": 0.9985512017809673,
+    "coherent_phase_rotation_infidelity": 0.0014487982190326508
+  },
+  "terms": [
+    {
+      "label": "coherent_phase_rotation",
+      "channel": "other",
+      "status": "modelled",
+      "probability": 2.444046786065357e-07,
+      "definition": "1 - |Tr(CZ^dagger W)|^2/16, where W is the closest unitary from the polar decomposition",
+      "limitation": "closest-unitary diagnostic, not a stochastic Pauli probability"
+    },
+    {
+      "label": "finite_blockade",
+      "channel": "other",
+      "status": "modelled",
+      "probability": null,
+      "interaction_over_mean_rabi": 4.097466536542677,
+      "counterfactual_average_infidelity_difference": -0.04417540420241162,
+      "limitation": "included coherently in H; fixed-pulse strong-blockade counterfactual is non-additive and not reoptimized"
+    },
+    {
+      "label": "logical_space_leakage",
+      "channel": "loss",
+      "status": "modelled",
+      "probability": 9.40576830510409e-05,
+      "by_logical_input": [
+        0.0,
+        8.601756840143082e-07,
+        9.173906400095078e-07,
+        0.00037445316588002875
+      ],
+      "definition": "column norms of the logical block; full leakage amplitudes remain in gate_channel.json"
+    },
+    {
+      "label": "thermal_motion_excess_infidelity",
+      "channel": "other",
+      "status": "modelled",
+      "probability": 0.0025882170700795015,
+      "signed_average_fidelity_change": -0.0025882170700795015,
+      "distribution_std": 0.003593476044627124,
+      "distribution_range": [
+        8.397718110253471e-05,
+        0.021030900335235025
+      ],
+      "limitation": "thermal ensemble relative to the nominal center; non-additive and not a Pauli rate"
+    },
+    {
+      "label": "intermediate_state_scattering",
+      "channel": "loss",
+      "status": "unknown",
+      "probability": null
+    },
+    {
+      "label": "rydberg_spontaneous_decay",
+      "channel": "loss",
+      "status": "unknown",
+      "probability": null
+    },
+    {
+      "label": "laser_phase_and_intensity_noise",
+      "channel": "other",
+      "status": "unknown",
+      "probability": null
+    }
+  ],
+  "channel_mapping": {
+    "target": "stim",
+    "status": "conditional_pauli_twirl_validated",
+    "validated": true,
+    "conditional_on_no_leakage": true
+  },
+  "notes": [
+    "Do not sum these diagnostics into a total error probability.",
+    "Average-state and closest-unitary infidelities are metrics, not Stim channel prescriptions.",
+    "Unknown dissipation and noise terms are not zero."
+  ]
+}

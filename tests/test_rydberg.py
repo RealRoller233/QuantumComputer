@@ -189,8 +189,12 @@ def test_leakage_resolving_channels_and_error_budget(tmp_path):
     assert terms["thermal_motion_excess_infidelity"]["status"] == "modelled"
     assert terms["intermediate_state_scattering"]["probability"] is None
     assert terms["rydberg_spontaneous_decay"]["probability"] is None
-    assert budget["channel_mapping"]["status"] == "pending_validated_noise_mapping"
-    assert not (out/"L4/mapping.json").exists()
+    assert budget["channel_mapping"]["status"] == "conditional_pauli_twirl_validated"
+    assert budget["channel_mapping"]["conditional_on_no_leakage"] is True
+    mapping = read(out/"L4/mapping.json")
+    assert mapping["validated"] is True
+    assert mapping["full_channel_mapped"] is False
+    assert result["comparison"]["gate_noise_model"] == "conditional_independent_pauli_channel_2_after_cx"
     output_gate = read(out/"L4/gate.json")
     assert [term["label"] for term in output_gate["terms"]] == list(terms)
     assert sum(result["bell"]["terminal_counts"].values()) == result["bell"]["attempts"]
@@ -235,7 +239,7 @@ def test_geometry_changes_physical_gate(tmp_path):
     beam["power_w"] *= .8
     write(tmp_path/"geometry.json",data["geometry"])
     second=execute(config,tmp_path/"changed")
-    assert first["qec_status"] == "pending_validated_noise_mapping"
+    assert first["qec_status"] == "conditional_pauli_twirl_validated"
     assert first["bell"]["fidelity"] != pytest.approx(second["bell"]["fidelity"])
     assert sum(second["bell"]["terminal_counts"].values()) == 128
     assert 0 < first["bell"]["logical_survival"] < 1

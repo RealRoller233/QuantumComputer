@@ -12,10 +12,10 @@ def render(out):
         plot_fields(out, report, plt)
     if "bell" in report:
         bell_summary(out, report)
-    if report.get("qec_status"):
+    comparison = report.get("comparison")
+    if report.get("qec_status") and comparison is None:
         return
     fig, ax = plt.subplots(figsize=(7.4, 4.4), layout="constrained")
-    comparison = report.get("comparison")
     if comparison:
         for i, basis in enumerate("xz"):
             for j, key in enumerate(("encoded", "bare")):
@@ -28,7 +28,9 @@ def render(out):
         ax.set_xticks([0,1], ["X memory","Z memory"])
         ax.legend()
         ax.set_ylabel("Memory error probability (95% Wilson interval)")
-        ax.set_title(f"Demo inputs | d=3 | {comparison['rounds']} rounds | "
+        label = ("Conditional Pauli twirl; no leakage"
+                 if report.get("qec_status") == "conditional_pauli_twirl_validated" else "Demo inputs")
+        ax.set_title(f"{label} | d=3 | {comparison['rounds']} rounds\n"
                      f"{row['shots']:,} shots per group")
     else:
         ax.text(.1,.5,report.get("qec_status",report.get("reason","Unavailable")))

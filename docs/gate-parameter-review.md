@@ -186,7 +186,7 @@ $$
 
 热运动相对标称点的额外平均失保真为 **0.002588217070**，逐样本标准差为 0.003593476045，范围为 0.000083977181–0.021030900335。标称有限阻塞比 $V/\bar\Omega=4.097466537$；固定脉冲强阻塞反事实更差，因此只作模型敏感性证据。
 
-中间态散射、里德堡自发衰减、激光相位与强度噪声均为 `unknown` / `null`，没有填零。`gate.terms` 和 `L4/error_budget.json` 已自动写入分项，Stim 映射继续为 `pending_validated_noise_mapping`。
+中间态散射、里德堡自发衰减、激光相位与强度噪声均为 `unknown` / `null`，没有填零。`gate.terms` 和 `L4/error_budget.json` 已自动写入分项；第 11 节给出无泄漏条件的 Stim 映射，全过程映射仍为 `pending_loss_aware_channel_and_unknown_dissipation`。
 
 ### 10.3 泄漏分辨 Kraus 通道
 
@@ -200,4 +200,40 @@ $$
 
 外部四维 `bell_channel` 接口也做了同抽样受控替换：严格保迹的 0.1 rad CZ 相位通道完备误差为 0，Bell 模型保真度从基线 0.996000000000 变为 0.998126561979，逻辑存活均为 1；有限 Z 计数相同，再次区分离散抽样和连续模型响应。记录见 `runs/b-w1-kraus-validation.log`。
 
-使用方法和 NPZ 读取示例已补入 `docs/bell-handoff.md`。这些产物可供 Bell 和后续误差映射使用，但尚不构成经过验证的 Stim 噪声通道。
+使用方法和 NPZ 读取示例已补入 `docs/bell-handoff.md`。这些产物不构成完整物理 Stim 通道；下一节仅验证明确排除泄漏后的条件 Pauli-twirl 表示。
+
+## 11. 物理误差到 QEC 的条件联合验收
+
+### 11.1 映射规则
+
+对热系综逻辑块 $A_j$，先去除理想 CZ，再作两比特 Pauli 投影：
+
+$$
+p_P^{\rm raw}=\frac{1}{N}\sum_j\left|\frac{\mathrm{Tr}(P^\dagger A_j\mathrm{CZ}^\dagger)}{4}\right|^2,
+\qquad s=\sum_P p_P^{\rm raw}.
+$$
+
+16 个概率满足 $s=\langle\|A_j\|_F^2/4\rangle$。Stim 条件通道使用 $p_P=p_P^{\rm raw}/s$，只描述无泄漏条件下的 Pauli-twirl 近似。目标比特 H 共轭将 CZ 噪声转换到 CX 线路，交换目标 X/Z、保持 Y 不变，再注入 `PAULI_CHANNEL_2`。
+
+本次 $s=0.998475230434$，每门排除的泄漏为 0.001524769566。条件 II 概率为 0.998550657684，主要非平凡 CZ 相位项为 IZ 0.000547069041、ZI 0.000542331920、ZZ 0.000359941356。假设包括理想局域 H、门同质且独立、热样本均匀平均、20 μs 轮时长以及 Pauli twirl。相干信息、门间关联、泄漏和未知耗散均列入 excluded；PyMatching 的 DEM 另使用 `approximate_disjoint_errors=True`。
+
+### 11.2 验收检查
+
+- 理想 CZ、均匀退极化、相干 X 旋转和纯衰减解析例最大误差分别为 0、0、0、$1.11\times10^{-16}$。
+- 零门噪声且零空闲噪声时，X/Z 两基 encoded 与 bare 均为 0 / 20,000 错误。
+- 正式运行与保存输入回放的 report、mapping、comparison、zero-noise 逐值一致。
+- $p=0.004$ 的非零对照每组 20,000 shots，均匀 `DEPOLARIZE2` 与 `PAULI_CHANNEL_2` 的双比例统计量为 X 1.434、Z 0.271，均满足 $|z|<3$；不强迫不同噪声指令的固定种子逐次序列相同。
+- 完整自动化套件为 **43 项通过**，主图已实际打开检查，标题没有裁切。
+
+### 11.3 同时长主结果
+
+主图为 `results/week1/l4_gates/comparison.png`。d=3、三轮、总时长 60 μs，每组 20,000 shots，区间为 Wilson 95% 抽样区间：
+
+| 基 | 条件编码逻辑错误率 | 同时长裸原子错误率 |
+|---|---|---|
+| X | 14/20,000 = 0.000700，95% [0.000417, 0.001175] | 55/20,000 = 0.002750，95% [0.002114, 0.003577] |
+| Z | 9/20,000 = 0.000450，95% [0.000237, 0.000855] | 35/20,000 = 0.001750，95% [0.001259, 0.002433] |
+
+该条件模型显示编码组更低，但**不能据此宣称全过程净收益**：每门泄漏、装载/搬运/读出全过程分母、未知耗散、相关误差和非 Pauli 信息没有进入这张 QEC 图。验收状态为 `conditional_validation_passed`，完整状态仍为 `pending_loss_aware_channel_and_unknown_dissipation`。
+
+可提交证据位于 `results/week1/l4_gates/`，包括输入快照、Stim 线路、映射、主图、非零对照和 `acceptance.json`。本次使用 E 的现有 Stim/PyMatching 地基完成数值验收；远程没有新的 E 专用分支，`E_human_signoff_recorded=false`，不冒充人员签核。

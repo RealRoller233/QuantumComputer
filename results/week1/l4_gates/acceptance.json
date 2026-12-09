@@ -1,0 +1,75 @@
+{
+  "schema": "neutral_atom/b-e-qec-acceptance-v1",
+  "status": "conditional_validation_passed",
+  "validation": "physical_validation_pending",
+  "source_run": "runs\\b-w1-qec-joint-baseline",
+  "replay_run": "runs\\b-w1-qec-joint-replay",
+  "E_human_signoff_recorded": false,
+  "checks": {
+    "analytic_twirl": true,
+    "zero_noise": true,
+    "replay_exact": true,
+    "nonzero_control": true,
+    "same_duration": true,
+    "wilson95": true,
+    "figure_read_and_title_checked": true,
+    "exported_inputs_replay_exact": true
+  },
+  "nonzero_control_max_abs_z": 1.4341882541314588,
+  "duration_s": 6.000000000000001e-05,
+  "shots_per_group": 20000,
+  "conditional_leakage_excluded": 0.0015247695655823401,
+  "full_process_status": "pending_loss_aware_channel_and_unknown_dissipation",
+  "excluded": [
+    "all leakage and its coherent amplitudes",
+    "intermediate_state_scattering",
+    "rydberg_spontaneous_decay",
+    "laser_phase_and_intensity_noise",
+    "correlations between successive gates",
+    "non-Pauli coherent information"
+  ],
+  "main_result": {
+    "x": {
+      "encoded": {
+        "errors": 14,
+        "shots": 20000,
+        "rate": 0.0007,
+        "wilson95": [
+          0.000417036922882819,
+          0.0011747302827432495
+        ]
+      },
+      "bare": {
+        "errors": 55,
+        "shots": 20000,
+        "rate": 0.00275,
+        "wilson95": [
+          0.002113530088377825,
+          0.0035774497694182144
+        ]
+      }
+    },
+    "z": {
+      "encoded": {
+        "errors": 9,
+        "shots": 20000,
+        "rate": 0.00045,
+        "wilson95": [
+          0.00023677111614002505,
+          0.0008550921075140955
+        ]
+      },
+      "bare": {
+        "errors": 35,
+        "shots": 20000,
+        "rate": 0.00175,
+        "wilson95": [
+          0.0012586299858426166,
+          0.002432733944065632
+        ]
+      }
+    }
+  },
+  "export_replay_run": "runs/b-w1-qec-export-replay",
+  "full_test_count": 43
+}

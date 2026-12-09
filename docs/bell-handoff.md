@@ -29,7 +29,7 @@ python -m neutral_atom plot --run runs/bell-replay
 |B 量子门|gate.json 的 terms 和可选 bell_channel|默认施加理想 CZ 后的双比特均匀 Pauli 噪声。可选 bell_channel 输入完整 CZ 操作的 Kraus 矩阵组，替换整个 CZ 演化；每个复数元素写作 [实部,虚部]。矩阵为 4×4，程序校验 ΣK†K=I。物理 Rydberg 场景另输出 error_budget.json、gate_channel.json 和热样本 thermal_channels.npz；含泄漏时使用 9×4 完整通道及单列 gate_leakage，不能压缩成普通 4×4 保迹通道。|
 |E 读出与集成|bell.json|先抽读出存活，再对每个可用比特独立抽对称误判。守恒检查按所有尝试进行。Bell 态的 XX 与保真度取自读出前模型，独立于 Z 基有限次读数。|
 
-完整 Kraus 通道只供 Bell 支路；纠错支路仍用 gate.terms 明确定义的独立 Pauli 近似。提交门模型时，要分别说明两个表示的推导与适用范围。示例结果中的泄漏未知；演示搬运和读出损失各自有单独假设。
+原始演示门通道只供 Bell 支路，纠错支路使用 gate.terms 明确定义的独立 Pauli 近似。物理 Rydberg 场景则由热系综逻辑块生成无泄漏条件下的 Pauli-twirl 映射，并在 mapping.json 中记录假设、排除项和解析校验。提交门模型时，要分别说明 Bell 与 QEC 表示的推导和适用范围；全过程损失与未知耗散仍未进入 Stim。
 
 ## 物理门的误差预算与泄漏分辨通道
 

@@ -238,7 +238,7 @@ git log --oneline -5                     # 查看最近 5 条提交记录
 
 ## 中性原子仿真地基
 
-从[地基交接与验收](docs/foundation.md)开始。这里有最新 AOD 整机基线、独立 d=3 QEC 联调、A–E 的接入路径和各模块第一项检查。整机物理误差到 QEC 的映射仍待联合验证。
+从[地基交接与验收](docs/foundation.md)开始。这里有最新 AOD 整机基线、独立 d=3 QEC 联调、A–E 的接入路径和各模块第一项检查。[B/E 条件 QEC 验收](results/week1/l4_gates/acceptance.json)已验证无泄漏条件下的 Pauli-twirl 映射；泄漏、未知耗散、全过程收益和 E 人工签核仍未完成。
 
 要查看一次从装载到读出的完整两原子程序，请打开[整机样例与模块替换指南](docs/bell-handoff.md)和[已生成的 Bell 运行报告](results/bell-foundation/Bell运行报告.md)。
 

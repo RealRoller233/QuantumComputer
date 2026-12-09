@@ -1,0 +1,13 @@
+{
+  "source": "global two-pulse fit",
+  "event_ref": "cz-001",
+  "atom_ids": [
+    "a0",
+    "a1"
+  ],
+  "distance_m": 3.399250441706047e-06,
+  "duration_s": 4.417020541081135e-07,
+  "method": "Global drive, finite blockade and ideal local frame correction",
+  "terms": [],
+  "nominal_distance_m": 3.4e-06
+}

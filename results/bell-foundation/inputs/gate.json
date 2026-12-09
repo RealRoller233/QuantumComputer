@@ -1,0 +1,25 @@
+{
+  "source": "synthetic CZ fixture",
+  "event_ref": "cz-001",
+  "atom_ids": [
+    "a0",
+    "a1"
+  ],
+  "distance_m": 3.4e-06,
+  "duration_s": 3e-07,
+  "method": "Independent uniform two-qubit Pauli fault, assumed directly",
+  "terms": [
+    {
+      "label": "demo Pauli fault",
+      "channel": "depolarize2",
+      "status": "assumed",
+      "probability": 0.005
+    },
+    {
+      "label": "uncharacterized leakage",
+      "channel": "loss",
+      "status": "unknown",
+      "probability": null
+    }
+  ]
+}

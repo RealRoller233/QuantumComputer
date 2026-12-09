@@ -1,0 +1,6 @@
+{
+  "source": "demo fixture",
+  "success": false,
+  "reason": "insufficient_atoms",
+  "atoms": []
+}

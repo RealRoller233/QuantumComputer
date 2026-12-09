@@ -1,0 +1,119 @@
+{
+  "run_id": "bell-foundation",
+  "validation": "physical_validation_pending",
+  "scope": "demo_inputs",
+  "full_process_success_rate": 0.7266,
+  "readout": {
+    "model": {
+      "load_per_atom": 0.9,
+      "transport_survival_per_atom": 0.98,
+      "readout_survival_per_atom": 0.99,
+      "readout_flip_per_atom": 0.02,
+      "source": "independent Bernoulli demo assumptions"
+    },
+    "observed_z": {
+      "00": 7177,
+      "01": 308,
+      "10": 330,
+      "11": 7355
+    },
+    "loss_count": 291
+  },
+  "status": "completed",
+  "comparison": {
+    "duration_s": 6.000000000000001e-05,
+    "bare_exact": 0.0023942492049514085,
+    "per_round_depolarize1": 0.0011990405117952656,
+    "rounds": 3,
+    "distance": 3,
+    "bases": {
+      "x": {
+        "encoded": {
+          "errors": 119,
+          "shots": 20000,
+          "rate": 0.00595,
+          "wilson95": [
+            0.004974914049058759,
+            0.007114836777978211
+          ]
+        },
+        "bare": {
+          "errors": 55,
+          "shots": 20000,
+          "rate": 0.00275,
+          "wilson95": [
+            0.002113530088377825,
+            0.0035774497694182144
+          ]
+        }
+      },
+      "z": {
+        "encoded": {
+          "errors": 115,
+          "shots": 20000,
+          "rate": 0.00575,
+          "wilson95": [
+            0.004792836464323777,
+            0.006896991177135634
+          ]
+        },
+        "bare": {
+          "errors": 35,
+          "shots": 20000,
+          "rate": 0.00175,
+          "wilson95": [
+            0.0012586299858426166,
+            0.002432733944065632
+          ]
+        }
+      }
+    }
+  },
+  "excluded": [
+    {
+      "label": "uncharacterized leakage",
+      "channel": "loss",
+      "status": "unknown",
+      "probability": null
+    }
+  ],
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 3889,
+      "rearrangement_failed": 0,
+      "transport_loss": 650,
+      "readout_loss": 291,
+      "correct_parity": 14532,
+      "wrong_parity": 638
+    },
+    "observed_z": {
+      "00": 7177,
+      "01": 308,
+      "10": 330,
+      "11": 7355
+    },
+    "full_process_success_rate": 0.7266,
+    "full_success": {
+      "successes": 14532,
+      "total": 20000,
+      "rate": 0.7266,
+      "wilson95": [
+        0.7203798897181993,
+        0.7327330795411741
+      ]
+    },
+    "conditional_success": {
+      "successes": 14532,
+      "total": 15170,
+      "rate": 0.9579433091628213,
+      "wilson95": [
+        0.9546316178090267,
+        0.9610231316956407
+      ]
+    },
+    "fidelity": 0.9959999999999993,
+    "xx": 0.9946666666666661,
+    "success_definition": "both atoms retained and observed Z parity even"
+  }
+}

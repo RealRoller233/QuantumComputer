@@ -1,0 +1,69 @@
+{
+  "run_id": "foundation",
+  "validation": "physical_validation_pending",
+  "scope": "demo_inputs",
+  "full_process_success_rate": null,
+  "readout": {
+    "state": null,
+    "loss": null,
+    "status": "unknown"
+  },
+  "status": "completed",
+  "comparison": {
+    "duration_s": 6.000000000000001e-05,
+    "bare_exact": 0.0023942492049514085,
+    "per_round_depolarize1": 0.0011990405117952656,
+    "rounds": 3,
+    "distance": 3,
+    "bases": {
+      "x": {
+        "encoded": {
+          "errors": 119,
+          "shots": 20000,
+          "rate": 0.00595,
+          "wilson95": [
+            0.004974914049058759,
+            0.007114836777978211
+          ]
+        },
+        "bare": {
+          "errors": 55,
+          "shots": 20000,
+          "rate": 0.00275,
+          "wilson95": [
+            0.002113530088377825,
+            0.0035774497694182144
+          ]
+        }
+      },
+      "z": {
+        "encoded": {
+          "errors": 115,
+          "shots": 20000,
+          "rate": 0.00575,
+          "wilson95": [
+            0.004792836464323777,
+            0.006896991177135634
+          ]
+        },
+        "bare": {
+          "errors": 35,
+          "shots": 20000,
+          "rate": 0.00175,
+          "wilson95": [
+            0.0012586299858426166,
+            0.002432733944065632
+          ]
+        }
+      }
+    }
+  },
+  "excluded": [
+    {
+      "label": "uncharacterized leakage",
+      "channel": "loss",
+      "status": "unknown",
+      "probability": null
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "replay": {
+    "ir_at_a0_w_m2": 84882636.31567751,
+    "conditional_bell_fidelity": 0.9985506576840681,
+    "thermal_transport": {
+      "initially_bound_pairs": 2048,
+      "gate_bound_pairs": 2048,
+      "method": "resample bound initial pairs; propagate each retained pair's own gate"
+    },
+    "terminal_counts": {
+      "load_failed": 19911,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 0,
+      "correct_parity": 81,
+      "wrong_parity": 8,
+      "gate_leakage": 0
+    }
+  },
+  "mirror_plus_5um": {
+    "ir_at_a0_w_m2": 67968701.75608464,
+    "conditional_bell_fidelity": 0.992377753767077,
+    "thermal_transport": {
+      "initially_bound_pairs": 2048,
+      "gate_bound_pairs": 2048,
+      "method": "resample bound initial pairs; propagate each retained pair's own gate"
+    },
+    "terminal_counts": {
+      "load_failed": 19911,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 0,
+      "correct_parity": 77,
+      "wrong_parity": 8,
+      "gate_leakage": 4
+    }
+  },
+  "move_16_5us": {
+    "ir_at_a0_w_m2": 84882636.31567751,
+    "conditional_bell_fidelity": 0.9610739490550083,
+    "thermal_transport": {
+      "initially_bound_pairs": 2048,
+      "gate_bound_pairs": 1455,
+      "method": "resample bound initial pairs; propagate each retained pair's own gate"
+    },
+    "terminal_counts": {
+      "load_failed": 19911,
+      "rearrangement_failed": 0,
+      "transport_loss": 31,
+      "readout_loss": 0,
+      "correct_parity": 51,
+      "wrong_parity": 7,
+      "gate_leakage": 0
+    }
+  }
+}

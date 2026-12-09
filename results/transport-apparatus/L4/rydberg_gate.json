@@ -1,0 +1,102 @@
+{
+  "model": "coherent effective 87Rb blockade reference",
+  "source": "87Rb level topology from Bluvstein et al. and Evered et al.; effective 3 MHz and positive scalar blockade calibrated by assumption, square-pulse reference, no dissipation",
+  "states": {
+    "zero": "5S1/2 F=1 mF=0",
+    "one": "5S1/2 F=2 mF=0",
+    "intermediate": "6P3/2 effective eliminated manifold",
+    "rydberg": "53S1/2 effective level"
+  },
+  "event_ref": "cz-001",
+  "distance_m": 3.399250441706047e-06,
+  "irradiance_w_m2": [
+    [
+      22104853.207207683,
+      84882636.31567751
+    ],
+    [
+      22104633.054776214,
+      84880621.993252
+    ]
+  ],
+  "reference_irradiance_w_m2": [
+    22104853.207207683,
+    84882636.31567751
+  ],
+  "rabi_rad_s": [
+    18849555.92153876,
+    18849238.39901834
+  ],
+  "doppler_rad_s": [
+    0.0,
+    2543.9801078790997
+  ],
+  "effective_detuning_rad_s": [
+    0.0,
+    -2543.9801078790997
+  ],
+  "interaction_rad_s": 77234774.0982431,
+  "pulse_durations_s": [
+    1.6666666666666668e-07,
+    3.3333333333333335e-07,
+    1.6666666666666668e-07
+  ],
+  "leakage_by_logical_input": [
+    0.0,
+    2.7975435301641483e-09,
+    8.881784197001252e-16,
+    0.022461093970262302
+  ],
+  "logical_block_real": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9999999087116087,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.9999999999999996,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      -0.924043173435576
+    ]
+  ],
+  "logical_block_imag": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -0.00042400380987120504,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -5.590362971842256e-35,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      -0.3516861095591462
+    ]
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "nominal": {
+    "command_hz": [
+      -642352.9411764706,
+      0.0
+    ],
+    "commanded_x_m": 3.4e-06,
+    "depth_k": 0.0007,
+    "gate_distance_m": 3.399250441706049e-06,
+    "blockade_rad_s": 77234774.09824286,
+    "conditional_bell_fidelity": 0.9985506576840681,
+    "terminal_counts": {
+      "load_failed": 19911,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 0,
+      "correct_parity": 81,
+      "wrong_parity": 8,
+      "gate_leakage": 0
+    }
+  },
+  "focal_plus_5pct": {
+    "command_hz": [
+      -642352.9411764706,
+      0.0
+    ],
+    "commanded_x_m": 3.27e-06,
+    "depth_k": 0.0007,
+    "gate_distance_m": 3.269213045243161e-06,
+    "blockade_rad_s": 97600606.6699072,
+    "conditional_bell_fidelity": 0.9958469104135397,
+    "terminal_counts": {
+      "load_failed": 19911,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 0,
+      "correct_parity": 81,
+      "wrong_parity": 8,
+      "gate_leakage": 0
+    }
+  },
+  "moving_power_minus_20pct": {
+    "command_hz": [
+      -642352.9411764706,
+      0.0
+    ],
+    "commanded_x_m": 3.4e-06,
+    "depth_k": 0.0005600000000000001,
+    "gate_distance_m": 3.398854666218567e-06,
+    "blockade_rad_s": 77288750.86385334,
+    "conditional_bell_fidelity": 0.9983579127532125,
+    "terminal_counts": {
+      "load_failed": 19911,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 0,
+      "correct_parity": 81,
+      "wrong_parity": 8,
+      "gate_leakage": 0
+    }
+  }
+}

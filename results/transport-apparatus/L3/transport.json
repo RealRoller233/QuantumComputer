@@ -1,0 +1,29 @@
+{
+  "event_ref": "move-001",
+  "gate_event_ref": "cz-001",
+  "source": "Illustrative trap depth, cold-center initial conditions, straight minimum-jerk transport",
+  "atoms": {
+    "a0": {
+      "path_length_m": 0.0,
+      "energy_above_bottom_k": 0.0,
+      "waist_m": 9e-07,
+      "depth_k": 0.0007,
+      "trap_frequency_hz": 91525.24554655084,
+      "peak_lag_m": 0.0,
+      "gate_offset_m": 0.0,
+      "gate_speed_m_s": 0.0
+    },
+    "a1": {
+      "path_length_m": 2.6e-06,
+      "energy_above_bottom_k": 1.4121159761688522e-09,
+      "waist_m": 9e-07,
+      "depth_k": 0.0007,
+      "trap_frequency_hz": 91525.24554655084,
+      "peak_lag_m": 5.4084312070247715e-09,
+      "gate_offset_m": 7.495582939528729e-10,
+      "gate_speed_m_s": -0.00029049448056534796
+    }
+  },
+  "gate_time_s": 0.0011002000000000002,
+  "travel_duration_s": 0.0001
+}

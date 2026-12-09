@@ -1,0 +1,7 @@
+{
+  "species": "87Rb",
+  "frame": "lab_xyz_m",
+  "basis": "00,01,10,11",
+  "gate_time_s": 6.666666666666667e-07,
+  "round_time_s": 2e-05
+}

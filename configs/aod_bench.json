@@ -1,0 +1,17 @@
+{
+  "machine": "machine/table_machine.json",
+  "physics": "knobs/physics.json",
+  "precision": "knobs/precision.json",
+  "threads": "knobs/threads.json",
+  "output": "knobs/output.json",
+  "field": "../examples/foundation/field.json",
+  "preparation": "../examples/foundation/preparation.json",
+  "arrival": "../examples/foundation/arrival.json",
+  "gate": "../examples/foundation/table_gate.json",
+  "control": "../examples/foundation/vacuum_control.json",
+  "bell": "../examples/foundation/bell.json",
+  "geometry": "machine/aod_bench_geometry.json",
+  "rydberg": "machine/global_rydberg.json",
+  "transport": "machine/rf_transport.json",
+  "source": "machine/source.json"
+}

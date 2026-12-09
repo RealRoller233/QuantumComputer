@@ -1,0 +1,41 @@
+{
+  "attempts": 20000,
+  "terminal_counts": {
+    "load_failed": 3819,
+    "rearrangement_failed": 0,
+    "transport_loss": 671,
+    "readout_loss": 333,
+    "correct_parity": 14518,
+    "wrong_parity": 639,
+    "gate_leakage": 20
+  },
+  "observed_z": {
+    "00": 7288,
+    "01": 318,
+    "10": 321,
+    "11": 7230
+  },
+  "full_process_success_rate": 0.7259,
+  "full_success": {
+    "successes": 14518,
+    "total": 20000,
+    "rate": 0.7259,
+    "wilson95": [
+      0.7196751030240217,
+      0.7320381350858302
+    ]
+  },
+  "conditional_success": {
+    "successes": 14518,
+    "total": 15157,
+    "rate": 0.9578412614633502,
+    "wilson95": [
+      0.9545244247703109,
+      0.9609260822281045
+    ]
+  },
+  "logical_survival": 0.9984752304344179,
+  "fidelity": 0.9985506576840684,
+  "xx": 0.9981954534493632,
+  "success_definition": "both atoms retained and observed Z parity even"
+}

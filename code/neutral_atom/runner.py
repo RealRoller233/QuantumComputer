@@ -15,7 +15,7 @@ from .fields import evaluate, resolve_geometry, ray
 from .io import check, check_geometry, index_atoms, load, read, table, write
 from .plot import render
 from .qec import compare
-from .rydberg import model_gate, thermal_gate
+from .rydberg import model_gate, thermal_gate, gate_channel_record, error_budget_record
 from .transport import evaluate_transport
 from .source import evaluate_source
 
@@ -144,11 +144,16 @@ def execute(config, out, validate=False):
         transport_draws = None
         if arrival["success"] and "rydberg" in data:
             write(root/"L4"/"gate.json",gate)
-            block, physics_gate = model_gate(data["rydberg"], report["fields"], gate, arrival)
+            block, nominal_channel, physics_gate = model_gate(data["rydberg"], report["fields"], gate, arrival)
             write(root/"L4"/"rydberg_gate.json",physics_gate)
+            averaged = None
+            thermal_channels = None
+            thermal_draws = None
             if "global_pulse" in data["rydberg"] and thermal_states:
-                block, averaged = thermal_gate(data["rydberg"],geometry,
+                block, thermal_channels, averaged = thermal_gate(data["rydberg"],geometry,
                                                report["fields"],gate,thermal_states)
+                retained_mask = np.logical_and.reduce([thermal_states[i][2] for i in gate["atom_ids"]])
+                thermal_draws = np.flatnonzero(retained_mask).tolist()
                 write(root/"L4"/"thermal_gate.json",averaged)
                 report["thermal_gate"] = averaged
                 if data["transport"]["thermal"].get("use_for_bell"):
@@ -162,7 +167,19 @@ def execute(config, out, validate=False):
                         method="resample bound initial pairs; propagate each retained pair's own gate")
                 elif not len(block):
                     raise ValueError("no bound thermal pair available for gate averaging")
+            budget = error_budget_record(physics_gate,averaged)
+            gate = dict(gate,terms=[{key:term[key] for key in ("label","channel","status","probability")}
+                                    for term in budget["terms"]])
+            write(root/"L4"/"gate.json",gate)
+            write(root/"L4"/"error_budget.json",budget)
+            channels = gate_channel_record(gate["event_ref"],nominal_channel,thermal_channels,thermal_draws)
+            write(root/"L4"/"gate_channel.json",channels)
+            if thermal_channels is not None:
+                np.savez_compressed(root/"L4"/"thermal_channels.npz",kraus=thermal_channels,
+                                    draw_indices=np.asarray(thermal_draws,dtype=int))
             report.update(status="completed",scope="configured_physics_reference",
+                          error_budget=budget,
+                          gate_channel_completeness_max_error=channels["nominal"]["completeness_max_error"],
                           qec_status="pending_validated_noise_mapping")
         elif arrival["success"]:
             write(root/"L4"/"gate.json",data["gate"])

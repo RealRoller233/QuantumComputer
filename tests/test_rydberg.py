@@ -4,7 +4,7 @@ import pytest
 from scipy.linalg import expm
 
 from neutral_atom.rydberg import blockade_operator
-from neutral_atom.global_gate import propagate
+from neutral_atom.global_gate import propagate, gate_metrics
 from neutral_atom.io import load, read, write
 from neutral_atom.runner import execute
 from test_foundation import BASE
@@ -138,6 +138,80 @@ def test_global_gate_detuning_and_phase_perturbations(tmp_path, kind):
     nominal_record = read(tmp_path/"nominal/L4/rydberg_gate.json")
     changed_record = read(tmp_path/"changed/L4/rydberg_gate.json")
     assert changed_record["metrics"][key] != pytest.approx(nominal_record["metrics"][key])
+
+
+def test_gate_metrics_separate_leakage_from_coherent_error():
+    target = np.diag([1.,1.,1.,-1.])
+    survival = .96
+    lossy = gate_metrics(np.sqrt(survival)*target)
+    assert lossy["mean_logical_survival"] == pytest.approx(survival)
+    assert lossy["mean_leakage_probability"] == pytest.approx(1-survival)
+    assert lossy["cz_average_state_fidelity_including_leakage"] == pytest.approx(survival)
+    assert lossy["coherent_phase_rotation_infidelity"] == pytest.approx(0,abs=1e-12)
+    coherent = gate_metrics(np.diag([1.,1.,1.,-np.exp(.01j)]))
+    assert coherent["mean_logical_survival"] == pytest.approx(1)
+    assert coherent["mean_leakage_probability"] == pytest.approx(0)
+    assert coherent["coherent_phase_rotation_infidelity"] > 0
+
+
+def test_leakage_resolving_channels_and_error_budget(tmp_path):
+    data = load(BASE.with_name("aod_bench.json"))
+    data["precision"]["shots"] = 64
+    data["transport"]["thermal"]["samples"] = 32
+    data["output"]["plot"] = False
+    config = write_scenario(tmp_path,data)
+    out = tmp_path/"run"
+    result = execute(config,out)
+    record = read(out/"L4/gate_channel.json")
+    nominal = record["nominal"]
+    channel = np.asarray(nominal["kraus_real"])+1j*np.asarray(nominal["kraus_imag"])
+    assert channel.shape == (9,4)
+    assert channel.conj().T@channel == pytest.approx(np.eye(4),abs=1e-12)
+    assert nominal["completeness_max_error"] < 1e-12
+    assert record["four_by_four_trace_preserving"] is False
+    gate = read(out/"L4/rydberg_gate.json")
+    block = np.asarray(gate["logical_block_real"])+1j*np.asarray(gate["logical_block_imag"])
+    assert channel[LOGICAL] == pytest.approx(block,abs=1e-12)
+    with np.load(out/"L4/thermal_channels.npz") as saved:
+        thermal_channels = saved["kraus"]
+        draws = saved["draw_indices"]
+    thermal = read(out/"L4/thermal_gate.json")
+    assert thermal_channels.shape == (thermal["retained_pairs"],9,4)
+    assert draws.tolist() == record["thermal"]["draw_indices"]
+    assert all(k.conj().T@k == pytest.approx(np.eye(4),abs=1e-12) for k in thermal_channels)
+    for key,value in thermal["metrics"].items():
+        assert np.mean([gate_metrics(k[LOGICAL])[key] for k in thermal_channels]) == pytest.approx(value)
+    budget = read(out/"L4/error_budget.json")
+    terms = {term["label"]:term for term in budget["terms"]}
+    assert budget["non_additive"] is True
+    assert terms["logical_space_leakage"]["status"] == "modelled"
+    assert terms["logical_space_leakage"]["probability"] > 0
+    assert terms["thermal_motion_excess_infidelity"]["status"] == "modelled"
+    assert terms["intermediate_state_scattering"]["probability"] is None
+    assert terms["rydberg_spontaneous_decay"]["probability"] is None
+    assert budget["channel_mapping"]["status"] == "pending_validated_noise_mapping"
+    assert not (out/"L4/mapping.json").exists()
+    output_gate = read(out/"L4/gate.json")
+    assert [term["label"] for term in output_gate["terms"]] == list(terms)
+    assert sum(result["bell"]["terminal_counts"].values()) == result["bell"]["attempts"]
+
+
+def test_three_pulse_channel_is_complete_without_inventing_thermal_noise(tmp_path):
+    data = load(BASE.with_name("paper_apparatus.json"))
+    data["precision"]["shots"] = 32
+    data["output"]["plot"] = False
+    config = write_scenario(tmp_path,data)
+    out = tmp_path/"run"
+    execute(config,out)
+    record = read(out/"L4/gate_channel.json")
+    nominal = record["nominal"]
+    channel = np.asarray(nominal["kraus_real"])+1j*np.asarray(nominal["kraus_imag"])
+    assert channel.conj().T@channel == pytest.approx(np.eye(4),abs=1e-12)
+    assert record["thermal"]["status"] == "not_modelled"
+    budget = read(out/"L4/error_budget.json")
+    terms = {term["label"]:term for term in budget["terms"]}
+    assert terms["thermal_motion_excess_infidelity"]["status"] == "unknown"
+    assert terms["thermal_motion_excess_infidelity"]["probability"] is None
 
 
 def test_no_blockade_and_strong_blockade():

@@ -25,7 +25,7 @@ python -m pytest -q
 |负责人|最新场景中的接入点|接入后首先核验|
 |---|---|---|
 |A 制备|source.json 调源束与捕获，preparation 输入定义初始站点和原子身份|L2/source_loading.json 的装载概率进入 L5；溯源与冷却标定待补。|
-|B 量子门|global_rydberg.json 调现有物理门；独立 Bell 样例通过 gate.bell_channel 接保迹 Kraus 通道|最新场景修改失谐或相位后，看 L4/rydberg_gate.json 和 L4/thermal_gate.json。外部 Kraus 替换在 Bell 样例中验证；带泄漏的外部门通道和物理门到 Stim 仍需联合定契约。|
+|B 量子门|global_rydberg.json 调现有物理门；独立 Bell 样例通过 gate.bell_channel 接保迹 Kraus 通道|最新场景修改失谐或相位后，看 L4/rydberg_gate.json 和 L4/thermal_gate.json。物理场景输出 error_budget.json、9×4 泄漏分辨 gate_channel.json 及逐热样本通道；独立 Bell 样例仍验证外部 4×4 保迹 Kraus 替换。物理门到 Stim 的映射仍需联合定契约。|
 |C 光路与控制|aod_bench_geometry.json、vacuum_control.json|移动绑定镜座后，L1/ray_paths.json 反射点和下游光强一起变化；检查控制事件编号、时长和操作数。|
 |D 重排与算法|rf_transport.json、arrival 输入与 move 时序|L3 的实际门位和样本编号传入 L4/L5。任意重排算法、逐次占据和 Grover 仍需扩展固定两原子流程。|
 |E 集成与读出|bell.json 调读出；单独用 validation.json 演练 QEC|检查全部尝试的终点计数守恒、丢失独立记录、历史快照可重放。整机场景的装载和搬运由上游模型提供。|

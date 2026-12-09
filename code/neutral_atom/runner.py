@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from importlib.metadata import version
 from math import dist
 from pathlib import Path
+import os
 import platform
 import subprocess
 import tempfile
@@ -209,7 +210,15 @@ def execute(config, out, validate=False):
               elapsed_s=time.monotonic()-start,platform=platform.platform(),
               python=platform.python_version(), seed=data["precision"]["seed"],
               dependencies={k:version(k) for k in ["stim","pymatching","numpy","matplotlib","jsonschema","scipy"]}))
-        root.rename(out)
+        # Windows scanners can briefly hold newly written run directories open.
+        for attempt in range(20):
+            try:
+                root.rename(out)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 19:
+                    raise
+                time.sleep(0.05)
     return report
 
 

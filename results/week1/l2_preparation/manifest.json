@@ -1,0 +1,179 @@
+{
+  "schema": "neutral_atom/selected-results-v1",
+  "source_run": "runs/week1-a-preparation-pr",
+  "files": [
+    {
+      "file": "arc_assessment.json",
+      "sha256": "6b5934b7f827f118e18197514bd2aca06d472948e84693e009063c80e4fc769b"
+    },
+    {
+      "file": "arc_basis_convergence.png",
+      "sha256": "a43c00788dc9c9b701342c06fd8f7343b5ba11a1eb9a94e249e319438e7f4116"
+    },
+    {
+      "file": "arc_convergence.csv",
+      "sha256": "ee9434722dc424d6362f31628c8c915d1a0912f32fd0fced37c21bab12d9a06a"
+    },
+    {
+      "file": "arc_convergence.json",
+      "sha256": "75b149849eaeb888627be51f98c64c0fdfd0b9e04f36450926b34c604ab040db"
+    },
+    {
+      "file": "arc_convergence_baseline_n200.json",
+      "sha256": "f1d15715d7c1dabad54cafc312c45651b4f75eff03869c551505f0b6ba9a03e6"
+    },
+    {
+      "file": "arc_convergence_baseline_n200_fit.csv",
+      "sha256": "4d5ecf46f2dc439d3fe8ec35e0ce0cc31ca1c179ec56c554029e206aa86fe583"
+    },
+    {
+      "file": "arc_convergence_energy35.json",
+      "sha256": "47ed0d205a39141a6b39bad04b3091a102efb37e031de84dc14de99d8ea95a43"
+    },
+    {
+      "file": "arc_convergence_energy35_fit.csv",
+      "sha256": "8e36ec6f50b860d409076f3cb6ed4ea8bdf356c3473c1fcff85df9a9ff037e69"
+    },
+    {
+      "file": "arc_convergence_l_range4.json",
+      "sha256": "9609c3005426699eeb945f6fc480e06a7709a1c2e6a2a98b635dd89fa2c80646"
+    },
+    {
+      "file": "arc_convergence_l_range4_fit.csv",
+      "sha256": "de67a6705a720b35651350cf935001a6eeae5ff63e6771b07d8a6c7d73bb95d6"
+    },
+    {
+      "file": "arc_convergence_n_range4.json",
+      "sha256": "d3476bed88fdc3cb5a0f4bbe7b7c84262dee3b095bb32b8303d25b0e90cecbe3"
+    },
+    {
+      "file": "arc_convergence_n_range4_fit.csv",
+      "sha256": "7802a37b5d08fe93103c5b8cd22130337d43a92b17d3cdc3fcf6ebfb673362c8"
+    },
+    {
+      "file": "arc_fit_theta0.csv",
+      "sha256": "c4d565d8f2a5e60126bf2f8531c89a7db29b1ae8d781fc5d630c972402fd843f"
+    },
+    {
+      "file": "arc_fit_theta0.json",
+      "sha256": "bd9ae4304c54c1b9a0a3d4122bcf4f07a3a492577195991d30a6461b1988389f"
+    },
+    {
+      "file": "arc_fit_theta0.png",
+      "sha256": "ec10277b548db7b7ee27af28afe621909c5360c1487c5e49475e3b5f6a346489"
+    },
+    {
+      "file": "arc_fit_theta90.csv",
+      "sha256": "35266a6229666173e149ad4ef2c3031e8b6fc583d75e7fd76c345d56495e4431"
+    },
+    {
+      "file": "arc_fit_theta90.json",
+      "sha256": "be56180e501723a8d937137a15861e0d34520b57aa05ca8fd36e65d52251c2cd"
+    },
+    {
+      "file": "arc_fit_theta90.png",
+      "sha256": "c85d537d137344d5b32366061bac902d401ace5250441f30db41d631cb803c44"
+    },
+    {
+      "file": "arc_local_fit_ranges.png",
+      "sha256": "d6df7437ca49d7f6369fbc1bf222c7a471b7631d767932043a986d23a9096c6a"
+    },
+    {
+      "file": "arc_run.json",
+      "sha256": "3a789e66a0aa76dd64bbb1fce618069c8ccbe820e0a9655073e641605b0e25a8"
+    },
+    {
+      "file": "arc_theta0_energyLevels.csv",
+      "sha256": "bc1e9d45ee0e4e469de7ae470517c72e8aa635324ff322b08ecce46a248cc216"
+    },
+    {
+      "file": "arc_theta0_highlight.csv",
+      "sha256": "c4fd0b0d76cd7befd293605204f4203ede4968146bfc167fc8a57bc756dea212"
+    },
+    {
+      "file": "arc_theta0_r.csv",
+      "sha256": "0052df0cb9b473cb94d2792b92256929a69c16267c46b19ee485a0295febf6c8"
+    },
+    {
+      "file": "arc_theta90_energyLevels.csv",
+      "sha256": "6e3637bb3b11508694c68fd1d50f6ada637e01128b33d21ee06e1fdbfadfd440"
+    },
+    {
+      "file": "arc_theta90_highlight.csv",
+      "sha256": "7d6f8002f9af0332e2e65be5fbbe5d3716e878812db383a0b869b6490b38e0bf"
+    },
+    {
+      "file": "arc_theta90_r.csv",
+      "sha256": "4d3fcc2d8b10ead15886597ff14e948ee83963c8608ab978c1e5716f1bc3832d"
+    },
+    {
+      "file": "blockade_vs_spacing.csv",
+      "sha256": "2b6dd0a419a833b1343ffe96ae2913186c1a02bf9f4401a115fd562ad7836ee5"
+    },
+    {
+      "file": "blockade_vs_spacing.png",
+      "sha256": "3d7d6d81a8796699c0943d1bcae010d4580d044fdaf75d5772744ae4efabee06"
+    },
+    {
+      "file": "config_used.json",
+      "sha256": "f94d7b255ccfc3dc406dbb944755d8ee76b6eb35eb1427544c7c89c321208262"
+    },
+    {
+      "file": "cooling_validation.png",
+      "sha256": "6c38d15e2f4b0a26293a1a84b894c44b874f2909009d7f611218c1ab5eee4258"
+    },
+    {
+      "file": "gate_pair_stub.csv",
+      "sha256": "a6ff2c377eaf367e9586c970229f046ac70efdf58faac808bbe20acdc126f407"
+    },
+    {
+      "file": "levels_crosscheck.csv",
+      "sha256": "933a73d20b2af6e20108743f44490ddbebb638d5d963f0a9feb0e606d9bd55f9"
+    },
+    {
+      "file": "mot_loading.csv",
+      "sha256": "a863c88c31fc67d8cfeb9ba13325e98249932e5d3c71b4bdfb7ee2eb3a75c48c"
+    },
+    {
+      "file": "occupancy_initial.csv",
+      "sha256": "f8580f21bc7e58057cb4cb029e5aeed95a91e08a19ac7c5c608a0eadde45b4fe"
+    },
+    {
+      "file": "occupancy_stub.png",
+      "sha256": "0565e287660850b29c2fe7677d8af025c8f5b2d9d68c35b8bfd526a43d65b590"
+    },
+    {
+      "file": "parameters.csv",
+      "sha256": "af7077f585836c2e8c373689df84c21e7e7d357786f92a7301fdce444011a8be"
+    },
+    {
+      "file": "preparation.json",
+      "sha256": "0ba783a4b2248671caba012bec4a94c9cc27d4ed92653fa57b04b2e20197e3b4"
+    },
+    {
+      "file": "report.json",
+      "sha256": "1b99b9110541c974a9ad104a5df7eafb82477b36ca9c386317de926e4ed1f2ea"
+    },
+    {
+      "file": "run.json",
+      "sha256": "ce05b5355585510715b0c72aa33167ce8a80400f5336d0f63370188b1f75e23d"
+    },
+    {
+      "file": "rydberg_c6.json",
+      "sha256": "743edc0b23f2d733a0b11b49a1eed76eb1449fb5242b271da971b43ac95fd9fa"
+    },
+    {
+      "file": "temperature_relaxation.csv",
+      "sha256": "fb6acfe6151fc4fa209329fa943377a5d6d352b293ee2dfd7f972abfcee186f5"
+    },
+    {
+      "file": "tweezer_power.csv",
+      "sha256": "5b7c497a2cafdbf009f8f458cd1802cdc11b2a5db659039832c1dcdc6ccd2066"
+    },
+    {
+      "file": "tweezer_power.png",
+      "sha256": "370a1f082c58407695143e17337093593db1cf55daf1966209ab5d4138aa4d45"
+    }
+  ],
+  "parameter_table": "docs/parameters.csv"
+}

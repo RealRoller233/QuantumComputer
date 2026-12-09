@@ -1,0 +1,19 @@
+{
+  "schema": "neutral_atom/precision-l2-preparation-v1",
+  "mot": {
+    "t_max_s": 8.0,
+    "n_points": 400,
+    "rtol": 1e-10,
+    "atol": 1e-8,
+    "normalized_error_threshold": 0.001
+  },
+  "temperature": {
+    "t_max_ms": 30.0,
+    "n_points": 300
+  },
+  "blockade": {
+    "r_min_um": 2.5,
+    "r_max_um": 8.0,
+    "n_points": 91
+  }
+}

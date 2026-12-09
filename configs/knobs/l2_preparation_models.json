@@ -1,0 +1,33 @@
+{
+  "schema": "neutral_atom/models-l2-preparation-v1",
+  "cooling": {
+    "atom_number_model": "dN/dt=R-gamma*N",
+    "temperature_model": "T_eq+(T0-T_eq)*exp(-t/tau_c)",
+    "mot_loading_rate_s": 100000000.0,
+    "mot_loss_rate_s": 0.5,
+    "mot_initial_atoms": 0.0,
+    "temperature_initial_K": 0.001,
+    "temperature_equilibrium_K": 0.0002,
+    "temperature_tau_c_s": 0.005,
+    "status": "演示假设；现象学接口，不求解多能级激光冷却"
+  },
+  "loading": {
+    "model": "independent_bernoulli",
+    "p_load": 0.5,
+    "seed": 42,
+    "target_zone": "gate",
+    "target_needed_atoms": 4,
+    "status": "演示假设；p_load 不由温度模型推导"
+  },
+  "tweezer": {
+    "model": "D1+D2 far-detuned Gaussian dipole trap",
+    "status": "忽略更高激发态；不作精密极化率结论"
+  },
+  "rydberg": {
+    "interaction_model": "isotropic_van_der_waals_c6",
+    "anchor_reference_R_um": 3.6,
+    "anchor_reference_v_over_omega": 34.0,
+    "strong_blockade_threshold": 20.0,
+    "status": "ARC 与锚定路径对照；下游默认使用 theta90 ARC 值"
+  }
+}

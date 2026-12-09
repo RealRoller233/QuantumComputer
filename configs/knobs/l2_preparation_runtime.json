@@ -1,0 +1,9 @@
+{
+  "schema": "neutral_atom/runtime-l2-preparation-v1",
+  "threads": 1,
+  "run_root": "runs",
+  "export_dir": "results/week1/l2_preparation",
+  "parameter_table": "docs/parameters.csv",
+  "save_plots": true,
+  "plot_dpi": 160
+}

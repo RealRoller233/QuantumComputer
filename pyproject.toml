@@ -6,7 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "neutral-atom-foundation"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["stim", "pymatching", "jsonschema", "matplotlib", "numpy", "scipy"]
+dependencies = [
+    "stim",
+    "pymatching",
+    "jsonschema",
+    "matplotlib",
+    # ARC 3.10.2 的失谐数值回归已在 NumPy 2.4 / SciPy 1.17 系列验证。
+    "numpy>=2.0,<2.5",
+    "scipy>=1.15,<1.18",
+    "ARC-Alkali-Rydberg-Calculator",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["code"]

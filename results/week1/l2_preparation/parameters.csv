@@ -1,0 +1,32 @@
+parameter,value,unit,source_or_formula,applicability,owner,status
+atom.species,Rb87,-,Steck Rb87 D line data,I=3/2,A,文献值
+atom.hyperfine_splitting_Hz,6834682610.0,Hz,Steck Rb87 D line data,5S1/2 F=1 与 F=2 间距,A,文献值
+atom.D1_wavelength_nm,794.9788500000001,nm,Steck Rb87 D line data,D1,A,文献值
+atom.D2_wavelength_nm,780.241368,nm,Steck Rb87 D line data,D2,A,文献值
+atom.D1_linewidth_MHz,5.746,MHz,Steck Rb87 D line data,Gamma/2pi,A,文献值
+atom.D2_linewidth_MHz,6.0666,MHz,Steck Rb87 D line data,Gamma/2pi,A,文献值
+atom.bias_field_G,9.0,G,第一周演示输入,沿阵列法向 z,A,演示假设
+levels.I_sat_D2,1.669335624256936,mW/cm^2,pi*h*c*Gamma/(3*lambda^3),二能级饱和光强,A,由公式推导
+levels.T_doppler_D2,145.57544014441757,uK,hbar*Gamma/(2*k_B),低于此值需额外冷却机制,A,由公式推导
+levels.T_recoil_D2,180.97812404830475,nK,(hbar*k)^2/(2*m*k_B),单光子反冲,A,由公式推导
+levels.nu_recoil_D2,3.7709722404488573,kHz,E_r/h,单光子反冲,A,由公式推导
+zone.reservoir.spacing_um,6.0,um,第一周几何候选,仅初始装载,A,演示假设
+zone.gate.spacing_um,3.6,um,A+B 阻塞复核候选,门位实际距离,A,演示假设
+tweezer.wavelength_nm,850.0,nm,设计候选,D1+D2 红失谐,A,演示假设
+tweezer.waist_um,1.0,um,设计候选,高斯束腰,A,演示假设
+tweezer.depth_mK,1.0,mK,设计候选,U0/k_B,A,演示假设
+tweezer.power_per_tweezer_mW,1.6324247533543037,mW,D1+D2 远失谐偶极势,量级预算；忽略更高激发态,A,由公式推导
+tweezer.radial_frequency_kHz,98.4542327582336,kHz,sqrt(4*U0/(m*w0^2))/(2*pi),阱底谐振近似,A,由公式推导
+tweezer.axial_frequency_kHz,18.83598983123052,kHz,sqrt(2*U0/(m*zR^2))/(2*pi),阱底谐振近似,A,由公式推导
+tweezer.harmonic_length_nm,34.36952845939766,nm,sqrt(hbar/(m*omega_r)),径向运动尺度,A,由公式推导
+tweezer.scattering_rate_Hz,56.00476881796623,Hz,abs(U)/hbar*sum(Gamma/Delta),双线近似,A,由公式推导
+tweezer.hyperfine_differential_shift_Hz,4516.21745492748,Hz,(U0/h)*(nu_hfs/Delta_nu),仅量级估计,A,待核实
+cooling.mot_loading_rate_s,100000000.0,s^-1,现象学输入,未由冷却光参数推导,A,演示假设
+cooling.mot_loss_rate_s,0.5,s^-1,现象学输入,忽略密度相关损失,A,演示假设
+cooling.temperature_equilibrium_uK,200.0,uK,现象学输入,高于多普勒极限,A,演示假设
+cooling.temperature_tau_c_ms,5.0,ms,现象学输入,非多能级求解,A,演示假设
+loading.p_load,0.5,-,独立 Bernoulli 演示输入,非实验装载性能,A,演示假设
+loading.seed,42,-,固定接口样例,统计试验须另用种子序列,A,演示假设
+rydberg.omega_rabi_Hz,4510000.0,Hz,第一周门接口候选,Omega/2pi,A,演示假设
+rydberg.c6_GHz_um6_ARC_theta90,854.8081418313144,GHz*um^6,ARC baseline_n400，6–8 um 局部拟合,基组变化<10%；区间敏感性约7.22%；物理验证待完成,A,由公式推导
+rydberg.c6_GHz_um6_anchor,333.78780340224006,GHz*um^6,参考工作点反推,仅作对照,A,待核实

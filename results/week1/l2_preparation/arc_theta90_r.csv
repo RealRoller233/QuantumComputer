@@ -1,0 +1,48 @@
+# Export from Alkali Rydberg Calculator (ARC) on 2026-12-08 @ 19:48:12.
+# 
+#  *** Pair State interactions for Rb87 70 S 1/2 m_j = 1/2 , Rb87 70 S 1/2 m_j = 1/2 pair-state. ***
+# 
+#  - Pair-state interactions included up to dipole-dipole coupling.
+#  - Pair-state interactions calculated for manifold with spin angular momentum s1 = 0 s2 = 0 .
+#  - Atom orientation:
+#       theta (polar angle) = 0.50000 x pi
+#       phi (azimuthal angle) = 0.00000 x pi
+#  - Calculation basis includes:
+#       States with principal quantum number in range [67-73]x[67-73],
+#       AND whose orbital angular momentum (l) is in range [0-3] (i.e. S-F),
+#       AND whose pair-state energy difference is at most 25.000 GHz
+#       (energy difference is measured relative to original pair-state).
+#  - Finding 200 eigenvectors closest to the given pair-state
+#  - State highlighting based on the relative contribution 
+#    of the original pair-state in the eigenstates obtained by diagonalization.
+#  - Export consists of three (3) files:
+#        1) D:\Qoder\QuantumComputer\runs\week1-a-arc-diagnostics\l2_preparation\arc_theta90_r.csv,
+#        2) D:\Qoder\QuantumComputer\runs\week1-a-arc-diagnostics\l2_preparation\arc_theta90_energyLevels.csv,
+#        3) D:\Qoder\QuantumComputer\runs\week1-a-arc-diagnostics\l2_preparation\arc_theta90_highlight.csv.
+# 
+#  - - - Interatomic distance, r (\mu m) - - -
+8.000000000000000000e+00
+7.750000000000000000e+00
+7.500000000000000000e+00
+7.250000000000000000e+00
+7.000000000000000000e+00
+6.750000000000000000e+00
+6.500000000000000000e+00
+6.250000000000000000e+00
+6.000000000000000000e+00
+5.750000000000000000e+00
+5.500000000000000000e+00
+5.250000000000000000e+00
+5.000000000000000000e+00
+4.750000000000000000e+00
+4.500000000000000000e+00
+4.250000000000000000e+00
+4.000000000000000000e+00
+3.750000000000000000e+00
+3.500000000000000000e+00
+3.250000000000000000e+00
+3.000000000000000000e+00
+2.750000000000000000e+00
+2.500000000000000000e+00
+2.250000000000000000e+00
+2.000000000000000000e+00

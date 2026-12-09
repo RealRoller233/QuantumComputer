@@ -1,0 +1,113 @@
+{
+  "schema": "neutral_atom/arc-assessment-v1",
+  "source_run": "week1-a-arc-convergence",
+  "theta": 1.5707963267948966,
+  "c6_candidate_GHz_um6": 854.8081418313144,
+  "c6_fit_range_um": [
+    6.0,
+    8.0
+  ],
+  "c6_fit": {
+    "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+    "c6_GHz_um6": 854.8081418313144,
+    "offset_GHz": 2.8137247448329126e-05,
+    "c6_standard_error_GHz_um6": 1.3147937840094233,
+    "offset_standard_error_GHz": 8.434390554927772e-06,
+    "n_fit_points": 5,
+    "rms_residual_GHz": 1.7433999218906565e-05,
+    "max_abs_residual_GHz": 3.605319050213954e-05,
+    "max_abs_log_residual": 0.0019667225527446597,
+    "fit_min_um": 6.0,
+    "fit_max_um": 8.0,
+    "min_pair_state_weight": 0.48927446642599864
+  },
+  "c6_status": "numerically_converged_within_10pct",
+  "basis_convergence": {
+    "status": "converged_within_10pct",
+    "tolerance": 0.1,
+    "reference": "baseline_n400",
+    "variants": [
+      {
+        "label": "baseline_n200",
+        "status": "computed",
+        "c6_6_to_8_um": 854.8081376391528,
+        "c6_relative_change": 4.904213413085149e-09,
+        "direct_detuning_relative_change": {
+          "3.6": 0.0,
+          "4.5": 4.2178883308908717e-16,
+          "6.0": 7.577863460154644e-16
+        },
+        "max_relative_change": 4.904213413085149e-09,
+        "pass": true
+      },
+      {
+        "label": "n_range4",
+        "status": "computed",
+        "c6_6_to_8_um": 854.808673609012,
+        "c6_relative_change": 6.22101816245145e-07,
+        "direct_detuning_relative_change": {
+          "3.6": 0.00017189350884567401,
+          "4.5": 1.6231503008941802e-05,
+          "6.0": 7.172593227808886e-07
+        },
+        "max_relative_change": 0.00017189350884567401,
+        "pass": true
+      },
+      {
+        "label": "l_range4",
+        "status": "computed",
+        "c6_6_to_8_um": 854.8081362408808,
+        "c6_relative_change": 6.539986376695237e-09,
+        "direct_detuning_relative_change": {
+          "3.6": 2.1274133893252445e-06,
+          "4.5": 6.416502468352838e-08,
+          "6.0": 4.3798213167804754e-10
+        },
+        "max_relative_change": 2.1274133893252445e-06,
+        "pass": true
+      },
+      {
+        "label": "energy35",
+        "status": "computed",
+        "c6_6_to_8_um": 854.8224636822707,
+        "c6_relative_change": 1.6754462499197217e-05,
+        "direct_detuning_relative_change": {
+          "3.6": 0.00014759740489529805,
+          "4.5": 7.297100220090741e-05,
+          "6.0": 1.7362348090724126e-05
+        },
+        "max_relative_change": 0.00014759740489529805,
+        "pass": true
+      }
+    ]
+  },
+  "direct_blockade": [
+    {
+      "R_um": 3.6,
+      "detuning_GHz": 0.3359082737844409,
+      "v_over_omega": 74.48077024045253,
+      "pair_state_weight": 0.36230396928885733
+    },
+    {
+      "R_um": 4.5,
+      "detuning_GHz": 0.09870665166389048,
+      "v_over_omega": 21.886175535230706,
+      "pair_state_weight": 0.4476440799556932
+    },
+    {
+      "R_um": 6.0,
+      "detuning_GHz": 0.018313589154496653,
+      "v_over_omega": 4.060662783702141,
+      "pair_state_weight": 0.48927446642599864
+    }
+  ],
+  "local_fit_relative_spread": 0.07218217113609035,
+  "preferred_gate_input": "direct ARC level detuning at the actual atom coordinates",
+  "deprecated_default": "2–8 μm full-range C6 fit",
+  "warnings": [
+    "配对态权重是本征矢组成，不是原子损失率、门保真度或实验成功概率。",
+    "局部 C6 是有效拟合参数；门位判断优先使用实际坐标的 ARC 直接失谐。",
+    "V/Omega 是相互作用与驱动之比，不等于 CZ 门保真度。"
+  ],
+  "validation": "physical_validation_pending"
+}

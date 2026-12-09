@@ -1,15 +1,3 @@
-.venv/
-runs/
-__pycache__/
-*.egg-info/
-.pytest_cache/
-
-# 文献原文按 DOI 获取，不入库；本地临时下载目录也不提交
-docs/references/
-Reference/
-
-# 系统垃圾文件
-.DS_Store
 # 运行输出（PLAN §9：runs/ 为本地完整运行输出，默认忽略）
 runs/
 
@@ -31,6 +19,10 @@ htmlcov/
 
 # Notebook 检查点（PLAN §9：notebooks 仅用于探索）
 .ipynb_checkpoints/
+
+# 文献原文按 DOI 获取，不入库；本地临时下载目录也不提交
+docs/references/
+Reference/
 
 # 三维与渲染中间产物（PLAN §3.5：静态视图与源文件要入库，缓存不入库）
 *.blend1
@@ -60,3 +52,4 @@ Desktop.ini
 # 凭据
 .env
 .env.*
+!.env.example

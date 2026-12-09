@@ -33,8 +33,9 @@ def test_table_gate_uses_thermal_average(tmp_path):
     assert thermal["retained_pairs"] == 2048
     assert all(x>0 for x in thermal["doppler_std_hz"])
     assert thermal["metrics"]["cz_process_overlap_including_leakage"] < gate["metrics"]["cz_process_overlap_including_leakage"]
-    assert result["qec_status"] == "pending_validated_noise_mapping"
-    assert not (out/"L5/comparison.json").exists()
+    assert result["qec_status"] == "conditional_pauli_twirl_validated"
+    assert result["comparison"]["gate_noise_model"] == "conditional_independent_pauli_channel_2_after_cx"
+    assert (out/"L5/comparison.json").exists()
 
 
 def test_old_no_address_result_against_single_matrix_exponential():

@@ -19,13 +19,13 @@ python -m pytest -q
 ```
 
 - **整机参考**用 [aod_bench.json](../configs/aod_bench.json)。依次查看 [装置总装](../results/aod-bench/vacuum_bench.png)、[Bell 运行报告](../results/aod-bench/Bell运行报告.md)和[参数与文件依赖](parameter-flow.md)。此场景带源区装载、AOD 和热搬运、全局 CZ，以及现象学读出。检查 L2 装载、L3 实际门位、L4 热门结果和 L5 逐次记录是否齐全。
-- **纠错联调**用 [validation.json](../configs/validation.json)。检查 report.json 的 X、Z 基结果与 validation/zero_noise.json。门噪声使用演示输入。整机场景的 report.json 将物理门到 QEC 的映射标为 pending_validated_noise_mapping。
+- **纠错联调**用 [validation.json](../configs/validation.json)。检查 report.json 的 X、Z 基结果与 validation/zero_noise.json。门噪声使用演示输入。物理整机场景另生成无泄漏条件的 Pauli-twirl 映射和 d=3 对照，标为 `conditional_pauli_twirl_validated`；泄漏、未知耗散和全过程 QEC 仍未映射。
 - **单模块替换**复制场景配置，在副本里改一项输入路径。路径相对于入口配置所在目录。仿真后保留 inputs 与变更前后的运行目录，提交参数单位、预期变化和输出对照。读取 [输入契约](../code/neutral_atom/foundation.json)，先做下面表中对应的一项检查。
 
 |负责人|最新场景中的接入点|接入后首先核验|
 |---|---|---|
 |A 制备|source.json 调源束与捕获，preparation 输入定义初始站点和原子身份|L2/source_loading.json 的装载概率进入 L5；溯源与冷却标定待补。|
-|B 量子门|global_rydberg.json 调现有物理门；独立 Bell 样例通过 gate.bell_channel 接保迹 Kraus 通道|最新场景修改失谐或相位后，看 L4/rydberg_gate.json 和 L4/thermal_gate.json。外部 Kraus 替换在 Bell 样例中验证；带泄漏的外部门通道和物理门到 Stim 仍需联合定契约。|
+|B 量子门|global_rydberg.json 调现有物理门；独立 Bell 样例通过 gate.bell_channel 接保迹 Kraus 通道|最新场景修改失谐或相位后，看 L4/rydberg_gate.json 和 L4/thermal_gate.json。物理场景输出 error_budget.json、9×4 泄漏分辨 gate_channel.json 及逐热样本通道；独立 Bell 样例仍验证外部 4×4 保迹 Kraus 替换。无泄漏条件的 Pauli-twirl 已接入 Stim；完整损失感知映射仍需联合扩展。|
 |C 光路与控制|aod_bench_geometry.json、vacuum_control.json|移动绑定镜座后，L1/ray_paths.json 反射点和下游光强一起变化；检查控制事件编号、时长和操作数。|
 |D 重排与算法|rf_transport.json、arrival 输入与 move 时序|L3 的实际门位和样本编号传入 L4/L5。任意重排算法、逐次占据和 Grover 仍需扩展固定两原子流程。|
 |E 集成与读出|bell.json 调读出；单独用 validation.json 演练 QEC|检查全部尝试的终点计数守恒、丢失独立记录、历史快照可重放。整机场景的装载和搬运由上游模型提供。|
@@ -81,9 +81,11 @@ python -m neutral_atom demo --config configs/team.json --out runs/team-01
 
 默认 d=3，三轮，每轮假定 20 μs；两组记忆实验均经历 60 μs。每个 CX 后以给定概率注入均匀双比特 Pauli 故障。这里将一条 CZ 样例推广到所有纠缠门，假设局域 H 理想、门同质且故障独立。线路文件逐条记录实际注入位置。控制表描述一对原子的示例操作，表面码整轮时长由配置另行给定，尚待 C 推导完整综合征周期。
 
+物理 Rydberg 场景改用热系综的 16 个 Pauli 投影，除以平均存活率得到**无泄漏条件**概率，再按目标比特 H 共轭转换到 CX 后的 `PAULI_CHANNEL_2`。映射删除相干和非 Pauli 信息，假定各门同质独立；每门泄漏及未知耗散列入 excluded。PyMatching 的探测器错误模型使用 `approximate_disjoint_errors=True`，这是译码模型的额外近似。条件映射通过不等于完整物理通道或全过程收益通过。
+
 每轮的数据比特空闲噪声按独立各向同性通道注入。对 X 或 Z 测量，时长 t 的翻转概率取 (1−exp(−2λt))/2；等时裸原子用同一公式直接作二项抽样。表面码侧比较译码预测与抽样逻辑翻转。每组报告错误数、样本数与 Wilson 95% 边际区间。区间只描述抽样波动。
 
-重排成功后进入条件记忆实验；装载、运动和读出目前使用接口样例。读出状态、原子丢失和全过程成功率分别留空。已知但未支持的通道、未知损失和不可靠估计留在 excluded。任何单一平均门保真度都不足以决定这里的物理通道。引入相关误差、泄漏或有偏噪声前，应增加相应的物理映射与对照测试。
+重排成功后进入条件记忆实验；装载、运动和读出目前使用接口样例。读出状态、原子丢失和全过程成功率分别留空。已知但未支持的通道、未知损失和不可靠估计留在 excluded。任何单一平均门保真度都不足以决定这里的物理通道。物理整机主图必须保留“Conditional Pauli twirl; no leakage”标签，相关误差、泄漏感知 QEC 和非 Pauli 信息仍需更完整模型。
 
 ## 后续联调
 

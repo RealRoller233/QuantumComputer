@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from importlib.metadata import version
 from math import dist
 from pathlib import Path
+import os
 import platform
 import subprocess
 import tempfile
@@ -14,7 +15,8 @@ from .fields import evaluate, resolve_geometry, ray
 from .io import check, check_geometry, index_atoms, load, read, table, write
 from .plot import render
 from .qec import compare
-from .rydberg import model_gate, thermal_gate
+from .qec_mapping import build_mapping
+from .rydberg import model_gate, thermal_gate, gate_channel_record, error_budget_record
 from .transport import evaluate_transport
 from .source import evaluate_source
 
@@ -143,11 +145,16 @@ def execute(config, out, validate=False):
         transport_draws = None
         if arrival["success"] and "rydberg" in data:
             write(root/"L4"/"gate.json",gate)
-            block, physics_gate = model_gate(data["rydberg"], report["fields"], gate, arrival)
+            block, nominal_channel, physics_gate = model_gate(data["rydberg"], report["fields"], gate, arrival)
             write(root/"L4"/"rydberg_gate.json",physics_gate)
+            averaged = None
+            thermal_channels = None
+            thermal_draws = None
             if "global_pulse" in data["rydberg"] and thermal_states:
-                block, averaged = thermal_gate(data["rydberg"],geometry,
+                block, thermal_channels, averaged = thermal_gate(data["rydberg"],geometry,
                                                report["fields"],gate,thermal_states)
+                retained_mask = np.logical_and.reduce([thermal_states[i][2] for i in gate["atom_ids"]])
+                thermal_draws = np.flatnonzero(retained_mask).tolist()
                 write(root/"L4"/"thermal_gate.json",averaged)
                 report["thermal_gate"] = averaged
                 if data["transport"]["thermal"].get("use_for_bell"):
@@ -161,8 +168,43 @@ def execute(config, out, validate=False):
                         method="resample bound initial pairs; propagate each retained pair's own gate")
                 elif not len(block):
                     raise ValueError("no bound thermal pair available for gate averaging")
+            budget = error_budget_record(physics_gate,averaged)
+            gate = dict(gate,terms=[{key:term[key] for key in ("label","channel","status","probability")}
+                                    for term in budget["terms"]])
+            write(root/"L4"/"gate.json",gate)
+            write(root/"L4"/"error_budget.json",budget)
+            channels = gate_channel_record(gate["event_ref"],nominal_channel,thermal_channels,thermal_draws)
+            write(root/"L4"/"gate_channel.json",channels)
+            if thermal_channels is not None:
+                np.savez_compressed(root/"L4"/"thermal_channels.npz",kraus=thermal_channels,
+                                    draw_indices=np.asarray(thermal_draws,dtype=int))
+            mapping = build_mapping(gate["event_ref"],nominal_channel,thermal_channels,budget)
+            budget["channel_mapping"] = dict(target="stim",status=mapping["status"],
+                                             validated=mapping["validated"],
+                                             conditional_on_no_leakage=True)
+            write(root/"L4"/"error_budget.json",budget)
+            write(root/"L4"/"mapping.json",mapping)
+            l5 = root/"L5"
+            l5.mkdir(exist_ok=True)
+            gate_noise = {"pauli2":mapping["cx_pauli_channel_2"]}
+            comparison = compare(l5,data["physics"],data["machine"],data["precision"],gate_noise)
+            write(l5/"comparison.json",comparison)
+            if validate:
+                zero = root/"validation"
+                zero.mkdir()
+                idle_zero = dict(data["physics"],idle_flip_rate_hz=0)
+                ideal = compare(zero,idle_zero,data["machine"],data["precision"],{"pauli2":[0.]*15})
+                if any(r["errors"] for b in ideal["bases"].values() for r in b.values()):
+                    raise ValueError("zero noise validation failed")
+                write(zero/"zero_noise.json",ideal)
             report.update(status="completed",scope="configured_physics_reference",
-                          qec_status="pending_validated_noise_mapping")
+                          error_budget=budget,comparison=comparison,excluded=mapping["excluded"],
+                          qec_mapping={key:mapping[key] for key in
+                                       ("status","validated","conditional_on_no_leakage",
+                                        "survival_probability","leakage_probability_excluded",
+                                        "full_process_qec_status","integration_review")},
+                          gate_channel_completeness_max_error=channels["nominal"]["completeness_max_error"],
+                          qec_status=mapping["status"])
         elif arrival["success"]:
             write(root/"L4"/"gate.json",data["gate"])
             mapping = map_noise(read(root/"L4"/"gate.json"))
@@ -209,7 +251,15 @@ def execute(config, out, validate=False):
               elapsed_s=time.monotonic()-start,platform=platform.platform(),
               python=platform.python_version(), seed=data["precision"]["seed"],
               dependencies={k:version(k) for k in ["stim","pymatching","numpy","matplotlib","jsonschema","scipy"]}))
-        root.rename(out)
+        # Windows scanners can briefly hold newly written run directories open.
+        for attempt in range(20):
+            try:
+                root.rename(out)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 19:
+                    raise
+                time.sleep(0.05)
     return report
 
 

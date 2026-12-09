@@ -1,0 +1,51 @@
+{
+  "duration_s": 6.000000000000001e-05,
+  "bare_exact": 0.0023942492049514085,
+  "per_round_depolarize1": 0.0011990405117952656,
+  "gate_noise_model": "conditional_independent_pauli_channel_2_after_cx",
+  "detector_error_model_approximate_disjoint_errors": true,
+  "rounds": 3,
+  "distance": 3,
+  "bases": {
+    "x": {
+      "encoded": {
+        "errors": 14,
+        "shots": 20000,
+        "rate": 0.0007,
+        "wilson95": [
+          0.000417036922882819,
+          0.0011747302827432495
+        ]
+      },
+      "bare": {
+        "errors": 55,
+        "shots": 20000,
+        "rate": 0.00275,
+        "wilson95": [
+          0.002113530088377825,
+          0.0035774497694182144
+        ]
+      }
+    },
+    "z": {
+      "encoded": {
+        "errors": 9,
+        "shots": 20000,
+        "rate": 0.00045,
+        "wilson95": [
+          0.00023677111614002505,
+          0.0008550921075140955
+        ]
+      },
+      "bare": {
+        "errors": 35,
+        "shots": 20000,
+        "rate": 0.00175,
+        "wilson95": [
+          0.0012586299858426166,
+          0.002432733944065632
+        ]
+      }
+    }
+  }
+}

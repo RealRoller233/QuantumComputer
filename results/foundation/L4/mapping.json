@@ -1,0 +1,22 @@
+{
+  "event_ref": "cz-001",
+  "method": "Independent uniform two-qubit Pauli fault, assumed directly",
+  "mapped": [
+    {
+      "label": "demo Pauli fault",
+      "channel": "depolarize2",
+      "status": "assumed",
+      "probability": 0.005
+    }
+  ],
+  "excluded": [
+    {
+      "label": "uncharacterized leakage",
+      "channel": "loss",
+      "status": "unknown",
+      "probability": null
+    }
+  ],
+  "validated": false,
+  "rule": "Independent DEPOLARIZE2 after each CX, equivalent to CZ under ideal local H"
+}

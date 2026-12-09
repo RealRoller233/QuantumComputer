@@ -1,0 +1,44 @@
+{
+  "event_ref": "move-001",
+  "relay_component": "AOD relay lens",
+  "focal_length_m": 0.02,
+  "linear_gain_m_per_hz": [
+    4.047619047619047e-12,
+    4.047619047619047e-12
+  ],
+  "endpoints": {
+    "a0": {
+      "offsets_hz": [
+        0.0,
+        0.0
+      ],
+      "commanded_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "nominal_xyz_m": [
+        0.0,
+        0,
+        0
+      ]
+    },
+    "a1": {
+      "offsets_hz": [
+        -642352.9411764706,
+        0.0
+      ],
+      "commanded_xyz_m": [
+        3.4e-06,
+        0.0,
+        0.0
+      ],
+      "nominal_xyz_m": [
+        3.4e-06,
+        0,
+        0
+      ]
+    }
+  },
+  "source": "Paraxial transverse mapping. Effective focal length, acoustic speed and relay magnification are design assumptions."
+}

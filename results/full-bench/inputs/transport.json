@@ -1,0 +1,10 @@
+{
+  "beam_id": "moving_aod",
+  "depth_k": 0.0007,
+  "source": "Illustrative trap depth, cold-center initial conditions, straight minimum-jerk transport",
+  "thermal": {
+    "temperature_k": 5e-06,
+    "samples": 2048,
+    "use_for_bell": true
+  }
+}

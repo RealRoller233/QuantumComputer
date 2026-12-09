@@ -1,0 +1,76 @@
+[
+  {
+    "event_id": "load-001",
+    "kind": "load",
+    "start_s": 0.0,
+    "duration_s": 0.12,
+    "atom_ids": [
+      "a0",
+      "a1"
+    ],
+    "source": "demo schedule"
+  },
+  {
+    "event_id": "move-001",
+    "kind": "move",
+    "start_s": 0.12,
+    "duration_s": 0.0001,
+    "atom_ids": [
+      "a0",
+      "a1"
+    ],
+    "source": "demo schedule"
+  },
+  {
+    "event_id": "h-1",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "a0"
+    ],
+    "source": "Bell program",
+    "start_s": 0.1201
+  },
+  {
+    "event_id": "h-2",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "a1"
+    ],
+    "source": "Bell program",
+    "start_s": 0.1201001
+  },
+  {
+    "event_id": "cz-001",
+    "kind": "cz",
+    "start_s": 0.1201002,
+    "duration_s": 4.417020541081135e-07,
+    "atom_ids": [
+      "a0",
+      "a1"
+    ],
+    "source": "two global pulses with phase jump"
+  },
+  {
+    "event_id": "h-3",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "a1"
+    ],
+    "source": "Bell program",
+    "start_s": 0.12010064170205412
+  },
+  {
+    "event_id": "readout-001",
+    "kind": "readout",
+    "start_s": 0.12010074170205412,
+    "duration_s": 0.0001,
+    "atom_ids": [
+      "a0",
+      "a1"
+    ],
+    "source": "demo schedule"
+  }
+]

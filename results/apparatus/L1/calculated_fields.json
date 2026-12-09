@@ -1,0 +1,67 @@
+{
+  "source": "Illustrative optical layout and effective coil pair. All dimensions and powers provisional.",
+  "validation": "physical_validation_pending",
+  "intensity_unit": "W/m^2",
+  "magnetic_unit": "T",
+  "frame": "lab_xyz_m",
+  "gate_event_ref": "cz-001",
+  "gate_site_fields": {
+    "a0": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "z_m": 0.0,
+      "bx_t": -2.5798807534727075e-20,
+      "by_t": 1.2967404927621828e-19,
+      "bz_t": 0.0,
+      "mot_x_m": 596.8310365946076,
+      "mot_x_p": 596.8310365946076,
+      "mot_y_m": 596.8310365946076,
+      "mot_y_p": 596.8310365946076,
+      "mot_z_m": 596.8310365946076,
+      "mot_z_p": 596.8310365946076,
+      "gate_blue": 22104853.207207683,
+      "tweezer_q0": 6287602690.050187,
+      "tweezer_q1": 0.002525378890443686
+    },
+    "a1": {
+      "x_m": 3.4e-06,
+      "y_m": 0.0,
+      "z_m": 0.0,
+      "bx_t": -1.197154161731496e-07,
+      "by_t": -1.1546319456101627e-20,
+      "bz_t": 0.0,
+      "mot_x_m": 596.8310365946057,
+      "mot_x_p": 596.8310365946057,
+      "mot_y_m": 596.8301741743828,
+      "mot_y_p": 596.8301741743828,
+      "mot_z_m": 596.8301741743828,
+      "mot_z_p": 596.8301741743828,
+      "gate_blue": 22104632.957676202,
+      "tweezer_q0": 0.002525378890443686,
+      "tweezer_q1": 6287602690.050187
+    }
+  },
+  "mot_origin": {
+    "x_m": 0.0,
+    "y_m": 0.0,
+    "z_m": 0.0,
+    "bx_t": -2.5798807534727075e-20,
+    "by_t": 1.2967404927621828e-19,
+    "bz_t": 0.0,
+    "mot_x_m": 596.8310365946076,
+    "mot_x_p": 596.8310365946076,
+    "mot_y_m": 596.8310365946076,
+    "mot_y_p": 596.8310365946076,
+    "mot_z_m": 596.8310365946076,
+    "mot_z_p": 596.8310365946076,
+    "gate_blue": 22104853.207207683,
+    "tweezer_q0": 6287602690.050187,
+    "tweezer_q1": 0.002525378890443686
+  },
+  "mot_axial_gradient_t_m": 0.07041152303952992,
+  "field_files": [
+    "ray_paths.json",
+    "field_xz.csv",
+    "focal_xy.csv"
+  ]
+}

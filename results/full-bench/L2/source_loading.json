@@ -1,0 +1,15 @@
+{
+  "source_to_science_m": 0.4,
+  "tube_length_m": 0.294,
+  "tube_radius_m": 0.002,
+  "samples": 16384,
+  "forward": 16384,
+  "passed_bore": 3181,
+  "accepted_by_mot": 2976,
+  "captured_before_end": 2976,
+  "accepted_mean_tof_s": 0.026080953163781558,
+  "model_mot_population": 802876.6297719091,
+  "applied_load_per_atom": 0.0672802434048984,
+  "load_duration_s": 0.12,
+  "assumptions": "Illustrative ballistic cold-source, gravity and finite apertures; empirical 3D MOT capture cutoff and uncalibrated tweezer loading coefficient"
+}

@@ -1,0 +1,5 @@
+{
+  "beam_id": "moving_aod",
+  "depth_k": 0.0007,
+  "source": "Illustrative trap depth, cold-center initial conditions, straight minimum-jerk transport"
+}

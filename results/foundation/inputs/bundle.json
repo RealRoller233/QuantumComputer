@@ -1,0 +1,12 @@
+{
+  "machine": "machine.json",
+  "physics": "physics.json",
+  "precision": "precision.json",
+  "threads": "threads.json",
+  "output": "output.json",
+  "field": "field.json",
+  "preparation": "preparation.json",
+  "arrival": "arrival.json",
+  "gate": "gate.json",
+  "control": "control.json"
+}

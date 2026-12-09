@@ -1,0 +1,42 @@
+{
+  "beam_id": "moving_aod",
+  "depth_k": 0.0007,
+  "source": "Illustrative trap depth, cold-center initial conditions, straight minimum-jerk transport",
+  "thermal": {
+    "temperature_k": 5e-06,
+    "samples": 2048,
+    "use_for_bell": true
+  },
+  "aod": {
+    "relay_component": "AOD relay lens",
+    "axes_lab": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "angular_magnification": [
+      1.0,
+      1.0
+    ],
+    "acoustic_velocity_m_s": 4200.0,
+    "max_abs_offset_hz": 2000000.0,
+    "offsets_hz": {
+      "a1": [
+        -642352.9411764706,
+        0.0
+      ]
+    },
+    "source": "Paraxial transverse mapping. Effective focal length, acoustic speed and relay magnification are design assumptions."
+  },
+  "depth_reference": {
+    "power_w": 0.008,
+    "waist_m": 9e-07
+  }
+}

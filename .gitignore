@@ -1,19 +1,55 @@
+# 运行输出（PLAN §9：runs/ 为本地完整运行输出，默认忽略）
 runs/
+
+# Python 虚拟环境与构建产物
 .venv/
 venv/
+env/
 __pycache__/
 *.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-*.egg-info/
-build/
-dist/
+.coverage
+htmlcov/
+
+# Notebook 检查点（PLAN §9：notebooks 仅用于探索）
+.ipynb_checkpoints/
+
+# 文献原文按 DOI 获取，不入库；本地临时下载目录也不提交
+docs/references/
+Reference/
+
+# 三维与渲染中间产物（PLAN §3.5：静态视图与源文件要入库，缓存不入库）
+*.blend1
+*.blend2
+render_cache/
+
+# 大型媒体走共享存储，仓库只存链接、版本与校验值（PLAN §9.1）
+# README §五：超过 10 MB 的原始数据、视频、未压缩 PPT 不直接提交
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.wav
+*.mp3
+
+# 操作系统与编辑器垃圾文件（README §四）
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# 凭据
 .env
 .env.*
 !.env.example
-.DS_Store
-Thumbs.db
-desktop.ini
-*.blend1
-*.blend2

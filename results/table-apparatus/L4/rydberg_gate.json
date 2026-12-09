@@ -1,0 +1,116 @@
+{
+  "model": "coherent effective 87Rb blockade reference",
+  "source": "Coherent nine-state reference. Two global pulses numerically fit at nominal 3.4 um; ideal local Z frame correction.",
+  "states": {
+    "zero": "5S1/2 F=1 mF=0",
+    "one": "5S1/2 F=2 mF=0",
+    "intermediate": "6P3/2 effective eliminated manifold",
+    "rydberg": "53S1/2 effective level"
+  },
+  "event_ref": "cz-001",
+  "distance_m": 3.399250441706047e-06,
+  "irradiance_w_m2": [
+    [
+      22104853.207207683,
+      84882636.31567751
+    ],
+    [
+      22104633.054776214,
+      84880621.993252
+    ]
+  ],
+  "reference_irradiance_w_m2": [
+    22104853.207207683,
+    84882636.31567751
+  ],
+  "rabi_rad_s": [
+    18849555.92153876,
+    18849238.39901834
+  ],
+  "doppler_rad_s": [
+    0.0,
+    2543.9801078790997
+  ],
+  "effective_detuning_rad_s": [
+    8776873.88563422,
+    8774329.90552634
+  ],
+  "interaction_rad_s": 77234774.0982431,
+  "pulse_durations_s": [
+    2.2085102705405676e-07,
+    2.2085102705405676e-07
+  ],
+  "metrics": {
+    "mean_logical_survival": 0.9999059423169483,
+    "cz_process_overlap_including_leakage": 0.999905691398505
+  },
+  "leakage_by_logical_input": [
+    0.0,
+    8.601756851245312e-07,
+    9.17390640453597e-07,
+    0.00037445316588113897
+  ],
+  "logical_block_real": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9999994301847895,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.9999995413045746,
+      -3.6987701989180515e-17
+    ],
+    [
+      0.0,
+      0.0,
+      -6.4265163375425e-17,
+      -0.9998120319534418
+    ]
+  ],
+  "logical_block_imag": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -0.0005286344776423424,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -3.3306690738754696e-16,
+      1.1380345748218643e-16
+    ],
+    [
+      0.0,
+      0.0,
+      3.348086241637403e-17,
+      0.001203160524893554
+    ]
+  ],
+  "addressing": {
+    "model": "simultaneous global drive",
+    "duration_s": 2.2085102705405676e-07,
+    "phase_jump_rad": 2.2508109058103183,
+    "local_phase_correction_rad": [
+      0,
+      -2.828126058891624,
+      -2.8281260588916255,
+      -5.65625211778325
+    ]
+  }
+}

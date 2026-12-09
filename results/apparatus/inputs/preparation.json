@@ -1,0 +1,21 @@
+{
+  "source": "demo fixture",
+  "atoms": [
+    {
+      "atom_id": "a0",
+      "xyz_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "atom_id": "a1",
+      "xyz_m": [
+        6e-06,
+        0,
+        0
+      ]
+    }
+  ]
+}

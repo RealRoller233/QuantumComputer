@@ -1,0 +1,140 @@
+{
+  "model": "coherent effective 87Rb blockade reference",
+  "source": "87Rb level topology from Bluvstein et al. and Evered et al.; effective 3 MHz and positive scalar blockade calibrated by assumption, square-pulse reference, no dissipation",
+  "states": {
+    "zero": "5S1/2 F=1 mF=0",
+    "one": "5S1/2 F=2 mF=0",
+    "intermediate": "6P3/2 effective eliminated manifold",
+    "rydberg": "53S1/2 effective level"
+  },
+  "event_ref": "cz-001",
+  "distance_m": 3.399250441706047e-06,
+  "irradiance_w_m2": [
+    [
+      22104853.207207683,
+      84882636.31567751
+    ],
+    [
+      22104633.054776214,
+      84880621.993252
+    ]
+  ],
+  "reference_irradiance_w_m2": [
+    22104853.207207683,
+    84882636.31567751
+  ],
+  "rabi_rad_s": [
+    18849555.92153876,
+    18849238.39901834
+  ],
+  "doppler_rad_s": [
+    0.0,
+    2543.9801078790997
+  ],
+  "effective_detuning_rad_s": [
+    0.0,
+    -2543.9801078790997
+  ],
+  "interaction_rad_s": 77234774.0982431,
+  "pulse_durations_s": [
+    1.6666666666666668e-07,
+    3.3333333333333335e-07,
+    1.6666666666666668e-07
+  ],
+  "leakage_by_logical_input": [
+    0.0,
+    4.9316436083968185e-05,
+    4.823948751420115e-05,
+    0.01815748152971286
+  ],
+  "logical_block_real": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9945788597047577,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.9945339994474027,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      -0.9277602256986367
+    ]
+  ],
+  "logical_block_imag": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.10374765246645289,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -0.10418197759516513,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      -0.3479992558640058
+    ]
+  ],
+  "addressing": {
+    "model": "global two-photon drive with steered spectator light shift",
+    "beam_id": "spectator_address",
+    "source": "Proposed spectator light-shift scheme; 45 MHz and 1.1 um waist are uncalibrated design inputs",
+    "target_indices": [
+      0,
+      1,
+      0
+    ],
+    "light_shift_rad_s": [
+      [
+        1.4227791369576765,
+        282743076.2515519
+      ],
+      [
+        282743338.8230814,
+        1.4348150507262336
+      ],
+      [
+        1.4227791369576765,
+        282743076.2515519
+      ]
+    ],
+    "pulse_detunings_rad_s": [
+      [
+        -1.4227791369576765,
+        -282745620.2316598
+      ],
+      [
+        -282743338.8230814,
+        -2545.414922929826
+      ],
+      [
+        -1.4227791369576765,
+        -282745620.2316598
+      ]
+    ]
+  }
+}

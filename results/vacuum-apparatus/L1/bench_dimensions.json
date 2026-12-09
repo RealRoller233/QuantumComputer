@@ -1,0 +1,61 @@
+{
+  "top_z_m": -0.123,
+  "components": [
+    {
+      "label": "Glass vacuum cell / atoms",
+      "height_above_table_m": 0.123,
+      "bottom_clearance_m": 0.11499999999999999
+    },
+    {
+      "label": "Imaging objective",
+      "height_above_table_m": 0.148,
+      "bottom_clearance_m": 0.14
+    },
+    {
+      "label": "CMOS camera",
+      "height_above_table_m": 0.197,
+      "bottom_clearance_m": 0.1885
+    },
+    {
+      "label": "Trapping objective",
+      "height_above_table_m": 0.098,
+      "bottom_clearance_m": 0.0895
+    },
+    {
+      "label": "Dichroic",
+      "height_above_table_m": 0.079,
+      "bottom_clearance_m": 0.0775
+    },
+    {
+      "label": "Trap PBS",
+      "height_above_table_m": 0.063,
+      "bottom_clearance_m": 0.056999999999999995
+    },
+    {
+      "label": "SLM",
+      "height_above_table_m": 0.063,
+      "bottom_clearance_m": 0.057499999999999996
+    },
+    {
+      "label": "Crossed moving AODs (X/Y)",
+      "height_above_table_m": 0.03799999999999999,
+      "bottom_clearance_m": 0.030999999999999986
+    },
+    {
+      "label": "Local Raman AOD",
+      "height_above_table_m": 0.079,
+      "bottom_clearance_m": 0.07200000000000001
+    },
+    {
+      "label": "Side dichroic",
+      "height_above_table_m": 0.123,
+      "bottom_clearance_m": 0.11699999999999999
+    },
+    {
+      "label": "Side PBS",
+      "height_above_table_m": 0.123,
+      "bottom_clearance_m": 0.1175
+    }
+  ],
+  "validation": "bounding envelopes only; no mount or optical clearance validation"
+}

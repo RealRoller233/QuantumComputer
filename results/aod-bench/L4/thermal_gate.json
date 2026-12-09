@@ -1,0 +1,15 @@
+{
+  "event_ref": "cz-001",
+  "thermal_pairs": 2048,
+  "retained_pairs": 2048,
+  "metrics": {
+    "mean_logical_survival": 0.9984752304344177,
+    "cz_process_overlap_including_leakage": 0.9970280980315388
+  },
+  "distance_std_m": 5.399485807084342e-08,
+  "doppler_std_hz": [
+    30150.867024940115,
+    30310.559903457528
+  ],
+  "method": "incoherent average over bound pairs; frozen positions and velocities during gate"
+}

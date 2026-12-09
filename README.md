@@ -235,3 +235,27 @@ git commit -m "修改说明"                  # 本地提交存档
 git push -u origin 分支名                 # 首次推送分支（之后直接 git push）
 git log --oneline -5                     # 查看最近 5 条提交记录
 ```
+
+## 中性原子仿真地基
+
+从[地基交接与验收](docs/foundation.md)开始。这里有最新 AOD 整机基线、独立 d=3 QEC 联调、A–E 的接入路径和各模块第一项检查。整机物理误差到 QEC 的映射仍待联合验证。
+
+要查看一次从装载到读出的完整两原子程序，请打开[整机样例与模块替换指南](docs/bell-handoff.md)和[已生成的 Bell 运行报告](results/bell-foundation/Bell运行报告.md)。
+
+[装置几何与物理场交接](docs/apparatus-fields.md)给出了激光反射、光镊强度和 MOT 线圈场的复跑命令，以及 A–D 各自的接入入口。
+
+[文献与参数来源台账](docs/references.md)登记了两篇 Bluvstein 论文（Nature 2024、Nature 2026）、所用软件版本，以及尚未复核的演示假设数值。原文按 DOI 获取，不放进仓库。
+
+[论文参考装置和两原子门计算](docs/paper-apparatus.md)将 420/1013 nm 门区光强接入两原子有效 Hamiltonian，并给出该运行的光路图、场分布和 Bell 读数。
+
+[仿真审查与搬运–门模型](docs/simulation-audit.md)记录了现有假设、老师视频中的可借鉴做法，以及移动光镊轨迹如何影响门区状态。
+
+[工程装置场景](docs/engineering-apparatus.md)增加器件三维包络、全局里德伯驱动下的有限寻址，以及有限温度搬运样本。
+
+[光学桌场景与自洽性检查](docs/table-audit.md)记录 AOD 分工、全局 CZ 对照、台面高度和热样本到门的计算。
+
+[光学桌冷原子源与科学腔](docs/vacuum-apparatus.md)提供可编辑的 Blender 场景、源区到科学腔的模型及源通量到 Bell 装载的运行记录。
+
+[总装与仿真参数联动](docs/full-bench.md)给出当前完整光学桌场景、科学腔特写和改动镜架或搬运时序后的下游对照。
+
+[参数传递图与 AOD 联动](docs/parameter-flow.md)列出每个上游参数所影响的运行文件，以及 RF 指令到焦点、阱深、到达状态和 Bell 的验证结果。

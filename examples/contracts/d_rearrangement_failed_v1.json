@@ -1,0 +1,668 @@
+{
+  "schema_version": "neutral_atom/rearrangement-v1",
+  "geometry_success": false,
+  "failure_reason": "search_limit_reached",
+  "atoms": [
+    {
+      "atom_id": "A0000",
+      "site_id": "reservoir:r0c1",
+      "xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0001",
+      "site_id": "reservoir:r1c0",
+      "xyz_m": [
+        -9e-06,
+        -3e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0002",
+      "site_id": "reservoir:r2c0",
+      "xyz_m": [
+        -9e-06,
+        3e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0003",
+      "site_id": "reservoir:r2c1",
+      "xyz_m": [
+        -3e-06,
+        3e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0004",
+      "site_id": "reservoir:r2c2",
+      "xyz_m": [
+        3e-06,
+        3e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0005",
+      "site_id": "reservoir:r3c2",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0006",
+      "site_id": "reservoir:r3c3",
+      "xyz_m": [
+        9e-06,
+        9e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    }
+  ],
+  "selected_pair": null,
+  "ready_for_physical_gate": false,
+  "e_arrival_schema_compatible": false,
+  "validation": "physical_validation_pending",
+  "demo_input": 1,
+  "upstream_validation": "physical_validation_pending",
+  "warnings": [
+    {
+      "code": "arc_full_range_state_mixing",
+      "message": "原始 2–8 μm 全程拟合存在明显混合，已不再作为默认值；当前采用局部拟合并优先交接直接失谐。",
+      "min_pair_state_weight": 0.10802325779491873,
+      "rms_residual_GHz": 1.3648049958462458
+    }
+  ],
+  "upstream_missing_sources": [
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability"
+  ],
+  "missing_sources": [
+    "transport_dynamics",
+    "transport_loss",
+    "arrival_velocity",
+    "residual_phase"
+  ],
+  "pending_integration": [
+    "per-move timing and shared control event IDs",
+    "transport dynamics, velocities, phase and loss",
+    "E runner multi-move and selected-pair contract",
+    "C/B geometry and actual gate distance agreement"
+  ],
+  "interface_status": "proposed_pending_team_review",
+  "producer": "D/L3",
+  "run_id": "20261209T003612Z_d_a_rearrangement_68de7187",
+  "coordinate_frame": "lab_xyz",
+  "coordinate_unit": "m",
+  "source_input": {
+    "json_input": {
+      "path": "D:\\QuantumComputer\\examples\\contracts\\d_rearrangement_input_v1.json",
+      "sha256": "715880690ba8fee4c1fd7e372f45c591ea3e9b3057fefd5010d65078a3d16a99"
+    },
+    "embedded_upstream": {
+      "files": {
+        "occupancy_initial.csv": {
+          "path": "occupancy_initial.csv",
+          "sha256": "0d31526985987c2ee5fef0314e795f41dab6dd08a4804638933325ec5a897481"
+        },
+        "machine.json": {
+          "path": "machine.json",
+          "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+        },
+        "preparation.json": {
+          "path": "preparation.json",
+          "sha256": "9a5d2fb8557be5ccb999648c5c5a5b73a718bb061e67ae6bb77fd12837135851"
+        },
+        "report.json": {
+          "path": "report.json",
+          "sha256": "ce196b14ef7a690afb51799847b74b185aaa493f87a124536be2cd5eb6f93b03"
+        }
+      },
+      "source_manifest": {
+        "repository": "RealRoller233/QuantumComputer",
+        "branch": "feature/wwk-a-week1",
+        "commit": "a97e2b5c68e956b3bd6f88767fabedbf2dd90261",
+        "snapshot_format": "UTF-8 text; LF line endings; final newline",
+        "files": {
+          "occupancy_initial.csv": {
+            "source_path": "results/week1/l2_preparation/occupancy_initial.csv",
+            "sha256": "0d31526985987c2ee5fef0314e795f41dab6dd08a4804638933325ec5a897481"
+          },
+          "machine.json": {
+            "source_path": "configs/machine/l2_preparation.json",
+            "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+          },
+          "preparation.json": {
+            "source_path": "results/week1/l2_preparation/preparation.json",
+            "sha256": "9a5d2fb8557be5ccb999648c5c5a5b73a718bb061e67ae6bb77fd12837135851"
+          },
+          "report.json": {
+            "source_path": "results/week1/l2_preparation/report.json",
+            "sha256": "ce196b14ef7a690afb51799847b74b185aaa493f87a124536be2cd5eb6f93b03"
+          }
+        }
+      }
+    }
+  },
+  "success_scope": "geometry_only",
+  "upstream_status": "passed_with_warnings",
+  "upstream_report_validation": "physical_validation_pending",
+  "occupancy_initial": [
+    {
+      "site_id": "reservoir:r0c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0000",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0001",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0002",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0003",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0004",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0005",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0006",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r0c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r0c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r1c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r1c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    }
+  ],
+  "occupancy_final": [
+    {
+      "site_id": "reservoir:r0c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0000",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0001",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0002",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0003",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0004",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0005",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "A0006",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r0c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r0c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r1c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "gate:r1c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    }
+  ],
+  "moves": [],
+  "metrics": {
+    "atom_count_initial": 7,
+    "atom_count_final": 7,
+    "filled_target_count": 0,
+    "target_count": 4,
+    "total_distance_m": 0.0,
+    "transport_duration_s": null,
+    "loss_probability": null
+  }
+}

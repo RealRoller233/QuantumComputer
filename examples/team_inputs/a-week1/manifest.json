@@ -1,0 +1,24 @@
+{
+  "repository": "RealRoller233/QuantumComputer",
+  "branch": "feature/wwk-a-week1",
+  "commit": "a97e2b5c68e956b3bd6f88767fabedbf2dd90261",
+  "snapshot_format": "UTF-8 text; LF line endings; final newline",
+  "files": {
+    "occupancy_initial.csv": {
+      "source_path": "results/week1/l2_preparation/occupancy_initial.csv",
+      "sha256": "0d31526985987c2ee5fef0314e795f41dab6dd08a4804638933325ec5a897481"
+    },
+    "machine.json": {
+      "source_path": "configs/machine/l2_preparation.json",
+      "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+    },
+    "preparation.json": {
+      "source_path": "results/week1/l2_preparation/preparation.json",
+      "sha256": "9a5d2fb8557be5ccb999648c5c5a5b73a718bb061e67ae6bb77fd12837135851"
+    },
+    "report.json": {
+      "source_path": "results/week1/l2_preparation/report.json",
+      "sha256": "ce196b14ef7a690afb51799847b74b185aaa493f87a124536be2cd5eb6f93b03"
+    }
+  }
+}

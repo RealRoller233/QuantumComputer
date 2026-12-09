@@ -1,0 +1,153 @@
+{
+  "schema_version": "d_e_geometry_handoff_v0.1",
+  "geometry_success": true,
+  "failure_reason": null,
+  "atoms": [
+    {
+      "atom_id": "A0000",
+      "site_id": "reservoir:r0c1",
+      "xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0001",
+      "site_id": "reservoir:r1c0",
+      "xyz_m": [
+        -9e-06,
+        -3e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0002",
+      "site_id": "reservoir:r2c0",
+      "xyz_m": [
+        -9e-06,
+        3e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0003",
+      "site_id": "gate:r0c1",
+      "xyz_m": [
+        1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0004",
+      "site_id": "gate:r1c1",
+      "xyz_m": [
+        1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0005",
+      "site_id": "gate:r0c0",
+      "xyz_m": [
+        -1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "A0006",
+      "site_id": "gate:r1c0",
+      "xyz_m": [
+        -1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    }
+  ],
+  "selected_pair": {
+    "basis_order": [
+      "00",
+      "01",
+      "10",
+      "11"
+    ],
+    "qubit_order": "first atom is q0, second atom is q1",
+    "atoms": [
+      {
+        "atom_id": "A0005",
+        "site_id": "gate:r0c0",
+        "xyz_m": [
+          -1.8e-06,
+          2.8199999999999998e-05,
+          0.0
+        ],
+        "velocity_m_s": null,
+        "residual_phase_rad": null
+      },
+      {
+        "atom_id": "A0003",
+        "site_id": "gate:r0c1",
+        "xyz_m": [
+          1.8e-06,
+          2.8199999999999998e-05,
+          0.0
+        ],
+        "velocity_m_s": null,
+        "residual_phase_rad": null
+      }
+    ],
+    "atom_ids": [
+      "A0005",
+      "A0003"
+    ],
+    "distance_m": 3.6e-06
+  },
+  "ready_for_physical_gate": false,
+  "e_arrival_schema_compatible": false,
+  "validation": "physical_validation_pending",
+  "demo_input": 1,
+  "upstream_validation": "physical_validation_pending",
+  "warnings": [
+    {
+      "code": "arc_full_range_state_mixing",
+      "message": "原始 2–8 μm 全程拟合存在明显混合，已不再作为默认值；当前采用局部拟合并优先交接直接失谐。",
+      "min_pair_state_weight": 0.10802325779491873,
+      "rms_residual_GHz": 1.3648049958462458
+    }
+  ],
+  "upstream_missing_sources": [
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability"
+  ],
+  "missing_sources": [
+    "transport_dynamics",
+    "transport_loss",
+    "arrival_velocity",
+    "residual_phase"
+  ],
+  "pending_integration": [
+    "per-move timing and shared control event IDs",
+    "transport dynamics, velocities, phase and loss",
+    "E runner multi-move and selected-pair contract",
+    "C/B geometry and actual gate distance agreement"
+  ]
+}

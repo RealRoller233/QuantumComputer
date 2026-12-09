@@ -1,0 +1,49 @@
+{
+  "source_run_id": "20261209T003610Z_d_a_rearrangement_8cfd7554",
+  "validation": "physical_validation_pending",
+  "scope": "local_JSON_producer_D_consumer_contract_only",
+  "test_result": {
+    "passed": 39,
+    "command": "python -m unittest discover -s tests -v"
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2"
+  },
+  "files": {
+    "e_handoff_candidate.json": {
+      "sha256": "962858bcd8d17420721c3b02b386bbdab8883cd87760c00e7ba6634fa6c4e945"
+    },
+    "inputs/l3_input.json": {
+      "sha256": "715880690ba8fee4c1fd7e372f45c591ea3e9b3057fefd5010d65078a3d16a99"
+    },
+    "moves.csv": {
+      "sha256": "2d2b880a8a17a280cfbb91128995e0546a25291797992e2fec290f2cb82c89ea"
+    },
+    "occupancy_final.csv": {
+      "sha256": "25e12e6d91c09861fa64b68130ceb7bdb1e1fc06a7ab5b69b6665634f1febce4"
+    },
+    "occupancy_initial.csv": {
+      "sha256": "9acb7d4b5cdf5837e0c847389119aa44bffed40e5de0f600baaf677eea4db1f7"
+    },
+    "rearrangement.json": {
+      "sha256": "78cd974a562fb5fd1b70c1e644e871a45b1ba7e904fcaa9addd0efef77946ea1"
+    },
+    "rearrangement.png": {
+      "sha256": "c138d08a7fd9abd37473c12c37089751a5e21d3ec8884721196086fd82df7dd3"
+    },
+    "report.json": {
+      "sha256": "b78ddc5b37e43b998b9e71fb2c93f511beed635f08815c0391834597ae48b966"
+    }
+  },
+  "code_sha256_utf8_lf": {
+    "code/neutral_atom/layers/l3_rearrangement/__init__.py": "5951a0c8027afb4412521cc4ce82ab5b4f9197a3671b527deda957c229613b40",
+    "code/neutral_atom/layers/l3_rearrangement/planner.py": "f541bab149ad62406e164d66db4c41a4c34d6d147a9d618b35af5b989d82ff7a",
+    "code/neutral_atom/layers/l3_rearrangement/a_adapter.py": "5369ff208f89f6cc3349d9641173119bd046a758cdf39cb5a8e9b53982fb6dd9",
+    "code/neutral_atom/layers/l3_rearrangement/a_demo.py": "9553af1ad79583362c801c34af20c07bb457b718408abd2df74ed4502ede9e70",
+    "code/neutral_atom/layers/l3_rearrangement/demo.py": "3c00c24220ddab4d3358f2215f7e62ee60d12fbebbd98531fb13b696473d937f",
+    "code/neutral_atom/layers/l3_rearrangement/plot.py": "4e00930a061a95bb1c3c5c01141a330271dce5880cd1fcc8eb6da124da490538",
+    "code/neutral_atom/layers/l3_rearrangement/json_interface.py": "993c829080aa1dbba8ef962d73456602c2d89a2762d74a71203e52d85247a10e"
+  }
+}

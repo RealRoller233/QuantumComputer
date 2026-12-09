@@ -1,0 +1,5 @@
+move_index,atom_id,from_site,to_site,start_x_um,start_y_um,end_x_um,end_y_um,distance_um
+0,A0005,reservoir:r3c2,gate:r0c0,3.0,9.0,-1.8,28.2,19.790907002964772
+1,A0006,reservoir:r3c3,gate:r1c0,9.0,9.0,-1.8,31.8,25.228555249954365
+2,A0004,reservoir:r2c2,gate:r1c1,3.0,3.0,1.8,31.8,28.824989158714356
+3,A0003,reservoir:r2c1,gate:r0c1,-3.0,3.0,1.8,28.2,25.65306999171834

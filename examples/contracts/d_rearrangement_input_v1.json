@@ -1,0 +1,572 @@
+{
+  "schema_version": "neutral_atom/d-rearrangement-input-v1",
+  "interface_status": "proposed_pending_team_review",
+  "producer": "D compatibility converter; derived from A files, not a new A export",
+  "coordinate_unit": "um",
+  "coordinate_frame": "lab_xyz",
+  "occupancy": [
+    {
+      "site_id": "reservoir:r0c0",
+      "zone": "reservoir",
+      "x_um": -9.0,
+      "y_um": -9.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c1",
+      "zone": "reservoir",
+      "x_um": -3.0,
+      "y_um": -9.0,
+      "z_um": 0.0,
+      "occupied": 1,
+      "atom_id": "A0000",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c2",
+      "zone": "reservoir",
+      "x_um": 3.0,
+      "y_um": -9.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r0c3",
+      "zone": "reservoir",
+      "x_um": 9.0,
+      "y_um": -9.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c0",
+      "zone": "reservoir",
+      "x_um": -9.0,
+      "y_um": -3.0,
+      "z_um": 0.0,
+      "occupied": 1,
+      "atom_id": "A0001",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c1",
+      "zone": "reservoir",
+      "x_um": -3.0,
+      "y_um": -3.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c2",
+      "zone": "reservoir",
+      "x_um": 3.0,
+      "y_um": -3.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r1c3",
+      "zone": "reservoir",
+      "x_um": 9.0,
+      "y_um": -3.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c0",
+      "zone": "reservoir",
+      "x_um": -9.0,
+      "y_um": 3.0,
+      "z_um": 0.0,
+      "occupied": 1,
+      "atom_id": "A0002",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c1",
+      "zone": "reservoir",
+      "x_um": -3.0,
+      "y_um": 3.0,
+      "z_um": 0.0,
+      "occupied": 1,
+      "atom_id": "A0003",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c2",
+      "zone": "reservoir",
+      "x_um": 3.0,
+      "y_um": 3.0,
+      "z_um": 0.0,
+      "occupied": 1,
+      "atom_id": "A0004",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r2c3",
+      "zone": "reservoir",
+      "x_um": 9.0,
+      "y_um": 3.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c0",
+      "zone": "reservoir",
+      "x_um": -9.0,
+      "y_um": 9.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c1",
+      "zone": "reservoir",
+      "x_um": -3.0,
+      "y_um": 9.0,
+      "z_um": 0.0,
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c2",
+      "zone": "reservoir",
+      "x_um": 3.0,
+      "y_um": 9.0,
+      "z_um": 0.0,
+      "occupied": 1,
+      "atom_id": "A0005",
+      "demo_input": 1
+    },
+    {
+      "site_id": "reservoir:r3c3",
+      "zone": "reservoir",
+      "x_um": 9.0,
+      "y_um": 9.0,
+      "z_um": 0.0,
+      "occupied": 1,
+      "atom_id": "A0006",
+      "demo_input": 1
+    }
+  ],
+  "machine": {
+    "schema": "neutral_atom/machine-l2-preparation-v1",
+    "description": "A/L2 第一周的机器与几何描述；坐标位于 xy 平面，z 为阵列法向。",
+    "atom": {
+      "species": "Rb87",
+      "qubit_states": [
+        "|5S1/2,F=1,mF=0>",
+        "|5S1/2,F=2,mF=0>"
+      ],
+      "hyperfine_splitting_Hz": 6834682610.0,
+      "bias_field_G": 9.0,
+      "bias_field_direction": "z",
+      "status": "文献值（能级）/演示假设（偏置场）"
+    },
+    "zones": [
+      {
+        "name": "reservoir",
+        "rows": 4,
+        "cols": 4,
+        "spacing_um": 6.0,
+        "origin_um": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "gate",
+        "rows": 2,
+        "cols": 2,
+        "spacing_um": 3.6,
+        "origin_um": [
+          0.0,
+          30.0
+        ]
+      }
+    ],
+    "tweezer": {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 1.0,
+      "status": "设计候选；双线模型仅作功率与频移量级预算"
+    },
+    "rydberg": {
+      "state": "70S1/2",
+      "excitation": "5S1/2 -> 6P3/2 (420 nm) -> 70S1/2 (1013 nm)",
+      "omega_rabi_Hz": 4510000.0,
+      "c6_GHz_um6": 854.8081418313144,
+      "c6_theta_deg": 90.0,
+      "arc_record": "results/week1/l2_preparation/rydberg_c6.json",
+      "arc_assessment": "results/week1/l2_preparation/arc_assessment.json",
+      "arc_preferred_tag": "theta90",
+      "status": "6–8 μm 局部 ARC 候选；已扫描基组变化 <10%；物理验证待完成"
+    }
+  },
+  "preparation": {
+    "schema": "neutral_atom/preparation-v1",
+    "layer": "L2",
+    "week": 1,
+    "validation": "physical_validation_pending",
+    "atom": {
+      "species": "Rb87",
+      "qubit_states": [
+        "|5S1/2,F=1,mF=0>",
+        "|5S1/2,F=2,mF=0>"
+      ],
+      "hyperfine_splitting_Hz": 6834682610.0,
+      "D1_wavelength_nm": 794.9788500000001,
+      "D2_wavelength_nm": 780.241368
+    },
+    "cooling": {
+      "mot_steady_state_atoms": 200000000.0,
+      "mot_time_constant_s": 2.0,
+      "mot_loading_rate_s": 100000000.0,
+      "mot_loss_rate_s": 0.5,
+      "temperature_initial_K": 0.001,
+      "temperature_equilibrium_K": 0.0002,
+      "temperature_tau_c_s": 0.005,
+      "model_class": "phenomenological",
+      "doppler_temperature_uK": 145.57544014441757,
+      "mot_evaluation_duration_s": 8.0,
+      "mot_final_numeric_atoms": 196336872.2187224,
+      "mot_final_analytic_atoms": 196336872.22225317,
+      "temperature_evaluation_duration_ms": 30.0,
+      "temperature_final_uK": 201.9830017413331,
+      "mot_normalized_max_error": 1.7962753772735596e-11,
+      "assumptions": [
+        "MOT 速率方程忽略密度相关损失、光助碰撞和多能级结构",
+        "温度弛豫的 T_eq 与 tau_c 为现象学输入",
+        "温度与装载概率之间无推导关系"
+      ],
+      "interface": "现象学接口；温度与装载概率之间无推导关系"
+    },
+    "tweezer": {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 1.0,
+      "rayleigh_um": 3.6959913571644623,
+      "power_per_tweezer_mW": 1.6324247533543037,
+      "radial_frequency_kHz": 98.4542327582336,
+      "axial_frequency_kHz": 18.83598983123052,
+      "harmonic_length_nm": 34.36952845939766,
+      "scattering_rate_Hz": 56.00476881796623,
+      "hyperfine_differential_shift_Hz": 4516.21745492748,
+      "total_power_all_sites_W": 0.03264849506708607,
+      "power_scaling_mW_per_1000_sites": 1632.424753354304,
+      "temperature_to_depth_ratio": 0.2,
+      "harmonic_length_over_waist": 0.034369528459397655,
+      "status": "双线量级预算；温度低于阱深不等于高保真捕获"
+    },
+    "loading": {
+      "n_sites": 16,
+      "n_atoms": 7,
+      "occupancy_fraction": 0.4375,
+      "target_zone": "gate",
+      "source_zones": [
+        "reservoir"
+      ],
+      "target_needed_atoms": 4,
+      "n_available_atoms": 7,
+      "resource_sufficient": true,
+      "p_load": 0.5,
+      "seed": 42,
+      "demo_input": 1,
+      "initial_zone": "reservoir",
+      "gate_zone_filled_by": "L3_rearrangement"
+    },
+    "rydberg": {
+      "state": "70S1/2",
+      "omega_rabi_Hz": 4510000.0,
+      "omega_rabi_rad_s": 28337165.735379934,
+      "c6_GHz_um6": 854.8081418313144,
+      "c6_anchor_GHz_um6": 333.78780340224006,
+      "c6_theta_deg": 90.0,
+      "arc_config": {
+        "n": 70,
+        "l": 0,
+        "j": 0.5,
+        "m1": 0.5,
+        "m2": 0.5,
+        "theta": 1.5707963267948966,
+        "phi": 0.0,
+        "n_range": 3,
+        "l_range": 3,
+        "energy_delta_Hz": 25000000000.0,
+        "r_min_um": 2.0,
+        "r_max_um": 8.0,
+        "n_points": 25,
+        "n_eigenvectors_requested": 200,
+        "n_eigenvectors_actual": 200,
+        "basis_dimension": 3364,
+        "min_state_contribution": 0.0,
+        "arc_version": "3.10.2"
+      },
+      "arc_fit": {
+        "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+        "c6_GHz_um6": 638.6959204254151,
+        "offset_GHz": 0.0015909720584563409,
+        "c6_standard_error_GHz_um6": 50.24113689812643,
+        "offset_standard_error_GHz": 0.0007346739081765748,
+        "n_fit_points": 25,
+        "rms_residual_GHz": 1.3648049958462458,
+        "max_abs_residual_GHz": 6.421821190364584,
+        "max_abs_log_residual": 1.031114623266327,
+        "min_pair_state_weight": 0.10802325779491873,
+        "max_pair_state_weight": 0.4981621218729901,
+        "arc_fit_log_curve_max_difference": 0.0
+      },
+      "c6_fit_range_um": [
+        6.0,
+        8.0
+      ],
+      "c6_status": "numerically_converged_within_10pct",
+      "arc_local_fit": {
+        "model": "abs_detuning_GHz = c6_GHz_um6 / R_um^6 + offset_GHz",
+        "c6_GHz_um6": 854.8081418313144,
+        "offset_GHz": 2.8137247448329126e-05,
+        "c6_standard_error_GHz_um6": 1.3147937840094233,
+        "offset_standard_error_GHz": 8.434390554927772e-06,
+        "n_fit_points": 5,
+        "rms_residual_GHz": 1.7433999218906565e-05,
+        "max_abs_residual_GHz": 3.605319050213954e-05,
+        "max_abs_log_residual": 0.0019667225527446597,
+        "fit_min_um": 6.0,
+        "fit_max_um": 8.0,
+        "min_pair_state_weight": 0.48927446642599864
+      },
+      "basis_convergence": {
+        "status": "converged_within_10pct",
+        "tolerance": 0.1,
+        "reference": "baseline_n400",
+        "variants": [
+          {
+            "label": "baseline_n200",
+            "status": "computed",
+            "c6_6_to_8_um": 854.8081376391528,
+            "c6_relative_change": 4.904213413085149e-09,
+            "direct_detuning_relative_change": {
+              "3.6": 0.0,
+              "4.5": 4.2178883308908717e-16,
+              "6.0": 7.577863460154644e-16
+            },
+            "max_relative_change": 4.904213413085149e-09,
+            "pass": true
+          },
+          {
+            "label": "n_range4",
+            "status": "computed",
+            "c6_6_to_8_um": 854.808673609012,
+            "c6_relative_change": 6.22101816245145e-07,
+            "direct_detuning_relative_change": {
+              "3.6": 0.00017189350884567401,
+              "4.5": 1.6231503008941802e-05,
+              "6.0": 7.172593227808886e-07
+            },
+            "max_relative_change": 0.00017189350884567401,
+            "pass": true
+          },
+          {
+            "label": "l_range4",
+            "status": "computed",
+            "c6_6_to_8_um": 854.8081362408808,
+            "c6_relative_change": 6.539986376695237e-09,
+            "direct_detuning_relative_change": {
+              "3.6": 2.1274133893252445e-06,
+              "4.5": 6.416502468352838e-08,
+              "6.0": 4.3798213167804754e-10
+            },
+            "max_relative_change": 2.1274133893252445e-06,
+            "pass": true
+          },
+          {
+            "label": "energy35",
+            "status": "computed",
+            "c6_6_to_8_um": 854.8224636822707,
+            "c6_relative_change": 1.6754462499197217e-05,
+            "direct_detuning_relative_change": {
+              "3.6": 0.00014759740489529805,
+              "4.5": 7.297100220090741e-05,
+              "6.0": 1.7362348090724126e-05
+            },
+            "max_relative_change": 0.00014759740489529805,
+            "pass": true
+          }
+        ]
+      },
+      "direct_blockade": [
+        {
+          "R_um": 3.6,
+          "detuning_GHz": 0.3359082737844409,
+          "v_over_omega": 74.48077024045253,
+          "pair_state_weight": 0.36230396928885733
+        },
+        {
+          "R_um": 4.5,
+          "detuning_GHz": 0.09870665166389048,
+          "v_over_omega": 21.886175535230706,
+          "pair_state_weight": 0.4476440799556932
+        },
+        {
+          "R_um": 6.0,
+          "detuning_GHz": 0.018313589154496653,
+          "v_over_omega": 4.060662783702141,
+          "pair_state_weight": 0.48927446642599864
+        }
+      ],
+      "gate_pair_distance_um": 3.6,
+      "gate_v_over_omega_ARC": 87.07171600048238,
+      "reservoir_v_over_omega_ARC": 4.062417981718506,
+      "blockade_radius_um": 7.579060107677552,
+      "strong_blockade_threshold": 20.0,
+      "validation": "physical_validation_pending"
+    },
+    "missing_sources": [
+      "experimental_mot_loading_rate",
+      "experimental_mot_loss_rate",
+      "measured_load_probability",
+      "multilevel_tweezer_polarizability"
+    ]
+  },
+  "upstream_report": {
+    "schema": "neutral_atom/layer-report-v1",
+    "layer": "L2",
+    "week": 1,
+    "run_id": "week1-a-preparation-pr",
+    "status": "passed_with_warnings",
+    "validation": "physical_validation_pending",
+    "checks": {
+      "levels_match_reference": {
+        "pass": true,
+        "max_relative_deviation": 0.0005184889650692086
+      },
+      "mot_matches_analytic": {
+        "pass": true,
+        "normalized_max_error": 1.7962753772735596e-11,
+        "threshold": 0.001
+      },
+      "loading_p0_p1_limits": {
+        "pass": true,
+        "observed": {
+          "0.0": 0,
+          "1.0": 16
+        }
+      },
+      "seed_reproducible": {
+        "pass": true
+      },
+      "atom_id_unique_across_zones": {
+        "pass": true,
+        "count": 20
+      },
+      "single_trial_resource_check": {
+        "pass": true,
+        "n_atoms": 7,
+        "resource_sufficient": true
+      },
+      "pair_coordinates_match_gate_zone": {
+        "pass": true,
+        "distance_um": 3.6
+      },
+      "tweezers_do_not_overlap": {
+        "pass": true
+      },
+      "temperature_above_doppler_limit": {
+        "pass": true
+      },
+      "arc_real_geometry_record": {
+        "pass": true
+      },
+      "arc_fit_evidence_complete": {
+        "pass": true,
+        "n_artifacts": 5
+      }
+    },
+    "key_results": {
+      "power_per_tweezer_mW": 1.6324247533543037,
+      "initial_stub_atoms": 7,
+      "c6_ARC_theta90_GHz_um6": 854.8081418313144,
+      "gate_v_over_omega_ARC": 87.07171600048238,
+      "reservoir_v_over_omega_ARC": 4.062417981718506,
+      "gate_v_over_omega_ARC_direct": 74.48077024045253,
+      "reservoir_v_over_omega_ARC_direct": 4.060662783702141
+    },
+    "limitations": [
+      "experimental_mot_loading_rate",
+      "experimental_mot_loss_rate",
+      "measured_load_probability",
+      "multilevel_tweezer_polarizability"
+    ],
+    "warnings": [
+      {
+        "code": "arc_full_range_state_mixing",
+        "message": "原始 2–8 μm 全程拟合存在明显混合，已不再作为默认值；当前采用局部拟合并优先交接直接失谐。",
+        "min_pair_state_weight": 0.10802325779491873,
+        "rms_residual_GHz": 1.3648049958462458
+      }
+    ],
+    "finished_at": "2026-12-08T22:20:30+0800",
+    "elapsed_s": 1.687
+  },
+  "provenance": {
+    "files": {
+      "occupancy_initial.csv": {
+        "path": "occupancy_initial.csv",
+        "sha256": "0d31526985987c2ee5fef0314e795f41dab6dd08a4804638933325ec5a897481"
+      },
+      "machine.json": {
+        "path": "machine.json",
+        "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+      },
+      "preparation.json": {
+        "path": "preparation.json",
+        "sha256": "9a5d2fb8557be5ccb999648c5c5a5b73a718bb061e67ae6bb77fd12837135851"
+      },
+      "report.json": {
+        "path": "report.json",
+        "sha256": "ce196b14ef7a690afb51799847b74b185aaa493f87a124536be2cd5eb6f93b03"
+      }
+    },
+    "source_manifest": {
+      "repository": "RealRoller233/QuantumComputer",
+      "branch": "feature/wwk-a-week1",
+      "commit": "a97e2b5c68e956b3bd6f88767fabedbf2dd90261",
+      "snapshot_format": "UTF-8 text; LF line endings; final newline",
+      "files": {
+        "occupancy_initial.csv": {
+          "source_path": "results/week1/l2_preparation/occupancy_initial.csv",
+          "sha256": "0d31526985987c2ee5fef0314e795f41dab6dd08a4804638933325ec5a897481"
+        },
+        "machine.json": {
+          "source_path": "configs/machine/l2_preparation.json",
+          "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+        },
+        "preparation.json": {
+          "source_path": "results/week1/l2_preparation/preparation.json",
+          "sha256": "9a5d2fb8557be5ccb999648c5c5a5b73a718bb061e67ae6bb77fd12837135851"
+        },
+        "report.json": {
+          "source_path": "results/week1/l2_preparation/report.json",
+          "sha256": "ce196b14ef7a690afb51799847b74b185aaa493f87a124536be2cd5eb6f93b03"
+        }
+      }
+    }
+  }
+}

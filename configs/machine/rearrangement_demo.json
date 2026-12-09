@@ -1,0 +1,56 @@
+{
+  "coordinate_unit": "um",
+  "min_separation_um": 1.5,
+  "sites": [
+    {"site_id": "s00", "position_um": [0, 0]},
+    {"site_id": "s01", "position_um": [6, 0]},
+    {"site_id": "s02", "position_um": [12, 0]},
+    {"site_id": "s03", "position_um": [18, 0]},
+    {"site_id": "s10", "position_um": [0, 6]},
+    {"site_id": "s11", "position_um": [6, 6]},
+    {"site_id": "s12", "position_um": [12, 6]},
+    {"site_id": "s13", "position_um": [18, 6]},
+    {"site_id": "s20", "position_um": [0, 12]},
+    {"site_id": "s21", "position_um": [6, 12]},
+    {"site_id": "s22", "position_um": [12, 12]},
+    {"site_id": "s23", "position_um": [18, 12]},
+    {"site_id": "s30", "position_um": [0, 18]},
+    {"site_id": "s31", "position_um": [6, 18]},
+    {"site_id": "s32", "position_um": [12, 18]},
+    {"site_id": "s33", "position_um": [18, 18]}
+  ],
+  "target_sites": ["s11", "s12", "s21", "s22"],
+  "cases": {
+    "success": {
+      "atoms": [
+        {"atom_id": "a0", "site_id": "s00"},
+        {"atom_id": "a1", "site_id": "s02"},
+        {"atom_id": "a2", "site_id": "s11"},
+        {"atom_id": "a3", "site_id": "s20"},
+        {"atom_id": "a4", "site_id": "s33"},
+        {"atom_id": "a5", "site_id": "s30"}
+      ]
+    },
+    "insufficient_atoms": {
+      "atoms": [
+        {"atom_id": "a0", "site_id": "s00"},
+        {"atom_id": "a1", "site_id": "s11"}
+      ]
+    },
+    "blocked": {
+      "target_sites": ["s01", "s02"],
+      "atoms": [
+        {"atom_id": "a0", "site_id": "s00"},
+        {"atom_id": "a1", "site_id": "s01"}
+      ]
+    },
+    "already_filled": {
+      "atoms": [
+        {"atom_id": "a0", "site_id": "s11"},
+        {"atom_id": "a1", "site_id": "s12"},
+        {"atom_id": "a2", "site_id": "s21"},
+        {"atom_id": "a3", "site_id": "s22"}
+      ]
+    }
+  }
+}

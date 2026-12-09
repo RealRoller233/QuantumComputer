@@ -1,4 +1,4 @@
-# A+B 第一周里德堡门参数复核
+# A+B 第一周里德堡门参数与 Hamiltonian 复核
 
 > 复核日期：2026-12-09。A 输入来自 `origin/feature/wwk-a-week1` 的提交 `a97e2b5`；B 在当前 foundation 上独立复算。
 >
@@ -85,3 +85,66 @@ $$
 - B 的独立拟合、符号、阻塞比、光强和脉冲复算：`runs/b-w1-ab-parameter-recalc.log`。
 - 后续 B 的 Hamiltonian 工作必须分别记录相干演化、泄漏和混合近似；不能由 $V/\Omega$ 或配对态权重直接生成 Pauli 错误率。
 - 在 70S 新脉冲完成验证前，所有结果保持 `physical_validation_pending`，旧 AOD 基线也不追溯性地改称 70S 模型。
+
+## 7. 两原子九态 Hamiltonian
+
+单原子有效基矢为 $(|0\rangle,|1\rangle,|r\rangle)$，其中 $|0\rangle,|1\rangle$ 是钟态，$|r\rangle$ 是消去中间态后的有效里德堡态。两原子张量积顺序为
+
+$$
+(|00\rangle,|01\rangle,|0r\rangle,|10\rangle,|11\rangle,|1r\rangle,|r0\rangle,|r1\rangle,|rr\rangle).
+$$
+
+因此逻辑空间索引为 `[0,1,3,4]`，对应计算基序 `00,01,10,11`。令 $L=|1\rangle\langle r|$、$n_r=|r\rangle\langle r|$，第 $j$ 个原子的驱动和失谐项写成
+
+$$
+H_j(t)=\frac{\Omega_j(t)}{2}\left(e^{-i\phi_j(t)}L+e^{i\phi_j(t)}L^\dagger\right)-\Delta_j n_r.
+$$
+
+完整九态 Hamiltonian 为
+
+$$
+H(t)=H_1(t)\otimes I+I\otimes H_2(t)+V|rr\rangle\langle rr|,
+\qquad V=\frac{C_6}{R^6}.
+$$
+
+当前 foundation 参考模型以 $V=\Omega_{\rm ref}(R_b/R)^6$ 参数化，并不等同于 A 的 70S 直接势能面。它使用实际门位距离和速度：
+
+$$
+R=\|\mathbf r_1-\mathbf r_0\|,\qquad
+\Delta_j=\Delta_{\rm config}-\mathbf k_{\rm eff}\cdot\mathbf v_j,\qquad
+\mathbf k_{\rm eff}=\mathbf k_{420}+\mathbf k_{1013}.
+$$
+
+长度、时间和角频率分别使用 m、s、rad/s。每个常脉冲段通过厄米本征分解计算 $U_k=\exp(-iH_kt_k)$，再按时间左乘。完整 $U$ 为 $9\times9$ 幺正矩阵；投影到逻辑空间后的 $U_{\rm log}=PUP^\dagger$ 可以降迹，其缺失范数表示逻辑空间外泄漏，不能当作普通 Pauli 错误。
+
+### 脉冲顺序
+
+- 三方参考脉冲：控制原子 $\pi$、目标原子 $2\pi$、控制原子 $\pi$，每段时长为面积除以参考 $\Omega$，随后施加 $\mathrm{diag}(1,-1,-1,1)$ 局域 Z 修正。
+- 全局双脉冲：两个原子同时受到驱动，两段等长；第二段相对第一段增加 `phase_jump_rad`，最后施加 $\mathrm{diag}(e^{i[0,\phi,\phi,2\phi]})$。
+
+## 8. Hamiltonian 与接口自动化验证
+
+`tests/test_rydberg.py` 现在包含 9 项专项检查，完整 foundation 套件为 **37 项通过**：
+
+- 用独立构造的 Hamiltonian 和 `scipy.linalg.expm` 分别交叉核对全局双脉冲、三方脉冲，检查完整九态传播子幺正性及逻辑块一致性。
+- 检查无阻塞极限为恒等操作、强阻塞极限为理想 CZ。
+- 标称 3.4 μm、3 MHz 全局脉冲经局域相位修正后，CZ process overlap 为 0.999904762782，与理想 CZ 的最大矩阵元偏差为 $1.94\times10^{-4}$。
+- 从 L3 实际坐标重算距离，从实际速度和保存的波矢重算多普勒失谐，并逐项比对 L4 输出。
+- 检查 `event_ref`、有序 `atom_ids`、机器门时长、控制表时长和脉冲段总时长一致。
+- 已有光功率和 AOD 焦距测试继续覆盖光强、实际间距向门结果和 Bell 输出的传递；新增失谐与相位测试检查 nominal、热平均和 Bell 连续指标均发生响应。
+
+这些检查验证数值实现和数据流，不验证所选 53S 有效参数，更不替代 70S 多通道模型。
+
+## 9. 失谐与相位受扰对照
+
+三次运行共用相同几何、到达状态、随机种子和抽样数。失谐场景只增加 `detuning_rad_s += 2π×20 kHz`，相位场景只增加 `global_pulse.phase_jump_rad += 0.02 rad`；程序已检查输入差异仅限声明字段。
+
+| 运行 | nominal process overlap | 热平均 process overlap | Bell 模型保真度 | Bell 逻辑存活 |
+|---|---:|---:|---:|---:|
+| `runs/b-w1-cz-baseline` | 0.999905691399 | 0.997028098032 | 0.998550657684 | 0.998475230434 |
+| `runs/b-w1-cz-detuning` | 0.999772430880 | 0.996902664784 | 0.998417726821 | 0.998482536922 |
+| `runs/b-w1-cz-phase` | 0.999836111161 | 0.996981138025 | 0.998508493293 | 0.998470363268 |
+
+三次运行的有限 Z 读数均为 `00:44, 01:4, 10:4, 11:37`，终点计数也相同。这说明当前抽样规模下离散读数没有变化，而连续物理量和模型保真度已经变化；不得据此声称扰动无效，也不得把 process overlap 直接转成 Pauli 概率。失谐场景中逻辑存活略升而 Bell 保真度下降，也说明存活率不能单独代表门质量。
+
+完整数值比较保存在 `runs/b-w1-cz-comparison.json`，测试记录为 `runs/b-w1-hamiltonian-full-tests.log`。所有结果继续保持 `physical_validation_pending`。

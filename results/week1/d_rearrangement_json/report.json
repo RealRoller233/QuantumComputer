@@ -1,0 +1,874 @@
+{
+  "schema_version": "d_rearrangement_prototype_v0.2",
+  "input_kind": "upstream_development_fixture",
+  "validation": "physical_validation_pending",
+  "coordinate_unit": "um",
+  "strategy": "greedy_then_backtracking",
+  "success": true,
+  "success_scope": "geometry_only",
+  "failure_reason": null,
+  "ready_for_physical_gate": false,
+  "min_separation_um": 1.5,
+  "sites": [
+    {
+      "site_id": "reservoir:r0c0",
+      "position_um": [
+        -9.0,
+        -9.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r0c1",
+      "position_um": [
+        -3.0,
+        -9.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r0c2",
+      "position_um": [
+        3.0,
+        -9.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r0c3",
+      "position_um": [
+        9.0,
+        -9.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r1c0",
+      "position_um": [
+        -9.0,
+        -3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r1c1",
+      "position_um": [
+        -3.0,
+        -3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r1c2",
+      "position_um": [
+        3.0,
+        -3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r1c3",
+      "position_um": [
+        9.0,
+        -3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r2c0",
+      "position_um": [
+        -9.0,
+        3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r2c1",
+      "position_um": [
+        -3.0,
+        3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r2c2",
+      "position_um": [
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r2c3",
+      "position_um": [
+        9.0,
+        3.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r3c0",
+      "position_um": [
+        -9.0,
+        9.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r3c1",
+      "position_um": [
+        -3.0,
+        9.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r3c2",
+      "position_um": [
+        3.0,
+        9.0
+      ]
+    },
+    {
+      "site_id": "reservoir:r3c3",
+      "position_um": [
+        9.0,
+        9.0
+      ]
+    },
+    {
+      "site_id": "gate:r0c0",
+      "position_um": [
+        -1.8,
+        28.2
+      ]
+    },
+    {
+      "site_id": "gate:r0c1",
+      "position_um": [
+        1.8,
+        28.2
+      ]
+    },
+    {
+      "site_id": "gate:r1c0",
+      "position_um": [
+        -1.8,
+        31.8
+      ]
+    },
+    {
+      "site_id": "gate:r1c1",
+      "position_um": [
+        1.8,
+        31.8
+      ]
+    }
+  ],
+  "target_sites": [
+    "gate:r0c0",
+    "gate:r0c1",
+    "gate:r1c0",
+    "gate:r1c1"
+  ],
+  "occupancy_initial": [
+    {
+      "atom_id": "A0000",
+      "site_id": "reservoir:r0c1",
+      "position_um": [
+        -3.0,
+        -9.0
+      ]
+    },
+    {
+      "atom_id": "A0001",
+      "site_id": "reservoir:r1c0",
+      "position_um": [
+        -9.0,
+        -3.0
+      ]
+    },
+    {
+      "atom_id": "A0002",
+      "site_id": "reservoir:r2c0",
+      "position_um": [
+        -9.0,
+        3.0
+      ]
+    },
+    {
+      "atom_id": "A0003",
+      "site_id": "reservoir:r2c1",
+      "position_um": [
+        -3.0,
+        3.0
+      ]
+    },
+    {
+      "atom_id": "A0004",
+      "site_id": "reservoir:r2c2",
+      "position_um": [
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "atom_id": "A0005",
+      "site_id": "reservoir:r3c2",
+      "position_um": [
+        3.0,
+        9.0
+      ]
+    },
+    {
+      "atom_id": "A0006",
+      "site_id": "reservoir:r3c3",
+      "position_um": [
+        9.0,
+        9.0
+      ]
+    }
+  ],
+  "occupancy_final": [
+    {
+      "atom_id": "A0000",
+      "site_id": "reservoir:r0c1",
+      "position_um": [
+        -3.0,
+        -9.0
+      ]
+    },
+    {
+      "atom_id": "A0001",
+      "site_id": "reservoir:r1c0",
+      "position_um": [
+        -9.0,
+        -3.0
+      ]
+    },
+    {
+      "atom_id": "A0002",
+      "site_id": "reservoir:r2c0",
+      "position_um": [
+        -9.0,
+        3.0
+      ]
+    },
+    {
+      "atom_id": "A0003",
+      "site_id": "gate:r0c1",
+      "position_um": [
+        1.8,
+        28.2
+      ]
+    },
+    {
+      "atom_id": "A0004",
+      "site_id": "gate:r1c1",
+      "position_um": [
+        1.8,
+        31.8
+      ]
+    },
+    {
+      "atom_id": "A0005",
+      "site_id": "gate:r0c0",
+      "position_um": [
+        -1.8,
+        28.2
+      ]
+    },
+    {
+      "atom_id": "A0006",
+      "site_id": "gate:r1c0",
+      "position_um": [
+        -1.8,
+        31.8
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "move_index": 0,
+      "atom_id": "A0005",
+      "from_site": "reservoir:r3c2",
+      "to_site": "gate:r0c0",
+      "start_um": [
+        3.0,
+        9.0
+      ],
+      "end_um": [
+        -1.8,
+        28.2
+      ],
+      "distance_um": 19.790907002964772
+    },
+    {
+      "move_index": 1,
+      "atom_id": "A0006",
+      "from_site": "reservoir:r3c3",
+      "to_site": "gate:r1c0",
+      "start_um": [
+        9.0,
+        9.0
+      ],
+      "end_um": [
+        -1.8,
+        31.8
+      ],
+      "distance_um": 25.228555249954365
+    },
+    {
+      "move_index": 2,
+      "atom_id": "A0004",
+      "from_site": "reservoir:r2c2",
+      "to_site": "gate:r1c1",
+      "start_um": [
+        3.0,
+        3.0
+      ],
+      "end_um": [
+        1.8,
+        31.8
+      ],
+      "distance_um": 28.824989158714356
+    },
+    {
+      "move_index": 3,
+      "atom_id": "A0003",
+      "from_site": "reservoir:r2c1",
+      "to_site": "gate:r0c1",
+      "start_um": [
+        -3.0,
+        3.0
+      ],
+      "end_um": [
+        1.8,
+        28.2
+      ],
+      "distance_um": 25.65306999171834
+    }
+  ],
+  "rejected_paths": [],
+  "metrics": {
+    "atom_count_initial": 7,
+    "atom_count_final": 7,
+    "target_count": 4,
+    "filled_target_count": 4,
+    "target_filling_fraction": 1.0,
+    "move_count": 4,
+    "total_distance_um": 99.49752140335184,
+    "transport_duration_us": null,
+    "loss_probability": null
+  },
+  "arrival_state": {
+    "velocity_um_per_us": null,
+    "residual_phase_rad": null
+  },
+  "missing_sources": [
+    "transport_dynamics",
+    "transport_loss",
+    "arrival_velocity",
+    "residual_phase"
+  ],
+  "assumptions": [
+    "Geometry and occupancy read from A's file contract; physical validation remains pending.",
+    "One moving atom at a time; all other atoms remain stationary.",
+    "Occupied targets stay fixed; search considers straight paths only, without detours.",
+    "Clearance is a demo assumption, not a measured transport constraint.",
+    "No dynamical model; unchanged atom count is a geometric invariant, not loss evidence."
+  ],
+  "search": {
+    "used_backtracking": true,
+    "visited_states": 39,
+    "max_search_states": 10000,
+    "greedy_failure_reason": "no_clear_straight_path",
+    "greedy_filled_targets": 2
+  },
+  "demo_input": 1,
+  "upstream": {
+    "plane_z_um": 0.0,
+    "site_records": [
+      {
+        "site_id": "reservoir:r0c0",
+        "zone": "reservoir",
+        "x_um": -9.0,
+        "y_um": -9.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r0c1",
+        "zone": "reservoir",
+        "x_um": -3.0,
+        "y_um": -9.0,
+        "z_um": 0.0,
+        "occupied": 1,
+        "atom_id": "A0000",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r0c2",
+        "zone": "reservoir",
+        "x_um": 3.0,
+        "y_um": -9.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r0c3",
+        "zone": "reservoir",
+        "x_um": 9.0,
+        "y_um": -9.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r1c0",
+        "zone": "reservoir",
+        "x_um": -9.0,
+        "y_um": -3.0,
+        "z_um": 0.0,
+        "occupied": 1,
+        "atom_id": "A0001",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r1c1",
+        "zone": "reservoir",
+        "x_um": -3.0,
+        "y_um": -3.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r1c2",
+        "zone": "reservoir",
+        "x_um": 3.0,
+        "y_um": -3.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r1c3",
+        "zone": "reservoir",
+        "x_um": 9.0,
+        "y_um": -3.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r2c0",
+        "zone": "reservoir",
+        "x_um": -9.0,
+        "y_um": 3.0,
+        "z_um": 0.0,
+        "occupied": 1,
+        "atom_id": "A0002",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r2c1",
+        "zone": "reservoir",
+        "x_um": -3.0,
+        "y_um": 3.0,
+        "z_um": 0.0,
+        "occupied": 1,
+        "atom_id": "A0003",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r2c2",
+        "zone": "reservoir",
+        "x_um": 3.0,
+        "y_um": 3.0,
+        "z_um": 0.0,
+        "occupied": 1,
+        "atom_id": "A0004",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r2c3",
+        "zone": "reservoir",
+        "x_um": 9.0,
+        "y_um": 3.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r3c0",
+        "zone": "reservoir",
+        "x_um": -9.0,
+        "y_um": 9.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r3c1",
+        "zone": "reservoir",
+        "x_um": -3.0,
+        "y_um": 9.0,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r3c2",
+        "zone": "reservoir",
+        "x_um": 3.0,
+        "y_um": 9.0,
+        "z_um": 0.0,
+        "occupied": 1,
+        "atom_id": "A0005",
+        "demo_input": 1
+      },
+      {
+        "site_id": "reservoir:r3c3",
+        "zone": "reservoir",
+        "x_um": 9.0,
+        "y_um": 9.0,
+        "z_um": 0.0,
+        "occupied": 1,
+        "atom_id": "A0006",
+        "demo_input": 1
+      },
+      {
+        "site_id": "gate:r0c0",
+        "zone": "gate",
+        "x_um": -1.8,
+        "y_um": 28.2,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "gate:r0c1",
+        "zone": "gate",
+        "x_um": 1.8,
+        "y_um": 28.2,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "gate:r1c0",
+        "zone": "gate",
+        "x_um": -1.8,
+        "y_um": 31.8,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      },
+      {
+        "site_id": "gate:r1c1",
+        "zone": "gate",
+        "x_um": 1.8,
+        "y_um": 31.8,
+        "z_um": 0.0,
+        "occupied": 0,
+        "atom_id": "",
+        "demo_input": 1
+      }
+    ],
+    "demo_input": 1,
+    "upstream_validation": "physical_validation_pending",
+    "upstream_status": "passed_with_warnings",
+    "upstream_report_validation": "physical_validation_pending",
+    "warnings": [
+      {
+        "code": "arc_full_range_state_mixing",
+        "message": "原始 2–8 μm 全程拟合存在明显混合，已不再作为默认值；当前采用局部拟合并优先交接直接失谐。",
+        "min_pair_state_weight": 0.10802325779491873,
+        "rms_residual_GHz": 1.3648049958462458
+      }
+    ],
+    "missing_sources": [
+      "experimental_mot_loading_rate",
+      "experimental_mot_loss_rate",
+      "measured_load_probability",
+      "multilevel_tweezer_polarizability"
+    ]
+  },
+  "provenance": {
+    "json_input": {
+      "path": "D:\\QuantumComputer\\examples\\contracts\\d_rearrangement_input_v1.json",
+      "sha256": "715880690ba8fee4c1fd7e372f45c591ea3e9b3057fefd5010d65078a3d16a99"
+    },
+    "embedded_upstream": {
+      "files": {
+        "occupancy_initial.csv": {
+          "path": "occupancy_initial.csv",
+          "sha256": "0d31526985987c2ee5fef0314e795f41dab6dd08a4804638933325ec5a897481"
+        },
+        "machine.json": {
+          "path": "machine.json",
+          "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+        },
+        "preparation.json": {
+          "path": "preparation.json",
+          "sha256": "9a5d2fb8557be5ccb999648c5c5a5b73a718bb061e67ae6bb77fd12837135851"
+        },
+        "report.json": {
+          "path": "report.json",
+          "sha256": "ce196b14ef7a690afb51799847b74b185aaa493f87a124536be2cd5eb6f93b03"
+        }
+      },
+      "source_manifest": {
+        "repository": "RealRoller233/QuantumComputer",
+        "branch": "feature/wwk-a-week1",
+        "commit": "a97e2b5c68e956b3bd6f88767fabedbf2dd90261",
+        "snapshot_format": "UTF-8 text; LF line endings; final newline",
+        "files": {
+          "occupancy_initial.csv": {
+            "source_path": "results/week1/l2_preparation/occupancy_initial.csv",
+            "sha256": "0d31526985987c2ee5fef0314e795f41dab6dd08a4804638933325ec5a897481"
+          },
+          "machine.json": {
+            "source_path": "configs/machine/l2_preparation.json",
+            "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+          },
+          "preparation.json": {
+            "source_path": "results/week1/l2_preparation/preparation.json",
+            "sha256": "9a5d2fb8557be5ccb999648c5c5a5b73a718bb061e67ae6bb77fd12837135851"
+          },
+          "report.json": {
+            "source_path": "results/week1/l2_preparation/report.json",
+            "sha256": "ce196b14ef7a690afb51799847b74b185aaa493f87a124536be2cd5eb6f93b03"
+          }
+        }
+      }
+    }
+  },
+  "input_scenario": {
+    "coordinate_unit": "um",
+    "min_separation_um": 1.5,
+    "sites": [
+      {
+        "site_id": "reservoir:r0c0",
+        "position_um": [
+          -9.0,
+          -9.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r0c1",
+        "position_um": [
+          -3.0,
+          -9.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r0c2",
+        "position_um": [
+          3.0,
+          -9.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r0c3",
+        "position_um": [
+          9.0,
+          -9.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r1c0",
+        "position_um": [
+          -9.0,
+          -3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r1c1",
+        "position_um": [
+          -3.0,
+          -3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r1c2",
+        "position_um": [
+          3.0,
+          -3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r1c3",
+        "position_um": [
+          9.0,
+          -3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r2c0",
+        "position_um": [
+          -9.0,
+          3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r2c1",
+        "position_um": [
+          -3.0,
+          3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r2c2",
+        "position_um": [
+          3.0,
+          3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r2c3",
+        "position_um": [
+          9.0,
+          3.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r3c0",
+        "position_um": [
+          -9.0,
+          9.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r3c1",
+        "position_um": [
+          -3.0,
+          9.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r3c2",
+        "position_um": [
+          3.0,
+          9.0
+        ]
+      },
+      {
+        "site_id": "reservoir:r3c3",
+        "position_um": [
+          9.0,
+          9.0
+        ]
+      },
+      {
+        "site_id": "gate:r0c0",
+        "position_um": [
+          -1.8,
+          28.2
+        ]
+      },
+      {
+        "site_id": "gate:r0c1",
+        "position_um": [
+          1.8,
+          28.2
+        ]
+      },
+      {
+        "site_id": "gate:r1c0",
+        "position_um": [
+          -1.8,
+          31.8
+        ]
+      },
+      {
+        "site_id": "gate:r1c1",
+        "position_um": [
+          1.8,
+          31.8
+        ]
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "A0000",
+        "site_id": "reservoir:r0c1"
+      },
+      {
+        "atom_id": "A0001",
+        "site_id": "reservoir:r1c0"
+      },
+      {
+        "atom_id": "A0002",
+        "site_id": "reservoir:r2c0"
+      },
+      {
+        "atom_id": "A0003",
+        "site_id": "reservoir:r2c1"
+      },
+      {
+        "atom_id": "A0004",
+        "site_id": "reservoir:r2c2"
+      },
+      {
+        "atom_id": "A0005",
+        "site_id": "reservoir:r3c2"
+      },
+      {
+        "atom_id": "A0006",
+        "site_id": "reservoir:r3c3"
+      }
+    ],
+    "target_sites": [
+      "gate:r0c0",
+      "gate:r0c1",
+      "gate:r1c0",
+      "gate:r1c1"
+    ]
+  },
+  "selected_pair": {
+    "basis_order": [
+      "00",
+      "01",
+      "10",
+      "11"
+    ],
+    "qubit_order": "first atom is q0, second atom is q1",
+    "atoms": [
+      {
+        "atom_id": "A0005",
+        "site_id": "gate:r0c0",
+        "xyz_m": [
+          -1.8e-06,
+          2.8199999999999998e-05,
+          0.0
+        ],
+        "velocity_m_s": null,
+        "residual_phase_rad": null
+      },
+      {
+        "atom_id": "A0003",
+        "site_id": "gate:r0c1",
+        "xyz_m": [
+          1.8e-06,
+          2.8199999999999998e-05,
+          0.0
+        ],
+        "velocity_m_s": null,
+        "residual_phase_rad": null
+      }
+    ],
+    "atom_ids": [
+      "A0005",
+      "A0003"
+    ],
+    "distance_m": 3.6e-06
+  },
+  "run_id": "20261209T003610Z_d_a_rearrangement_8cfd7554",
+  "module_interface": {
+    "input_format": "json",
+    "output_file": "rearrangement.json",
+    "status": "proposed_pending_team_review"
+  }
+}

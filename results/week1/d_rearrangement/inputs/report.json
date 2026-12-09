@@ -1,0 +1,80 @@
+{
+  "schema": "neutral_atom/layer-report-v1",
+  "layer": "L2",
+  "week": 1,
+  "run_id": "week1-a-preparation-pr",
+  "status": "passed_with_warnings",
+  "validation": "physical_validation_pending",
+  "checks": {
+    "levels_match_reference": {
+      "pass": true,
+      "max_relative_deviation": 0.0005184889650692086
+    },
+    "mot_matches_analytic": {
+      "pass": true,
+      "normalized_max_error": 1.7962753772735596e-11,
+      "threshold": 0.001
+    },
+    "loading_p0_p1_limits": {
+      "pass": true,
+      "observed": {
+        "0.0": 0,
+        "1.0": 16
+      }
+    },
+    "seed_reproducible": {
+      "pass": true
+    },
+    "atom_id_unique_across_zones": {
+      "pass": true,
+      "count": 20
+    },
+    "single_trial_resource_check": {
+      "pass": true,
+      "n_atoms": 7,
+      "resource_sufficient": true
+    },
+    "pair_coordinates_match_gate_zone": {
+      "pass": true,
+      "distance_um": 3.6
+    },
+    "tweezers_do_not_overlap": {
+      "pass": true
+    },
+    "temperature_above_doppler_limit": {
+      "pass": true
+    },
+    "arc_real_geometry_record": {
+      "pass": true
+    },
+    "arc_fit_evidence_complete": {
+      "pass": true,
+      "n_artifacts": 5
+    }
+  },
+  "key_results": {
+    "power_per_tweezer_mW": 1.6324247533543037,
+    "initial_stub_atoms": 7,
+    "c6_ARC_theta90_GHz_um6": 854.8081418313144,
+    "gate_v_over_omega_ARC": 87.07171600048238,
+    "reservoir_v_over_omega_ARC": 4.062417981718506,
+    "gate_v_over_omega_ARC_direct": 74.48077024045253,
+    "reservoir_v_over_omega_ARC_direct": 4.060662783702141
+  },
+  "limitations": [
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability"
+  ],
+  "warnings": [
+    {
+      "code": "arc_full_range_state_mixing",
+      "message": "原始 2–8 μm 全程拟合存在明显混合，已不再作为默认值；当前采用局部拟合并优先交接直接失谐。",
+      "min_pair_state_weight": 0.10802325779491873,
+      "rms_residual_GHz": 1.3648049958462458
+    }
+  ],
+  "finished_at": "2026-12-08T22:20:30+0800",
+  "elapsed_s": 1.687
+}

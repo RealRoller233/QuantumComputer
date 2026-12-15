@@ -1,6 +1,6 @@
 {
   "schema": "neutral_atom/a-week2-batch-v1",
-  "run_id": "week2-a-audited-release",
+  "run_id": "week2-a-release-c29a4f2",
   "trial_digest": "31724036c7f2dc5ff0b1dfd866310cdc050ba581876f10be18dc2654fca8c1dc",
   "trial_table": "loading_trials.csv",
   "n_trials_total": 11000,

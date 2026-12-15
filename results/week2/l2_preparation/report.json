@@ -2,7 +2,7 @@
   "schema": "neutral_atom/layer-report-v1",
   "layer": "L2",
   "week": 2,
-  "run_id": "week2-a-audited-release",
+  "run_id": "week2-a-release-c29a4f2",
   "status": "passed_with_warnings",
   "validation": "physical_validation_pending",
   "checks": {
@@ -85,9 +85,9 @@
     "selected_tweezer_depth_mK": 1.0,
     "selected_tweezer_total_power_mW": 32.648495067086074,
     "d_baseline_rearrangement_success_rate": 0.988,
-    "d_elapsed_s": 641.059
+    "d_elapsed_s": 368.267
   },
-  "peak_traced_memory_MiB": 28.10905170440674,
+  "peak_traced_memory_MiB": 28.1096830368042,
   "limitations": [
     "experimental_mot_loading_rate",
     "experimental_mot_loss_rate",
@@ -110,6 +110,6 @@
       "message": "p_load 是外生性能假设；最高扫描点不得冒称已实现机器参数。"
     }
   ],
-  "finished_at": "2026-12-15T16:14:03+0800",
-  "elapsed_s": 44.454
+  "finished_at": "2026-12-15T16:42:58+0800",
+  "elapsed_s": 29.683
 }

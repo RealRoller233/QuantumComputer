@@ -1,11 +1,11 @@
 {
   "schema": "neutral_atom/selected-results-v1",
-  "source_run": "runs/week2-a-audited-release",
+  "source_run": "runs/week2-a-release-c29a4f2",
   "validation": "physical_validation_pending",
   "files": [
     {
       "file": "batch_manifest.json",
-      "sha256": "993731a6c9a01628f7109c9b81de4b79e582bd743e316b6ac69929e0a0741954"
+      "sha256": "9a32794e0baa92c3d5f6a302b5cb67ffc5950dbe0bf76dede5f4d1a249dd0afd"
     },
     {
       "file": "config_used.json",
@@ -29,7 +29,7 @@
     },
     {
       "file": "d_rearrangement_summary.json",
-      "sha256": "e4529d88096cdf3f3110ad8527314a3b16528e894e20f498fe26574d198f2266"
+      "sha256": "622bedd41b57ff983a42010a9b5b13db775d3ef1a676964ac9bf1f9c89917fca"
     },
     {
       "file": "loading_distribution.csv",
@@ -73,7 +73,7 @@
     },
     {
       "file": "report.json",
-      "sha256": "5ddf84959e463bee1a29112b098f124bef6a14bddbde0039610ac828f055fee5"
+      "sha256": "7113a09b26342511f03b81731bab888f647a71cd7530bcdc0efae845b4010123"
     },
     {
       "file": "representative_cases.json",
@@ -81,7 +81,7 @@
     },
     {
       "file": "representative_inputs/baseline_exactly_four/e_preparation.json",
-      "sha256": "3ea36efe1c7a264fcdbd8d7342140322b0b07b6046d31447257d0a9dde62f756"
+      "sha256": "0bd790af454dbe6a36251d19fb99cd823e1e0ffd2d0bca0263f14c526b97b438"
     },
     {
       "file": "representative_inputs/baseline_exactly_four/machine.json",
@@ -89,7 +89,7 @@
     },
     {
       "file": "representative_inputs/baseline_exactly_four/manifest.json",
-      "sha256": "4d2915e41b627205ed3e64291c17f2096ec97af51cd6058400dbf31915c87099"
+      "sha256": "d6404fe352fb884e31cc9fd39ea6ab581e135d126453d38710d05c8f01d61a67"
     },
     {
       "file": "representative_inputs/baseline_exactly_four/occupancy_initial.csv",
@@ -101,11 +101,11 @@
     },
     {
       "file": "representative_inputs/baseline_exactly_four/report.json",
-      "sha256": "4261398338e1bfb4e00b76871fd60b24bb0afb10ba0b4e8140c378780b89bacd"
+      "sha256": "d884feae776f263eacff39569b68fe863c132659a24de5f0cbe048e83848a652"
     },
     {
       "file": "representative_inputs/baseline_insufficient/e_preparation.json",
-      "sha256": "b9f0e6999404cf7e9eab1a2d64d2a044bd2702d3f959d2b704740d2936419fde"
+      "sha256": "66adc698d8c05875d953831dd705b5222511d33d39cacbf5d5de0fdfad753102"
     },
     {
       "file": "representative_inputs/baseline_insufficient/machine.json",
@@ -113,7 +113,7 @@
     },
     {
       "file": "representative_inputs/baseline_insufficient/manifest.json",
-      "sha256": "b25ffa98367f288676da879be5e51a1ef1dc6a087f1d38301579a9b761936845"
+      "sha256": "d103f9c9bf089f6f4a9154e9cc13592df4faccad517dd4d1c5b4a6888f0b0b1a"
     },
     {
       "file": "representative_inputs/baseline_insufficient/occupancy_initial.csv",
@@ -125,11 +125,11 @@
     },
     {
       "file": "representative_inputs/baseline_insufficient/report.json",
-      "sha256": "6da7971940e0d1ca58f2f8dea516d576d9c19967965005d1d776e85b678c6d0f"
+      "sha256": "165b1a20830e44d9d992a1944d95abfb149b885e22edee99c55fa8c6739e9e08"
     },
     {
       "file": "representative_inputs/baseline_sufficient/e_preparation.json",
-      "sha256": "814fd0708908de563d535e47ad7772b570337b1f3e595afec80fd8aaddcd81a5"
+      "sha256": "ad391b251d35a80a4a84e3d4bd5bb0ec498632521429f85e81002a967258d736"
     },
     {
       "file": "representative_inputs/baseline_sufficient/machine.json",
@@ -137,7 +137,7 @@
     },
     {
       "file": "representative_inputs/baseline_sufficient/manifest.json",
-      "sha256": "3385f41c79f39f21931ab3b1eacdd12be7e4c6b566dc81f5c2b06cfa6a439881"
+      "sha256": "124732db7887baf52442f8e7404f36b35610b08759a410b0837825e2df1e6a65"
     },
     {
       "file": "representative_inputs/baseline_sufficient/occupancy_initial.csv",
@@ -149,11 +149,11 @@
     },
     {
       "file": "representative_inputs/baseline_sufficient/report.json",
-      "sha256": "0e9de7351b77248e3f07d983d60169712c1c05ec4cef9a8d2bfb7f9786dd4214"
+      "sha256": "2a4c37263d9e4bb22f9834bdbffc2b6646ac8ab94fdd5e43c933b99525842271"
     },
     {
       "file": "representative_inputs/highest_p_assumed/e_preparation.json",
-      "sha256": "13159ddb1dd73dcb030050ef2751ea7e348a43be419343b12af6e6e7a637463a"
+      "sha256": "14bd626b3b2be925217dc24bc03a291d0642a81406b8a6b5fb903312cd8b53cf"
     },
     {
       "file": "representative_inputs/highest_p_assumed/machine.json",
@@ -161,7 +161,7 @@
     },
     {
       "file": "representative_inputs/highest_p_assumed/manifest.json",
-      "sha256": "0c4e0b43e8425a7feb7c90ee7840222f303e19f1462e687dc36c4f9e6adca658"
+      "sha256": "3063172ef374cdeb243cd302c206471ef780df22bfadd85fa89048df4e485d36"
     },
     {
       "file": "representative_inputs/highest_p_assumed/occupancy_initial.csv",
@@ -173,11 +173,11 @@
     },
     {
       "file": "representative_inputs/highest_p_assumed/report.json",
-      "sha256": "2c95a58073c6966ad8ec97e9977c9e484238f98ea69386a8274a5cbfe0655e37"
+      "sha256": "0762ecdf69e3235595347cda97cfbf55a0cd1c9855ddaec4ac1451a7149e0820"
     },
     {
       "file": "representative_inputs/lowest_p_insufficient/e_preparation.json",
-      "sha256": "39bc8d5dd7107e9568a83b6ee8074278b3fa85422021214e1576dbd5932035fb"
+      "sha256": "55a6d1e4d8df8b0c6b74d3573f1e5fb9dd1212a28a0e3d9f741302690deeb2c3"
     },
     {
       "file": "representative_inputs/lowest_p_insufficient/machine.json",
@@ -185,7 +185,7 @@
     },
     {
       "file": "representative_inputs/lowest_p_insufficient/manifest.json",
-      "sha256": "c42a65c12277cb718773777ec3eb3bef92ea634ce8cdc92902cb1922c315aa03"
+      "sha256": "685c28439772671971bdacb524f9961605131b411f9c39e3a5732152b62b8e17"
     },
     {
       "file": "representative_inputs/lowest_p_insufficient/occupancy_initial.csv",
@@ -197,11 +197,11 @@
     },
     {
       "file": "representative_inputs/lowest_p_insufficient/report.json",
-      "sha256": "cd9567075569cece1842b72d92551e3f87b10487cbe91ef483fe6b2e22103a68"
+      "sha256": "36e9dafdf4c2861f8fa79a22ed57c0645fce941fff84f15d965e92a326e2af6a"
     },
     {
       "file": "run.json",
-      "sha256": "92eeabbdf9ff23958cf95b383df071890c081d1b09f6f286ee709758d86c61f1"
+      "sha256": "0ff138848d572eb6229c7ea0e28bfe4c2e1151c18fa5ea67e0bc8c94e6b37f8c"
     },
     {
       "file": "temperature_depth_screening.csv",

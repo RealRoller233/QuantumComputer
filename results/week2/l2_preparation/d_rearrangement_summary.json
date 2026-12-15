@@ -1,8 +1,8 @@
 {
   "schema": "neutral_atom/d-week2-rearrangement-summary-v1",
-  "a_run_id": "week2-a-audited-input",
+  "a_run_id": "week2-a-clean-c29a4f2",
   "a_trial_digest": "31724036c7f2dc5ff0b1dfd866310cdc050ba581876f10be18dc2654fca8c1dc",
-  "d_run_id": "week2-d-audited",
+  "d_run_id": "week2-d-clean-c29a4f2",
   "n_trials_total": 11000,
   "max_trials_per_point": null,
   "points": [
@@ -202,14 +202,14 @@
     }
   ],
   "runtime": {
-    "started_at": "2026-12-15T16:02:05+0800",
-    "finished_at": "2026-12-15T16:12:46+0800",
-    "elapsed_s": 641.059,
+    "started_at": "2026-12-15T16:36:17+0800",
+    "finished_at": "2026-12-15T16:42:26+0800",
+    "elapsed_s": 368.267,
     "platform": "Windows-10-10.0.19045-SP0",
     "python": "3.12.3",
     "numpy": "2.4.6",
-    "git_commit": "c08dc457bc574b2eb97248c2271549f842795662",
-    "git_dirty": true
+    "git_commit": "c29a4f2b92289104ed4d0a134218413cd7d705d5",
+    "git_dirty": false
   },
   "ready_for_physical_gate": false,
   "e_arrival_schema_compatible": false,

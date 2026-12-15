@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-15T16:13:18+0800",
+  "started_at": "2026-12-15T16:42:28+0800",
   "platform": "Windows-10-10.0.19045-SP0",
   "machine": "AMD64",
   "processor": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
@@ -16,12 +16,12 @@
     "runtime": "configs\\knobs\\l2_preparation_week2_runtime.json"
   },
   "seed": 20261215,
-  "git_commit": "c08dc457bc574b2eb97248c2271549f842795662",
-  "git_dirty": true,
+  "git_commit": "c29a4f2b92289104ed4d0a134218413cd7d705d5",
+  "git_dirty": false,
   "week": 2,
   "owner": "A",
   "layer": "L2",
-  "run_id": "week2-a-audited-release",
+  "run_id": "week2-a-release-c29a4f2",
   "threads": 1,
   "validation": "physical_validation_pending",
   "accepted_inputs": "公共机器几何与第一周 ARC 评估；未消费 L1 场表",

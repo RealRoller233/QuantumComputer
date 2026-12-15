@@ -60,10 +60,10 @@ def begin_run(outdir, repo_root, config_paths, seed, configs, extra=None):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=False)
     (out / "config_used.json").write_text(json.dumps(configs, indent=2, ensure_ascii=False),
-                                          encoding="utf-8")
+                                          encoding="utf-8", newline="\n")
     meta = run_metadata(repo_root, config_paths, seed, extra)
     (out / "run.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False),
-                                  encoding="utf-8")
+                                  encoding="utf-8", newline="\n")
     return out
 
 
@@ -71,7 +71,7 @@ def finish_run(outdir, t0, report):
     report = dict(report)
     report["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     report["elapsed_s"] = round(time.time() - t0, 3)
-    with open(Path(outdir) / "report.json", "w", encoding="utf-8") as f:
+    with open(Path(outdir) / "report.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=2, ensure_ascii=False)
     return report
 

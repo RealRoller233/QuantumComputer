@@ -1,0 +1,26 @@
+{
+  "schema": "neutral_atom/l2-week2-optimization-v1",
+  "gate": {
+    "candidate_source": "results/week1/l2_preparation/arc_assessment.json:direct_blockade",
+    "objective": "maximize_direct_v_over_omega",
+    "min_direct_v_over_omega": 20.0,
+    "require_strict_two_waist_clearance": true
+  },
+  "tweezer": {
+    "objective": "minimize_total_power_at_fixed_wavelength_and_waist",
+    "fixed_wavelength_nm": 850.0,
+    "fixed_waist_um": 1.0,
+    "depth_candidates_mK": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+    "screening_temperature_uK": 200.0,
+    "temperature_scenarios_uK": [150.0, 200.0, 250.0],
+    "max_temperature_to_depth_ratio": 0.2,
+    "constraint_status": "engineering_screening_assumption_not_high_fidelity_criterion"
+  },
+  "promotion_policy": {
+    "p_load": "exogenous_performance_assumption_not_an_optimized_machine_setting",
+    "temperature_equilibrium": "exogenous_performance_assumption_not_an_optimized_machine_setting",
+    "tweezer_wavelength_and_waist": "fixed_pending_imaging_and_multilevel_constraints",
+    "gate_spacing": "select_only_among_saved_direct_ARC_points",
+    "tweezer_depth": "select_minimum_power_candidate_passing_screening_constraints"
+  }
+}

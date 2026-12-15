@@ -1,0 +1,10 @@
+{
+  "schema": "neutral_atom/l2-week2-runtime-v1",
+  "threads": 1,
+  "run_root": "runs",
+  "export_dir": "results/week2/l2_preparation",
+  "parameter_table": "docs/parameters-week2.csv",
+  "save_plots": true,
+  "plot_dpi": 160,
+  "write_all_occupancy": true
+}

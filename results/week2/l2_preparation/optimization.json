@@ -1,0 +1,325 @@
+{
+  "schema": "neutral_atom/l2-week2-optimization-result-v1",
+  "method": "exhaustive_discrete_screening_within_declared_candidates",
+  "selected": {
+    "gate_spacing_um": 3.6,
+    "gate_direct_v_over_omega": 74.48077024045253,
+    "tweezer_wavelength_nm": 850.0,
+    "tweezer_waist_um": 1.0,
+    "tweezer_depth_mK": 1.0,
+    "tweezer_total_power_all_sites_mW": 32.648495067086074
+  },
+  "gate_candidates": [
+    {
+      "R_um": 3.6,
+      "detuning_GHz": 0.3359082737844409,
+      "v_over_omega": 74.48077024045253,
+      "pair_state_weight": 0.36230396928885733,
+      "two_waist_clearance": true,
+      "clearance_required": true,
+      "meets_direct_blockade_reference": true,
+      "feasible": true
+    },
+    {
+      "R_um": 4.5,
+      "detuning_GHz": 0.09870665166389048,
+      "v_over_omega": 21.886175535230706,
+      "pair_state_weight": 0.4476440799556932,
+      "two_waist_clearance": true,
+      "clearance_required": true,
+      "meets_direct_blockade_reference": true,
+      "feasible": true
+    },
+    {
+      "R_um": 6.0,
+      "detuning_GHz": 0.018313589154496653,
+      "v_over_omega": 4.060662783702141,
+      "pair_state_weight": 0.48927446642599864,
+      "two_waist_clearance": true,
+      "clearance_required": true,
+      "meets_direct_blockade_reference": false,
+      "feasible": false
+    }
+  ],
+  "tweezer_candidates": [
+    {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 0.5,
+      "rayleigh_um": 3.6959913571644623,
+      "power_per_tweezer_mW": 0.8162123766771519,
+      "radial_frequency_kHz": 69.6176556198657,
+      "axial_frequency_kHz": 13.319056140023955,
+      "harmonic_length_nm": 40.87248778320421,
+      "scattering_rate_Hz": 28.002384408983115,
+      "hyperfine_differential_shift_Hz": 2258.10872746374,
+      "temperature_uK": 200.0,
+      "temperature_to_depth_ratio": 0.39999999999999997,
+      "total_power_all_sites_mW": 16.324247533543037,
+      "two_waist_clearance": true,
+      "feasible": false
+    },
+    {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 0.75,
+      "rayleigh_um": 3.6959913571644623,
+      "power_per_tweezer_mW": 1.2243185650157276,
+      "radial_frequency_kHz": 85.26386667873633,
+      "axial_frequency_kHz": 16.31244569927099,
+      "harmonic_length_nm": 36.93246185342223,
+      "scattering_rate_Hz": 42.00357661347467,
+      "hyperfine_differential_shift_Hz": 3387.16309119561,
+      "temperature_uK": 200.0,
+      "temperature_to_depth_ratio": 0.26666666666666666,
+      "total_power_all_sites_mW": 24.486371300314552,
+      "two_waist_clearance": true,
+      "feasible": false
+    },
+    {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 1.0,
+      "rayleigh_um": 3.6959913571644623,
+      "power_per_tweezer_mW": 1.6324247533543037,
+      "radial_frequency_kHz": 98.4542327582336,
+      "axial_frequency_kHz": 18.83598983123052,
+      "harmonic_length_nm": 34.36952845939766,
+      "scattering_rate_Hz": 56.00476881796623,
+      "hyperfine_differential_shift_Hz": 4516.21745492748,
+      "temperature_uK": 200.0,
+      "temperature_to_depth_ratio": 0.19999999999999998,
+      "total_power_all_sites_mW": 32.648495067086074,
+      "two_waist_clearance": true,
+      "feasible": true
+    },
+    {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 1.25,
+      "rayleigh_um": 3.6959913571644623,
+      "power_per_tweezer_mW": 2.0405309416928796,
+      "radial_frequency_kHz": 110.07517855999845,
+      "axial_frequency_kHz": 21.05927684306312,
+      "harmonic_length_nm": 32.50469314587119,
+      "scattering_rate_Hz": 70.00596102245778,
+      "hyperfine_differential_shift_Hz": 5645.271818659349,
+      "temperature_uK": 200.0,
+      "temperature_to_depth_ratio": 0.15999999999999998,
+      "total_power_all_sites_mW": 40.81061883385759,
+      "two_waist_clearance": true,
+      "feasible": true
+    },
+    {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 1.5,
+      "rayleigh_um": 3.6959913571644623,
+      "power_per_tweezer_mW": 2.448637130031455,
+      "radial_frequency_kHz": 120.58131663744037,
+      "axial_frequency_kHz": 23.069281943383704,
+      "harmonic_length_nm": 31.05637477903731,
+      "scattering_rate_Hz": 84.00715322694934,
+      "hyperfine_differential_shift_Hz": 6774.32618239122,
+      "temperature_uK": 200.0,
+      "temperature_to_depth_ratio": 0.13333333333333333,
+      "total_power_all_sites_mW": 48.972742600629104,
+      "two_waist_clearance": true,
+      "feasible": true
+    },
+    {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 2.0,
+      "rayleigh_um": 3.6959913571644623,
+      "power_per_tweezer_mW": 3.2648495067086074,
+      "radial_frequency_kHz": 139.2353112397314,
+      "axial_frequency_kHz": 26.63811228004791,
+      "harmonic_length_nm": 28.901213275468013,
+      "scattering_rate_Hz": 112.00953763593246,
+      "hyperfine_differential_shift_Hz": 9032.43490985496,
+      "temperature_uK": 200.0,
+      "temperature_to_depth_ratio": 0.09999999999999999,
+      "total_power_all_sites_mW": 65.29699013417215,
+      "two_waist_clearance": true,
+      "feasible": true
+    }
+  ],
+  "temperature_depth_grid": [
+    {
+      "temperature_uK": 150.0,
+      "depth_mK": 0.5,
+      "temperature_to_depth_ratio": 0.3,
+      "scattering_rate_Hz": 28.002384408983115,
+      "radial_frequency_kHz": 69.6176556198657,
+      "power_per_tweezer_mW": 0.8162123766771519,
+      "meets_screening_ratio": false
+    },
+    {
+      "temperature_uK": 150.0,
+      "depth_mK": 0.75,
+      "temperature_to_depth_ratio": 0.19999999999999998,
+      "scattering_rate_Hz": 42.00357661347467,
+      "radial_frequency_kHz": 85.26386667873633,
+      "power_per_tweezer_mW": 1.2243185650157276,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 150.0,
+      "depth_mK": 1.0,
+      "temperature_to_depth_ratio": 0.15,
+      "scattering_rate_Hz": 56.00476881796623,
+      "radial_frequency_kHz": 98.4542327582336,
+      "power_per_tweezer_mW": 1.6324247533543037,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 150.0,
+      "depth_mK": 1.25,
+      "temperature_to_depth_ratio": 0.11999999999999998,
+      "scattering_rate_Hz": 70.00596102245778,
+      "radial_frequency_kHz": 110.07517855999845,
+      "power_per_tweezer_mW": 2.0405309416928796,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 150.0,
+      "depth_mK": 1.5,
+      "temperature_to_depth_ratio": 0.09999999999999999,
+      "scattering_rate_Hz": 84.00715322694934,
+      "radial_frequency_kHz": 120.58131663744037,
+      "power_per_tweezer_mW": 2.448637130031455,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 150.0,
+      "depth_mK": 2.0,
+      "temperature_to_depth_ratio": 0.075,
+      "scattering_rate_Hz": 112.00953763593246,
+      "radial_frequency_kHz": 139.2353112397314,
+      "power_per_tweezer_mW": 3.2648495067086074,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 200.0,
+      "depth_mK": 0.5,
+      "temperature_to_depth_ratio": 0.39999999999999997,
+      "scattering_rate_Hz": 28.002384408983115,
+      "radial_frequency_kHz": 69.6176556198657,
+      "power_per_tweezer_mW": 0.8162123766771519,
+      "meets_screening_ratio": false
+    },
+    {
+      "temperature_uK": 200.0,
+      "depth_mK": 0.75,
+      "temperature_to_depth_ratio": 0.26666666666666666,
+      "scattering_rate_Hz": 42.00357661347467,
+      "radial_frequency_kHz": 85.26386667873633,
+      "power_per_tweezer_mW": 1.2243185650157276,
+      "meets_screening_ratio": false
+    },
+    {
+      "temperature_uK": 200.0,
+      "depth_mK": 1.0,
+      "temperature_to_depth_ratio": 0.19999999999999998,
+      "scattering_rate_Hz": 56.00476881796623,
+      "radial_frequency_kHz": 98.4542327582336,
+      "power_per_tweezer_mW": 1.6324247533543037,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 200.0,
+      "depth_mK": 1.25,
+      "temperature_to_depth_ratio": 0.15999999999999998,
+      "scattering_rate_Hz": 70.00596102245778,
+      "radial_frequency_kHz": 110.07517855999845,
+      "power_per_tweezer_mW": 2.0405309416928796,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 200.0,
+      "depth_mK": 1.5,
+      "temperature_to_depth_ratio": 0.13333333333333333,
+      "scattering_rate_Hz": 84.00715322694934,
+      "radial_frequency_kHz": 120.58131663744037,
+      "power_per_tweezer_mW": 2.448637130031455,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 200.0,
+      "depth_mK": 2.0,
+      "temperature_to_depth_ratio": 0.09999999999999999,
+      "scattering_rate_Hz": 112.00953763593246,
+      "radial_frequency_kHz": 139.2353112397314,
+      "power_per_tweezer_mW": 3.2648495067086074,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 250.0,
+      "depth_mK": 0.5,
+      "temperature_to_depth_ratio": 0.5,
+      "scattering_rate_Hz": 28.002384408983115,
+      "radial_frequency_kHz": 69.6176556198657,
+      "power_per_tweezer_mW": 0.8162123766771519,
+      "meets_screening_ratio": false
+    },
+    {
+      "temperature_uK": 250.0,
+      "depth_mK": 0.75,
+      "temperature_to_depth_ratio": 0.3333333333333333,
+      "scattering_rate_Hz": 42.00357661347467,
+      "radial_frequency_kHz": 85.26386667873633,
+      "power_per_tweezer_mW": 1.2243185650157276,
+      "meets_screening_ratio": false
+    },
+    {
+      "temperature_uK": 250.0,
+      "depth_mK": 1.0,
+      "temperature_to_depth_ratio": 0.25,
+      "scattering_rate_Hz": 56.00476881796623,
+      "radial_frequency_kHz": 98.4542327582336,
+      "power_per_tweezer_mW": 1.6324247533543037,
+      "meets_screening_ratio": false
+    },
+    {
+      "temperature_uK": 250.0,
+      "depth_mK": 1.25,
+      "temperature_to_depth_ratio": 0.2,
+      "scattering_rate_Hz": 70.00596102245778,
+      "radial_frequency_kHz": 110.07517855999845,
+      "power_per_tweezer_mW": 2.0405309416928796,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 250.0,
+      "depth_mK": 1.5,
+      "temperature_to_depth_ratio": 0.16666666666666666,
+      "scattering_rate_Hz": 84.00715322694934,
+      "radial_frequency_kHz": 120.58131663744037,
+      "power_per_tweezer_mW": 2.448637130031455,
+      "meets_screening_ratio": true
+    },
+    {
+      "temperature_uK": 250.0,
+      "depth_mK": 2.0,
+      "temperature_to_depth_ratio": 0.125,
+      "scattering_rate_Hz": 112.00953763593246,
+      "radial_frequency_kHz": 139.2353112397314,
+      "power_per_tweezer_mW": 3.2648495067086074,
+      "meets_screening_ratio": true
+    }
+  ],
+  "not_optimized": [
+    "p_load 是外生性能假设；扫描最高值不能冒称已实现的机器最优值",
+    "平衡温度是外生性能假设；当前模型不含可优化的冷却光控制量",
+    "850 nm 波长和 1 um 束腰在缺少成像及多能级约束时保持固定",
+    "储备区几何未以搬运时间或损失为目标优化"
+  ],
+  "limitations": [
+    "离散选择只在已保存候选中成立，不证明连续或全局物理最优",
+    "kBT/U0<=0.2 是工程筛选假设，不是高保真捕获判据",
+    "ARC 直接失谐和配对态混合仍需 B 的 Hamiltonian 与脉冲验证",
+    "双线光镊模型未包含多能级极化率、像差和串扰"
+  ],
+  "validation": "physical_validation_pending"
+}

@@ -106,3 +106,20 @@ python -m unittest discover -s tests -v
 可发给群里的说明：
 
 > D 现在默认读取自包含 JSON，每次输出新的 rearrangement.json，含初末占据、多步搬运、Bell 原子对、米制坐标及未知项。输入沿用 A 的微米字段，输出统一为米，未知速度和相位为 null。接口说明和成功/失败样例已备好，目前标记为提案；请 A/B/C/E 一起确认字段及几何/物理状态边界，再接公共执行器联调。
+
+## B / L4 几何适配：第二周任务 3
+
+2026-12-16 新增 `code/neutral_atom/layers/l3_rearrangement/b_adapter.py`。适配器直接复用本文件的 `read_output_json`，先完成原子守恒、搬运回放、原子对顺序、坐标和实际距离校验，再导出 `neutral_atom/l3-l4-geometry-v1`；不复制另一套几何规则，也不修改 D 的原始输出。
+
+```bash
+PYTHONPATH=code python -m neutral_atom.layers.l3_rearrangement.b_adapter examples/contracts/d_rearrangement_success_v1.json --out runs/b-w2-l3-l4-geometry/success.json
+PYTHONPATH=code python -m neutral_atom.layers.l3_rearrangement.b_adapter examples/contracts/d_rearrangement_failed_v1.json --out runs/b-w2-l3-l4-geometry/failure.json
+```
+
+正式交接位于 `results/week2/l3_l4_geometry/`：
+
+- `success.json`：保留来源运行和输入 SHA-256，输出 q0/q1 为 `A0005/A0003`，门位为 `gate:r0c0/gate:r0c1`，基序为 `00,01,10,11`，实际门距为 **3.6 μm**。该距离与 `results/week2/l4_70s_candidate/fit.json` 的标称候选距离一致，但这里只完成几何与模型输入的匹配检查。
+- `failure.json`：保留 `search_limit_reached`，`gate=null`，不提供部分搬运计划或可用原子对。
+- 两份交接均保持 `ready_for_physical_gate=false`、`foundation_arrival_compatible=false` 和 `physical_validation_pending`。成功样例仍缺 `arrival.velocity_m_s`、`arrival.residual_phase_rad`、`gate.event_ref` 与 `gate.duration_s`，不得把这些字段填零后运行物理门。
+
+`tests/test_l3_l4_geometry.py` 覆盖成功序列化、失败分支、非法原子对顺序、错误距离、伪造零速度拒绝，以及与 70S 标称门距的一致性。加入本任务后完整回归为 **116 项测试及 25 个子测试通过**。完整的 C/D/E 物理到达、控制事件和执行器契约仍需联合确认，本任务不冒称该联调已经完成。

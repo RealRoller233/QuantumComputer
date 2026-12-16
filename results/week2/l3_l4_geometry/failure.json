@@ -1,0 +1,30 @@
+{
+  "schema_version": "neutral_atom/l3-l4-geometry-v1",
+  "source": {
+    "schema_version": "neutral_atom/rearrangement-v1",
+    "run_id": "20261209T003612Z_d_a_rearrangement_68de7187",
+    "input_sha256": "715880690ba8fee4c1fd7e372f45c591ea3e9b3057fefd5010d65078a3d16a99"
+  },
+  "status": "rearrangement_failed",
+  "geometry_success": false,
+  "failure_reason": "search_limit_reached",
+  "gate": null,
+  "ready_for_physical_gate": false,
+  "foundation_arrival_compatible": false,
+  "unresolved": [
+    "geometry_success"
+  ],
+  "missing_sources": [
+    "transport_dynamics",
+    "transport_loss",
+    "arrival_velocity",
+    "residual_phase"
+  ],
+  "pending_integration": [
+    "per-move timing and shared control event IDs",
+    "transport dynamics, velocities, phase and loss",
+    "E runner multi-move and selected-pair contract",
+    "C/B geometry and actual gate distance agreement"
+  ],
+  "validation": "physical_validation_pending"
+}

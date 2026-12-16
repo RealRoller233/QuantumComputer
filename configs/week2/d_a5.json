@@ -1,0 +1,9 @@
+{
+  "d_bell": {
+    "reference": "../../results/week1/l4_gates/inputs/bundle.json",
+    "occupancy": "../../results/week2/l2_preparation/representative_inputs/baseline_sufficient",
+    "loading_mode": "preloaded",
+    "transport": "../knobs/d_transport.json",
+    "move_duration_s": 0.000205
+  }
+}

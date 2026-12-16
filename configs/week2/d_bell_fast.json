@@ -1,0 +1,8 @@
+{
+  "d_bell": {
+    "reference": "../../results/week1/l4_gates/inputs/bundle.json",
+    "occupancy": "../../examples/contracts/d_rearrangement_input_v1.json",
+    "transport": "../knobs/d_transport.json",
+    "move_duration_s": 0.00002
+  }
+}

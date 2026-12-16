@@ -1,0 +1,20 @@
+{
+  "trials": 100,
+  "load_probability": 0.5,
+  "occupancy_seed": 20261211,
+  "thermal_seed": 21361211,
+  "thermal_samples": 48,
+  "steps_per_period": 40,
+  "max_search_states": 1000,
+  "clearances_um": [0.1, 0.5, 1.0, 1.5, 2.0],
+  "minimum_design_clearance_um": 1.5,
+  "success_tolerance_fraction": 0.01,
+  "continuous_reference_distance_um": 22,
+  "continuous_reference_duration_us": 205,
+  "gate_hold_us": 50,
+  "devices": {
+    "AOM": {"architecture": "双轴声光偏转器（AOD）", "settle_us_per_move": 10, "planning_baseline": true},
+    "SLM": {"architecture": "60 Hz 液晶全息，串行逐帧", "refresh_hz": 60, "max_displacement_um_per_frame": 0.18, "reference_retention": 0.99, "reference_distance_um": 5, "planning_baseline": true},
+    "EOM": {"architecture": "假设的双轴电光偏转器（EOD）", "settle_us_per_move": 2, "planning_baseline": false}
+  }
+}

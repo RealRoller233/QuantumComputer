@@ -1,0 +1,141 @@
+{
+  "status": "skipped_no_retained_pair",
+  "validation": "physical_validation_pending",
+  "scope": "fixed_A_occupancy_model",
+  "device": "continuous",
+  "strategy": "greedy_then_backtracking",
+  "grover": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 10395,
+      "rearrangement_failed": 0,
+      "transport_loss": 9315,
+      "readout_loss": 0,
+      "marked": 0,
+      "unmarked": 0,
+      "gate_leakage": 0,
+      "transport_initially_unbound": 290
+    },
+    "observed_z": {
+      "00": 0,
+      "01": 0,
+      "10": 0,
+      "11": 0
+    },
+    "full_process_success_rate": 0.0,
+    "full_success": {
+      "successes": 0,
+      "total": 20000,
+      "rate": 0.0,
+      "wilson95": [
+        0,
+        0.00019203605610461493
+      ]
+    },
+    "conditional_success": null,
+    "logical_survival": null,
+    "success_definition": "both atoms retained and observed Z = 11",
+    "marked_probability": null,
+    "approximation": "reuse each draw's frozen CZ twice, absorbing leakage, ideal H and X"
+  },
+  "pulse_reference_distance_m": 3.4e-06,
+  "gate_model_source": "Coherent nine-state reference. Two global pulses numerically fit at nominal 3.4 um; ideal local Z frame correction.",
+  "reference_scope": "B optical geometry and 53S pulse only. A candidate state and C6 not substituted.",
+  "transport_parameters": {
+    "mass_kg": 1.443160648e-25,
+    "trap_depth_k": 0.001,
+    "waist_m": 1e-06,
+    "temperature_k": 0.0002019830017413331
+  },
+  "load_duration_source": "reference control placeholder, excludes A MOT and cooling",
+  "qec_status": "skipped_no_gate",
+  "comparison": null,
+  "excluded": [],
+  "candidate_state": "70S1/2",
+  "geometry_success": true,
+  "failure_reason": null,
+  "source_atom_ids": [
+    "A0000",
+    "A0001",
+    "A0002",
+    "A0003",
+    "A0004",
+    "A0005",
+    "A0006"
+  ],
+  "atom_ids": [
+    "A0005",
+    "A0003"
+  ],
+  "representative_distance_m": 2.4043238005858193e-05,
+  "gate_event_ref": null,
+  "thermal_counts": {
+    "draws": 512,
+    "initially_bound_pairs": 497,
+    "retained_pairs": 0
+  },
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 10395,
+      "rearrangement_failed": 0,
+      "transport_loss": 9315,
+      "readout_loss": 0,
+      "correct_parity": 0,
+      "wrong_parity": 0,
+      "gate_leakage": 0,
+      "transport_initially_unbound": 290
+    },
+    "observed_z": {
+      "00": 0,
+      "01": 0,
+      "10": 0,
+      "11": 0
+    },
+    "full_process_success_rate": 0.0,
+    "full_success": {
+      "successes": 0,
+      "total": 20000,
+      "rate": 0.0,
+      "wilson95": [
+        0,
+        0.00019203605610461493
+      ]
+    },
+    "conditional_success": null,
+    "logical_survival": null,
+    "success_definition": "both atoms retained and observed Z parity even",
+    "fidelity": null,
+    "xx": null
+  },
+  "full_process_success_rate": 0.0,
+  "rydberg_state": "53S1/2 effective level",
+  "loading": {
+    "model": "independent preparation of sites occupied in the A fixture",
+    "per_source_atom": 0.9,
+    "acceptance": "all occupied source sites in the fixed fixture must load"
+  },
+  "readout": {
+    "survival_per_atom": 0.99,
+    "flip_per_atom": 0.02,
+    "source": "independent Bernoulli demo assumptions"
+  },
+  "assumptions": [
+    "The fixture geometry is planned once and reused after successful loading.",
+    "The transport gate condition is retention of the selected pair.",
+    "Each accepted load draws one saved thermal pair, including initially unbound draws.",
+    "Pre-CZ H operations are ideal and occur during the end of the transport hold."
+  ],
+  "missing_sources": [
+    "axial_motion",
+    "experimental_calibration",
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability",
+    "photon_scattering_loss",
+    "residual_phase",
+    "trap_handoff_and_crosstalk",
+    "unknown_gate_dissipation"
+  ]
+}

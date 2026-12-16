@@ -1,9 +1,6 @@
-"""二维几何重排：保留目标上的原子，按最近距离串行搬运。
+"""二维串行重排，支持直线和采样可见图折线。"""
 
-仅检查移动原子的直线路径与其他静止原子的距离。不模拟光镊动力学、
-加热或损失，也不搜索绕行路径；几何失败不代表所有策略均不可行。
-"""
-
+from heapq import heappop, heappush
 from math import isfinite
 
 import numpy as np
@@ -14,6 +11,65 @@ def _point_segment_distance(point, start, end):
     direction = end - start
     fraction = np.clip(np.dot(point - start, direction) / np.dot(direction, direction), 0, 1)
     return float(np.linalg.norm(point - (start + fraction * direction)))
+
+
+def _clear_route(start, end, obstacles, clearance, allow_detours):
+    if not obstacles:
+        return [start, end]
+    obstacles = np.asarray(obstacles)
+    clearance2 = clearance**2
+
+    def clear(a, b):
+        delta = b - a
+        offset = obstacles - a
+        fraction = np.clip(offset @ delta / (delta @ delta), 0, 1)
+        residual = offset - fraction[:, None] * delta
+        return bool(np.all(np.sum(residual**2, axis=1) >= clearance2))
+
+    if clear(start, end):
+        return [start, end]
+    if not allow_detours:
+        return None
+    if any(np.any(np.sum((obstacles - point)**2, axis=1) < clearance2) for point in (start, end)):
+        return None
+
+    # Inflate the sampled ring so a chord between adjacent points clears the circle.
+    angles = np.arange(16) * (2 * np.pi / 16)
+    ring = clearance * 1.01 / np.cos(np.pi / 16) * np.column_stack((np.cos(angles), np.sin(angles)))
+    samples = (obstacles[:, None] + ring).reshape(-1, 2)
+    valid = np.all(np.sum((samples[:, None] - obstacles)**2, axis=2) >= clearance2, axis=1)
+    unique = dict.fromkeys(map(tuple, [start, end, *samples[valid]]))
+    points = np.asarray(list(unique))
+    best = np.full(len(points), np.inf)
+    best[0] = 0.
+    parent = np.full(len(points), -1)
+    queue = [(0., 0)]
+    while queue:
+        distance, index = heappop(queue)
+        if distance > best[index]:
+            continue
+        if index == 1:
+            path = [1]
+            while path[-1] != 0:
+                path.append(parent[path[-1]])
+            path.reverse()
+            return [points[i] for i in path]
+        deltas = points - points[index]
+        lengths2 = np.sum(deltas**2, axis=1)
+        candidates = distance + np.sqrt(lengths2)
+        improving = np.flatnonzero(candidates < best)
+        if not len(improving):
+            continue
+        edges = deltas[improving]
+        offsets = obstacles - points[index]
+        fractions = np.clip((edges @ offsets.T) / lengths2[improving, None], 0, 1)
+        residuals = offsets - fractions[:, :, None] * edges[:, None]
+        visible = np.all(np.sum(residuals**2, axis=2) >= clearance2, axis=1)
+        for neighbor in improving[visible]:
+            best[neighbor] = candidates[neighbor]
+            parent[neighbor] = index
+            heappush(queue, (best[neighbor], neighbor))
+    return None
 
 
 def _validate(scenario):
@@ -164,7 +220,7 @@ def plan_rearrangement(scenario, strategy="greedy", max_search_states=10000):
     新策略中的搜索动作均为候选，不会作为已经执行的搬运输出。
     搜索失败返回初始占据和空 moves，不保留贪心失败的部分结果。
     """
-    if strategy not in ("greedy", "greedy_then_backtracking"):
+    if strategy not in ("greedy", "greedy_then_backtracking", "greedy_then_detour"):
         raise ValueError("未知重排策略")
     if isinstance(max_search_states, bool) or not isinstance(max_search_states, int) or max_search_states < 1:
         raise ValueError("max_search_states 必须是正整数")
@@ -172,7 +228,7 @@ def plan_rearrangement(scenario, strategy="greedy", max_search_states=10000):
     if strategy == "greedy":
         return result
     result["schema_version"] = "d_rearrangement_prototype_v0.2"
-    result["strategy"] = "greedy_then_backtracking"
+    result["strategy"] = strategy
     result["search"] = {"used_backtracking": False, "visited_states": 0,
                         "max_search_states": max_search_states,
                         "greedy_failure_reason": result["failure_reason"],
@@ -201,18 +257,20 @@ def plan_rearrangement(scenario, strategy="greedy", max_search_states=10000):
             for order, target in enumerate(empty)
             for atom_id, source in occupied.items() if source not in targets
         )
-        for distance, _, atom_id, source, target in candidates:
-            if any(_point_segment_distance(sites[other_site], sites[source], sites[target]) < clearance
-                   for other_id, other_site in occupied.items() if other_id != atom_id):
+        for _, _, atom_id, source, target in candidates:
+            obstacles = [sites[site] for other_id, site in occupied.items() if other_id != atom_id]
+            route = _clear_route(sites[source], sites[target], obstacles, clearance,
+                                 allow_detours=strategy == "greedy_then_detour")
+            if route is None:
                 continue
             next_state = dict(occupied)
             next_state[atom_id] = target
             tail = search(next_state)
             if tail is not None:
-                return [(distance, atom_id, source, target)] + tail
+                return [(route, atom_id, source, target)] + tail
         return None
 
-    failure = "no_clear_straight_plan"
+    failure = "no_clear_detour_plan" if strategy == "greedy_then_detour" else "no_clear_straight_plan"
     try:
         path = search(initial)
     except SearchLimitReached:
@@ -221,10 +279,13 @@ def plan_rearrangement(scenario, strategy="greedy", max_search_states=10000):
     result["search"]["visited_states"] = len(seen)
     final = dict(initial)
     moves = []
-    for index, (distance, atom_id, source, target) in enumerate(path or []):
+    for index, (route, atom_id, source, target) in enumerate(path or []):
+        distance = sum(float(np.linalg.norm(b - a)) for a, b in zip(route, route[1:]))
         moves.append({"move_index": index, "atom_id": atom_id, "from_site": source,
                       "to_site": target, "start_um": sites[source].tolist(),
                       "end_um": sites[target].tolist(), "distance_um": distance})
+        if len(route) > 2:
+            moves[-1]["waypoints_um"] = [point.tolist() for point in route[1:-1]]
         final[atom_id] = target
     result.update(success=path is not None, failure_reason=None if path is not None else failure,
                   moves=moves, rejected_paths=[], occupancy_final=[
@@ -233,5 +294,7 @@ def plan_rearrangement(scenario, strategy="greedy", max_search_states=10000):
     filled = sum(target in final.values() for target in targets)
     result["metrics"].update(filled_target_count=filled, target_filling_fraction=filled / len(targets),
                              move_count=len(moves), total_distance_um=sum(m["distance_um"] for m in moves))
-    result["assumptions"][2] = "Occupied targets stay fixed; search considers straight paths only, without detours."
+    result["assumptions"][2] = ("Occupied targets stay fixed; blocked segments can detour through sampled waypoints."
+                                if strategy == "greedy_then_detour" else
+                                "Occupied targets stay fixed; search considers straight paths only, without detours.")
     return result

@@ -200,7 +200,8 @@
                 "maxItems": 3
               },
               "residual_phase_rad": {
-                "type": "number"
+                "description": "null indicates unknown, never an assumed zero phase",
+                "type": ["number", "null"]
               }
             },
             "required": [
@@ -343,6 +344,12 @@
       ],
       "additionalProperties": false
     },
+    "position_m": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 3,
+      "maxItems": 3
+    },
     "control": {
       "type": "array",
       "items": {
@@ -358,9 +365,17 @@
               "move",
               "cz",
               "readout",
+                "hold",
+                "x",
               "h"
             ]
           },
+            "start_xyz_m": {"$ref": "#/$defs/position_m"},
+            "end_xyz_m": {"$ref": "#/$defs/position_m"},
+            "waypoints_xyz_m": {"type": "array", "items": {"$ref": "#/$defs/position_m"}},
+            "segment_durations_s": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}},
+            "segment_frames": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+            "settle_s": {"type": "number", "minimum": 0},
           "start_s": {
             "type": "number",
             "minimum": 0

@@ -1,0 +1,299 @@
+[
+  {
+    "case": "a5",
+    "device": "continuous",
+    "strategy": "greedy_then_backtracking",
+    "status": "completed",
+    "scope": "given_A_layout",
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 487,
+      "retained_pairs": 482
+    },
+    "representative_distance_m": 3.5999959364396558e-06,
+    "duration_s": 0.00087,
+    "frames": null,
+    "bell": {
+      "successes": 15704,
+      "total": 17576,
+      "rate": 0.893491124260355,
+      "wilson95": [
+        0.888844185168183,
+        0.8979660959370421
+      ]
+    },
+    "grover": {
+      "successes": 13854,
+      "total": 15643,
+      "rate": 0.8856357476187432,
+      "wilson95": [
+        0.8805535377259663,
+        0.8905286025099801
+      ]
+    }
+  },
+  {
+    "case": "aom",
+    "device": "AOM",
+    "strategy": "greedy_then_backtracking",
+    "status": "completed",
+    "scope": "given_A_layout",
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 487,
+      "retained_pairs": 483
+    },
+    "representative_distance_m": 3.599977639342832e-06,
+    "duration_s": 0.0009767042326076759,
+    "frames": null,
+    "bell": {
+      "successes": 15679,
+      "total": 17615,
+      "rate": 0.8900936701674709,
+      "wilson95": [
+        0.8853894654677288,
+        0.8946277696110116
+      ]
+    },
+    "grover": {
+      "successes": 13971,
+      "total": 15758,
+      "rate": 0.8865972839192791,
+      "wilson95": [
+        0.8815520027734004,
+        0.8914541229278291
+      ]
+    }
+  },
+  {
+    "case": "eom",
+    "device": "EOM",
+    "strategy": "greedy_then_backtracking",
+    "status": "completed",
+    "scope": "given_A_layout",
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 487,
+      "retained_pairs": 483
+    },
+    "representative_distance_m": 3.600023632133374e-06,
+    "duration_s": 0.0009447042326076759,
+    "frames": null,
+    "bell": {
+      "successes": 15849,
+      "total": 17730,
+      "rate": 0.8939086294416244,
+      "wilson95": [
+        0.8892900462191614,
+        0.898356557729269
+      ]
+    },
+    "grover": {
+      "successes": 14086,
+      "total": 15919,
+      "rate": 0.8848545762924807,
+      "wilson95": [
+        0.879802966632331,
+        0.8897204900753453
+      ]
+    }
+  },
+  {
+    "case": "slm",
+    "device": "SLM",
+    "strategy": "greedy_then_detour",
+    "status": "completed",
+    "scope": "given_A_layout",
+    "atom_ids": [
+      "p04_t0000_A0003",
+      "p04_t0000_A0004"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 491,
+      "retained_pairs": 490
+    },
+    "representative_distance_m": 3.6000114981162297e-06,
+    "duration_s": 0.0008699999999999915,
+    "frames": {
+      "kind": "ideal_frame_stepped_slm",
+      "frames_per_move": 128
+    },
+    "bell": {
+      "successes": 16145,
+      "total": 17946,
+      "rate": 0.8996433745681489,
+      "wilson95": [
+        0.8951613352970406,
+        0.9039543578920627
+      ]
+    },
+    "grover": {
+      "successes": 14428,
+      "total": 16266,
+      "rate": 0.8870035657199066,
+      "wilson95": [
+        0.8820466838352299,
+        0.8917776974204543
+      ]
+    }
+  },
+  {
+    "case": "bell",
+    "device": "continuous",
+    "strategy": "greedy_then_backtracking",
+    "status": "completed",
+    "scope": "fixed_A_occupancy_model",
+    "atom_ids": [
+      "A0005",
+      "A0003"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 497,
+      "retained_pairs": 495
+    },
+    "representative_distance_m": 3.600020435669578e-06,
+    "duration_s": 0.00087,
+    "frames": null,
+    "bell": {
+      "successes": 7838,
+      "total": 8688,
+      "rate": 0.9021639042357275,
+      "wilson95": [
+        0.8957378865148801,
+        0.9082344400751784
+      ]
+    },
+    "grover": {
+      "successes": 6874,
+      "total": 7804,
+      "rate": 0.8808303434136341,
+      "wilson95": [
+        0.8734541295397666,
+        0.8878318201493027
+      ]
+    }
+  },
+  {
+    "case": "bell_fast",
+    "device": "continuous",
+    "strategy": "greedy_then_backtracking",
+    "status": "skipped_no_retained_pair",
+    "scope": "fixed_A_occupancy_model",
+    "atom_ids": [
+      "A0005",
+      "A0003"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 497,
+      "retained_pairs": 0
+    },
+    "representative_distance_m": 2.4043238005858193e-05,
+    "duration_s": 0.00013000000000000002,
+    "frames": null,
+    "bell": null,
+    "grover": null
+  },
+  {
+    "case": "bell_detours",
+    "device": "continuous",
+    "strategy": "greedy_then_detour",
+    "status": "completed",
+    "scope": "fixed_A_occupancy_model",
+    "atom_ids": [
+      "A0006",
+      "A0005"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 496,
+      "retained_pairs": 495
+    },
+    "representative_distance_m": 3.599741261858684e-06,
+    "duration_s": 0.00087,
+    "frames": null,
+    "bell": {
+      "successes": 7844,
+      "total": 8726,
+      "rate": 0.8989227595691038,
+      "wilson95": [
+        0.8924216424751084,
+        0.9050727946049082
+      ]
+    },
+    "grover": {
+      "successes": 7010,
+      "total": 7880,
+      "rate": 0.8895939086294417,
+      "wilson95": [
+        0.88248361527948,
+        0.8963245370750262
+      ]
+    }
+  },
+  {
+    "case": "a4",
+    "device": "continuous",
+    "strategy": "greedy_then_backtracking",
+    "status": "completed",
+    "scope": "given_A_layout",
+    "atom_ids": [
+      "p04_t0094_A0001",
+      "p04_t0094_A0000"
+    ],
+    "thermal_counts": {
+      "draws": 512,
+      "initially_bound_pairs": 487,
+      "retained_pairs": 485
+    },
+    "representative_distance_m": 3.600024882131469e-06,
+    "duration_s": 0.00087,
+    "frames": null,
+    "bell": {
+      "successes": 15803,
+      "total": 17737,
+      "rate": 0.8909623949935164,
+      "wilson95": [
+        0.886290485134626,
+        0.8954649931605916
+      ]
+    },
+    "grover": {
+      "successes": 13876,
+      "total": 15825,
+      "rate": 0.8768404423380727,
+      "wilson95": [
+        0.8716287851698431,
+        0.8818691907261517
+      ]
+    }
+  },
+  {
+    "case": "a3",
+    "device": "continuous",
+    "strategy": "greedy_then_backtracking",
+    "status": "rearrangement_failed",
+    "scope": "given_A_layout",
+    "atom_ids": [],
+    "thermal_counts": null,
+    "representative_distance_m": null,
+    "duration_s": null,
+    "frames": null,
+    "bell": null,
+    "grover": null
+  }
+]

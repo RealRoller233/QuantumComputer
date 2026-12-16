@@ -1,0 +1,20 @@
+{
+  "files": [
+    {
+      "file": "error_budget.json",
+      "sha256": "a65814690f05cf6d3486e8952154e2e1b34108dfd5e6c9900aa4fb31c96e4c81"
+    },
+    {
+      "file": "fit.json",
+      "sha256": "082ffbbdb689838fd6facdb0a640533b0ec910cf13eae34a7d43c3389274eb10"
+    },
+    {
+      "file": "gate_channel.json",
+      "sha256": "1774cd5748f077694f95167c859d8aff042a37e68580a6d360dab98a84db0088"
+    },
+    {
+      "file": "rydberg_gate.json",
+      "sha256": "2709efbe6572d1cc6f62b8c490ef5578fa6b877439cb848d2b184212f3f45ce2"
+    }
+  ]
+}

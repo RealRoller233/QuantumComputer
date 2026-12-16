@@ -1,0 +1,32 @@
+{
+  "attempts": 20000,
+  "terminal_counts": {
+    "load_failed": 19906,
+    "rearrangement_failed": 94,
+    "transport_loss": 0,
+    "readout_loss": 0,
+    "correct_parity": 0,
+    "wrong_parity": 0
+  },
+  "observed_z": {
+    "00": 0,
+    "01": 0,
+    "10": 0,
+    "11": 0
+  },
+  "full_process_success_rate": 0.0,
+  "full_success": {
+    "successes": 0,
+    "total": 20000,
+    "rate": 0.0,
+    "wilson95": [
+      0,
+      0.00019203605610461493
+    ]
+  },
+  "conditional_success": null,
+  "logical_survival": null,
+  "fidelity": null,
+  "xx": null,
+  "success_definition": "both atoms retained and observed Z parity even"
+}

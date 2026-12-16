@@ -1,0 +1,58 @@
+{
+  "schema": "neutral_atom/b-w2-bell-loss-aware-v1",
+  "status": "model_demonstration_validated",
+  "validation": "physical_validation_pending",
+  "baseline": {
+    "config": "configs/aod_bench.json",
+    "model": "53S reference gate with thermal transport and source-derived loading",
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 19911,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 0,
+      "correct_parity": 81,
+      "wrong_parity": 8,
+      "gate_leakage": 0
+    },
+    "conditional_success": {
+      "successes": 81,
+      "total": 89,
+      "rate": 0.9101123595505618,
+      "wilson95": [0.8325390830532967, 0.9537475708540485]
+    },
+    "full_success": {
+      "successes": 81,
+      "total": 20000,
+      "rate": 0.00405,
+      "wilson95": [0.0032599906747765675, 0.0050304898892736]
+    },
+    "logical_survival": 0.9984752304344175,
+    "bell_fidelity": 0.998550657684068
+  },
+  "failed_arrival": {
+    "config": "configs/aod_bench_failed_arrival.json",
+    "reason": "insufficient_atoms",
+    "attempts": 20000,
+    "load_failed": 19906,
+    "rearrangement_failed": 94,
+    "conditional_success": null,
+    "full_success_rate": 0.0,
+    "bell_fidelity": null
+  },
+  "checks": {
+    "attempt_rows_audited": 40000,
+    "terminal_counts_conserved": true,
+    "observed_z_counts_conserved": true,
+    "success_intervals_recomputed": true,
+    "baseline_matches_week1_frozen_bell": true,
+    "failed_scenario_only_changes_arrival": true,
+    "full_tests_passed": 119,
+    "subtests_passed": 25
+  },
+  "limitations": [
+    "model demonstration only; not experimental validation or a 70S gate result",
+    "zero observed loss counts do not imply zero model probabilities",
+    "Bell full-process accounting does not add leakage or loss to the conditional Stim QEC mapping"
+  ]
+}

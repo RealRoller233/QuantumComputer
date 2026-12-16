@@ -237,3 +237,85 @@ $$
 该条件模型显示编码组更低，但**不能据此宣称全过程净收益**：每门泄漏、装载/搬运/读出全过程分母、未知耗散、相关误差和非 Pauli 信息没有进入这张 QEC 图。验收状态为 `conditional_validation_passed`，完整状态仍为 `pending_loss_aware_channel_and_unknown_dissipation`。
 
 可提交证据位于 `results/week1/l4_gates/`，包括输入快照、Stim 线路、映射、主图、非零对照和 `acceptance.json`。本次使用 E 的现有 Stim/PyMatching 地基完成数值验收；远程没有新的 E 专用分支，`E_human_signoff_recorded=false`，不冒充人员签核。
+
+## 12. 第二周任务 1：53S 参考门复现与整理
+
+2026-12-16 在提交 `c08dc45` 上，以 `configs/aod_bench.json` 重新执行完整 53S 参考场景。精简结果包位于 `results/week2/l4_53s_reference/`，复现记录为 `reproduction.json`。
+
+### 12.1 复现命令与一致性
+
+```bash
+PYTHONPATH=code python -m neutral_atom validate --config configs/aod_bench.json --out runs/b-w2-53s-reference
+PYTHONPATH=code python -m pytest -q
+```
+
+- 16 份输入 JSON 与 `results/week1/l4_gates/inputs/` 逐值一致。
+- 新 `report.json` 除 `run_id` 外与首周冻结报告逐值一致；`L4/error_budget.json`、`L4/mapping.json`、`L5/comparison.json` 和 `validation/zero_noise.json` 完全一致。
+- 完整测试为 **108 项测试及 25 个子测试通过**。零噪声校验中 X/Z 两基的 encoded 与 bare 均为 0 错误。
+- 新主图已实际打开检查，标题、条件标签、坐标和图例完整。
+
+### 12.2 阻塞、相位、逻辑块与泄漏结果
+
+| 项目 | 本周复现结果 |
+|---|---:|
+| 实际门位间距 | 3.399250441706 μm |
+| 标称有限阻塞比 $V/\bar\Omega$ | 4.097466537 |
+| 局域相位关系 $[0,\phi,\phi,2\phi]$ 最大误差 | $1.78\times10^{-15}$ rad |
+| 标称 CZ process overlap（含泄漏） | 0.999905691399 |
+| 标称逻辑存活 / 平均泄漏 | 0.999905942317 / $9.4057683\times10^{-5}$ |
+| 2048 个热样本 CZ process overlap（含泄漏） | 0.997028098032 |
+| 热平均逻辑存活 / 平均泄漏 | 0.998475230434 / 0.001524769566 |
+| $9\times4$ 通道最大完备误差 | $1.78\times10^{-15}$ |
+
+逻辑块实部、虚部及逐逻辑输入泄漏保存在 `L4/rydberg_gate.json`；与理想 CZ 的最大矩阵元偏差为 $1.217755\times10^{-3}$。这是包含实际到达坐标、门位光强和多普勒失谐的端到端结果，与第 8 节固定标称参数的专项测试不是同一计算场景。完整误差分项见 `L4/error_budget.json`，泄漏分辨矩阵见 `L4/gate_channel.json`。
+
+### 12.3 交付边界
+
+本任务只复现并整理 **53S 有效参考门**，不把它改称或外推为已验证的 70S 新门。固定脉冲的强阻塞反事实没有重新优化，不能据此判断有限阻塞门的可达性能；未知耗散仍保留为 `null`。QEC 图继续限于无泄漏条件的 Pauli-twirl，完整状态保持 `pending_loss_aware_channel_and_unknown_dissipation`。
+
+## 13. 第二周任务 2：70S 新门数值候选
+
+2026-12-16 新增可复现拟合入口 `code/neutral_atom/rydberg_70s.py`，直接读取 A 的 ARC 评估、70S 驱动候选和 53S 参考脉冲。结果包位于 `results/week2/l4_70s_candidate/`；本任务只计算标称候选，不声称完成实验验证、热系综验证或损失感知 QEC。
+
+### 13.1 输入与拟合方法
+
+使用 ARC 在 $R=3.6\,\mu\mathrm{m}$ 的直接结果，而不是把 6–8 μm 局部 $C_6$ 外推到门区：
+
+| 输入 | 数值 |
+|---|---:|
+| 里德堡态 | $70S_{1/2}$ |
+| $\Omega/(2\pi)$ | 4.51 MHz |
+| 直接 $\lvert\Delta E\rvert/h$ | 0.335908273784 GHz |
+| 直接 $V/\Omega$ | 74.480770240453 |
+| 原初配对态权重 | 0.362303969289，仅作混合警告，不作为损失率 |
+
+九态 Hamiltonian 和双脉冲传播器沿用第 7 节定义。以 53S 脉冲的无量纲参数为初值，对每段面积、失谐与相位跳变执行 `scipy.optimize.least_squares`；局域相位修正由 01 对角元确定为 $[0,\phi,\phi,2\phi]$，残差为修正后 $4\times4$ 逻辑块与理想 CZ 的实部、虚部差。正相互作用号是本次有效 Hamiltonian 的明确假设。
+
+复现命令为：
+
+```bash
+PYTHONPATH=code python -m neutral_atom.rydberg_70s --out runs/b-w2-70s-candidate
+PYTHONPATH=code python -m pytest -q
+```
+
+### 13.2 候选脉冲与验证结果
+
+| 项目 | 拟合或验证结果 |
+|---|---:|
+| 每段时长 / 总时长 | 151.208816946 ns / 302.417633892 ns |
+| 每段面积 $\Omega t$ | 4.284829306457 rad |
+| 失谐 $\Delta$ | $1.080022459812\times10^7$ rad/s |
+| 失谐比 $\Delta/\Omega$ | 0.381132845076 |
+| 第二段相位跳变 | 2.372878389829 rad |
+| 局域相位 $\phi$ | -2.401797280327 rad |
+| 最小二乘 cost | $8.37\times10^{-19}$ |
+| CZ process overlap（含泄漏） | 0.999999999334629 |
+| 平均逻辑泄漏 | $6.653713136\times10^{-10}$ |
+| 修正逻辑块与 CZ 的最大矩阵元偏差 | $<2\times10^{-9}$ |
+| $9\times4$ 通道最大完备误差 | $2.23\times10^{-15}$ |
+
+`tests/test_rydberg_70s.py` 使用独立构造的有量纲 Hamiltonian 和 `scipy.linalg.expm` 交叉核对完整九态传播子及逻辑块，并检查确定性重拟合、CZ 偏差、泄漏和通道完备性。加入本任务后完整回归为 **112 项测试及 25 个子测试通过**。拟合参数、逻辑块、泄漏分辨通道和误差分项分别保存在 `fit.json`、`rydberg_gate.json`、`gate_channel.json` 和 `error_budget.json`。
+
+### 13.3 结论边界
+
+近机器精度的拟合只说明**理想化九态单点模型中存在满足目标逻辑的数值解**，不代表真实 70S 门已经达到 $10^{-9}$ 量级误差。当前没有热系综、多通道势能面、中间态散射、里德堡自发衰减或激光噪声；这些未知项没有填零。固定脉冲强阻塞反事实未重新优化，不能用作性能上限。所有产物保持 `physical_validation_pending`，后续仍需 A+B 物理参数复核、实际 L3 到达状态接入以及与 E 的损失感知 QEC 联调。

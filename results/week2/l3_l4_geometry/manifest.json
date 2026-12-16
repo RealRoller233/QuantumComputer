@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "file": "failure.json",
+      "sha256": "ddfa294169095e322de16f18a92c347dfcd8ba2fa01c62e39dced3fca5acda7d"
+    },
+    {
+      "file": "success.json",
+      "sha256": "3212ca178e2ae17a2ba46c43a0aa73dfb99bd2a46ab4615a3838c7c0da339bea"
+    }
+  ]
+}

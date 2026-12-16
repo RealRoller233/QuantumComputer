@@ -60,3 +60,28 @@ Bell 支路可以测量泄漏标志：用逻辑行做条件演化，以列范数
 2. 将 readout_survival_per_atom 改为 0。执行 demo 后，所有到达读出阶段的试验都记录为读出丢失；最终正确次数为 0，条件比例为空。
 3. 恢复原参数，替换门或时序并另存结果。若将 CZ 换成完整恒等通道，理想单比特门下 Bell 保真度变为 0.25。自动化测试实际覆盖此替换。
 4. 把你的输入、参数来源、预期变化和本次报告交给下一位同学。换机抽样可有差异，零噪声解析对照和终点计数守恒应始终成立。
+
+## 第二周任务 4：Bell 损失感知演示与全过程成功率
+
+2026-12-16 使用现有 53S AOD 参考场景生成基线，并新增 `configs/aod_bench_failed_arrival.json` 作为唯一改动 `arrival` 输入的失败对照。结果包位于 `results/week2/bell_loss_aware/`，每个场景各保存 `bell.json`、`report.json` 和逐次 `attempts.csv`。
+
+```bash
+PYTHONPATH=code python -m neutral_atom validate --config configs/aod_bench.json --out runs/b-w2-bell-loss-baseline
+PYTHONPATH=code python -m neutral_atom validate --config configs/aod_bench_failed_arrival.json --out runs/b-w2-bell-loss-failed-arrival
+```
+
+| 指标 | 53S 参考基线 | 重排失败对照 |
+|---|---:|---:|
+| 全部尝试 | 20,000 | 20,000 |
+| 装载不足 | 19,911 | 19,906 |
+| 重排失败 | 0 | 94 |
+| 搬运丢失 / 读出丢失 | 0 / 0 | 0 / 0 |
+| 门泄漏终点 | 0 | 未到达门，不计 0 |
+| 正确 / 错误奇偶性 | 81 / 8 | 0 / 0 |
+| 条件成功率 | 81/89 = 91.01%，95% [83.25%, 95.37%] | `null`，无可读试验 |
+| 全过程成功率 | 81/20,000 = 0.405%，95% [0.326%, 0.503%] | 0/20,000 = 0 |
+| 读出前 Bell 模型保真度 | 0.998550657684 | `null` |
+
+条件成功率的分母是实际完成双原子读出的 89 次；全过程成功率的分母是全部 20,000 次装载尝试，两者不得混用。基线的逻辑存活为 0.998475230434，虽然本次有限样本中 `gate_leakage=0`，这不代表模型泄漏概率为零；搬运和读出的零计数同理。失败对照的 94 次是在两原子均装载成功后止于 `insufficient_atoms`，没有伪造 Bell 态、保真度或条件成功率。
+
+`tests/test_bell_loss_demo.py` 逐行审计共 40,000 次尝试，重算终点计数、Z 读数、Wilson 区间和两类成功率，并检查基线与首周冻结 Bell 结果逐值一致。完整回归为 **119 项测试及 25 个子测试通过**，机器可读验收见 `acceptance.json`。本演示仍是模型结果，不是 70S 新门或实验验证；Bell 支路的全过程记账也没有被冒充为 Stim QEC 的损失感知映射。

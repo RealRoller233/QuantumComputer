@@ -1,0 +1,45 @@
+{
+  "source": "A/L2 week2-a-release-c29a4f2/p04_t0000 occupancy_initial.csv; physical_validation_pending",
+  "atoms": [
+    {
+      "atom_id": "p04_t0000_A0000",
+      "xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ]
+    },
+    {
+      "atom_id": "p04_t0000_A0001",
+      "xyz_m": [
+        3e-06,
+        -9e-06,
+        0.0
+      ]
+    },
+    {
+      "atom_id": "p04_t0000_A0002",
+      "xyz_m": [
+        -9e-06,
+        9e-06,
+        0.0
+      ]
+    },
+    {
+      "atom_id": "p04_t0000_A0003",
+      "xyz_m": [
+        -3e-06,
+        9e-06,
+        0.0
+      ]
+    },
+    {
+      "atom_id": "p04_t0000_A0004",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ]
+    }
+  ]
+}

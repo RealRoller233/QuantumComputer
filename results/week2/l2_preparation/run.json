@@ -1,0 +1,30 @@
+{
+  "started_at": "2026-12-15T16:42:28+0800",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 126 Stepping 5, GenuineIntel",
+  "logical_cpu_count": 8,
+  "python": "3.12.3",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "matplotlib": "3.11.2",
+  "config_paths": {
+    "machine": "configs\\machine\\l2_preparation.json",
+    "models": "configs\\knobs\\l2_preparation_models.json",
+    "statistics": "configs\\knobs\\l2_preparation_week2_statistics.json",
+    "optimization": "configs\\knobs\\l2_preparation_week2_optimization.json",
+    "runtime": "configs\\knobs\\l2_preparation_week2_runtime.json"
+  },
+  "seed": 20261215,
+  "git_commit": "c29a4f2b92289104ed4d0a134218413cd7d705d5",
+  "git_dirty": false,
+  "week": 2,
+  "owner": "A",
+  "layer": "L2",
+  "run_id": "week2-a-release-c29a4f2",
+  "threads": 1,
+  "validation": "physical_validation_pending",
+  "accepted_inputs": "公共机器几何与第一周 ARC 评估；未消费 L1 场表",
+  "n_trials_per_point": 1000,
+  "formal_statistics": true
+}

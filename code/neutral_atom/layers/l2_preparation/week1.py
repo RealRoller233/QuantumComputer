@@ -24,7 +24,7 @@ CONFIG_PATHS = {
 
 def write_csv(path, rows, fieldnames=None):
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames or list(rows[0]))
+        writer = csv.DictWriter(f, fieldnames=fieldnames or list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -81,7 +81,7 @@ def write_parameters(path, machine, models, level_rows, tweezer_summary, c6_anch
         ("rydberg.c6_GHz_um6_anchor", c6_anchor, "GHz*um^6", "参考工作点反推", "仅作对照", "待核实"),
     ]
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["parameter", "value", "unit", "source_or_formula", "applicability", "owner", "status"])
         for name, value, unit, source, applicability, status in rows:
             writer.writerow([name, value, unit, source, applicability, "A", status])

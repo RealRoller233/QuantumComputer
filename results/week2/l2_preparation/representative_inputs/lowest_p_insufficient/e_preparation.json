@@ -1,0 +1,13 @@
+{
+  "source": "A/L2 week2-a-release-c29a4f2/p00_t0002 occupancy_initial.csv; physical_validation_pending",
+  "atoms": [
+    {
+      "atom_id": "p00_t0002_A0000",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ]
+    }
+  ]
+}

@@ -74,7 +74,7 @@ def load_config(zones, p_load: float, seed: int):
 def write_occupancy_csv(records, path):
     fields = ["site_id", "zone", "x_um", "y_um", "z_um", "occupied", "atom_id", "demo_input"]
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
+        writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         writer.writerows(records)
 

@@ -1,0 +1,23 @@
+{
+  "schema": "neutral_atom/a-week2-d-input-v1",
+  "source_run": "week2-a-release-c29a4f2",
+  "trial_id": "p10_t0000",
+  "demo_input": 0,
+  "files": {
+    "occupancy_initial.csv": {
+      "sha256": "298ca585e686501ed7b38b88f32bb21edd05f9c3490752b883b791d7ec0c8ad5"
+    },
+    "machine.json": {
+      "sha256": "b96b388a1d5f5b3d221cabe9a7974fae1ac62f017dbce46cd2f8dd96f067ea92"
+    },
+    "preparation.json": {
+      "sha256": "8434f0ff01a70c6e337a29e1cce17698974c159724c3be78b85491d62f71c3f4"
+    },
+    "report.json": {
+      "sha256": "0762ecdf69e3235595347cda97cfbf55a0cd1c9855ddaec4ac1451a7149e0820"
+    },
+    "e_preparation.json": {
+      "sha256": "14bd626b3b2be925217dc24bc03a291d0642a81406b8a6b5fb903312cd8b53cf"
+    }
+  }
+}

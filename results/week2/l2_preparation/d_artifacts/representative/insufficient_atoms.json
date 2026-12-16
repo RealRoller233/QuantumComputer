@@ -1,0 +1,571 @@
+{
+  "schema_version": "neutral_atom/rearrangement-v1",
+  "geometry_success": false,
+  "failure_reason": "insufficient_atoms",
+  "atoms": [
+    {
+      "atom_id": "p00_t0002_A0000",
+      "site_id": "reservoir:r3c2",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "velocity_m_s": null,
+      "residual_phase_rad": null
+    }
+  ],
+  "selected_pair": null,
+  "ready_for_physical_gate": false,
+  "e_arrival_schema_compatible": false,
+  "validation": "physical_validation_pending",
+  "demo_input": 0,
+  "upstream_validation": "physical_validation_pending",
+  "warnings": [
+    {
+      "code": "physical_validation_pending",
+      "message": "全部统计与筛选均为模型输出，不是实验测量。"
+    },
+    {
+      "code": "discrete_optimization_scope",
+      "message": "最优值仅对声明候选和工程约束成立，不是全局物理最优。"
+    },
+    {
+      "code": "p_load_not_optimized",
+      "message": "p_load 是外生性能假设；最高扫描点不得冒称已实现机器参数。"
+    },
+    {
+      "code": "d_batch_pending",
+      "message": "D 批量几何重排尚未接入；当前只有 A 资源充足率。"
+    }
+  ],
+  "upstream_missing_sources": [
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability",
+    "experimental_machine_calibration",
+    "transport_dynamics_and_loss"
+  ],
+  "missing_sources": [
+    "transport_dynamics",
+    "transport_loss",
+    "arrival_velocity",
+    "residual_phase"
+  ],
+  "pending_integration": [
+    "per-move timing and shared control event IDs",
+    "transport dynamics, velocities, phase and loss",
+    "E runner multi-move and selected-pair contract",
+    "C/B geometry and actual gate distance agreement"
+  ],
+  "interface_status": "proposed_pending_team_review",
+  "producer": "D/L3",
+  "run_id": "d_week2_p00_t0002",
+  "coordinate_frame": "lab_xyz",
+  "coordinate_unit": "m",
+  "source_input": {
+    "occupancy": {
+      "path": "trials/p00/p00_t0002.csv",
+      "sha256": "6d200b962c624477100bb1f6b3231d0020e796011187982621c513e1df794104"
+    },
+    "a_trial_digest": "31724036c7f2dc5ff0b1dfd866310cdc050ba581876f10be18dc2654fca8c1dc"
+  },
+  "success_scope": "geometry_only",
+  "upstream_status": "passed_with_warnings",
+  "upstream_report_validation": "physical_validation_pending",
+  "occupancy_initial": [
+    {
+      "site_id": "reservoir:r0c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r0c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r0c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r0c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "p00_t0002_A0000",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r0c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r0c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r1c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r1c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    }
+  ],
+  "occupancy_final": [
+    {
+      "site_id": "reservoir:r0c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r0c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r0c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r0c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r1c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        -3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r2c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        3e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c0",
+      "zone": "reservoir",
+      "xyz_m": [
+        -9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c1",
+      "zone": "reservoir",
+      "xyz_m": [
+        -3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c2",
+      "zone": "reservoir",
+      "xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 1,
+      "atom_id": "p00_t0002_A0000",
+      "demo_input": 0
+    },
+    {
+      "site_id": "reservoir:r3c3",
+      "zone": "reservoir",
+      "xyz_m": [
+        9e-06,
+        9e-06,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r0c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r0c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r1c0",
+      "zone": "gate",
+      "xyz_m": [
+        -1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    },
+    {
+      "site_id": "gate:r1c1",
+      "zone": "gate",
+      "xyz_m": [
+        1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "occupied": 0,
+      "atom_id": "",
+      "demo_input": 0
+    }
+  ],
+  "moves": [],
+  "metrics": {
+    "atom_count_initial": 1,
+    "atom_count_final": 1,
+    "filled_target_count": 0,
+    "target_count": 4,
+    "total_distance_m": 0.0,
+    "transport_duration_s": null,
+    "loss_probability": null
+  }
+}

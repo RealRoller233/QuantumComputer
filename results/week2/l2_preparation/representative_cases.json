@@ -1,0 +1,37 @@
+{
+  "baseline_sufficient": {
+    "trial_id": "p04_t0000",
+    "p_load": 0.5,
+    "n_atoms": 5,
+    "resource_sufficient": true,
+    "input_dir": "representative_inputs/baseline_sufficient"
+  },
+  "baseline_exactly_four": {
+    "trial_id": "p04_t0094",
+    "p_load": 0.5,
+    "n_atoms": 4,
+    "resource_sufficient": true,
+    "input_dir": "representative_inputs/baseline_exactly_four"
+  },
+  "baseline_insufficient": {
+    "trial_id": "p04_t0008",
+    "p_load": 0.5,
+    "n_atoms": 3,
+    "resource_sufficient": false,
+    "input_dir": "representative_inputs/baseline_insufficient"
+  },
+  "lowest_p_insufficient": {
+    "trial_id": "p00_t0002",
+    "p_load": 0.3,
+    "n_atoms": 1,
+    "resource_sufficient": false,
+    "input_dir": "representative_inputs/lowest_p_insufficient"
+  },
+  "highest_p_assumed": {
+    "trial_id": "p10_t0000",
+    "p_load": 0.8,
+    "n_atoms": 12,
+    "resource_sufficient": true,
+    "input_dir": "representative_inputs/highest_p_assumed"
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "schema": "neutral_atom/d-week2-rearrangement-summary-v1",
+  "a_run_id": "week2-a-clean-c29a4f2",
+  "a_trial_digest": "31724036c7f2dc5ff0b1dfd866310cdc050ba581876f10be18dc2654fca8c1dc",
+  "d_run_id": "week2-d-clean-c29a4f2",
+  "n_trials_total": 11000,
+  "max_trials_per_point": null,
+  "points": [
+    {
+      "p_index": 0,
+      "p_load": 0.3,
+      "n_trials": 1000,
+      "geometry_successes": 745,
+      "rearrangement_success_rate": 0.745,
+      "wilson_low": 0.7170834253930005,
+      "wilson_high": 0.7710414629490774,
+      "resource_sufficient_trials": 745,
+      "conditional_successes": 745,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.9948701306859483,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {
+        "insufficient_atoms": 255
+      }
+    },
+    {
+      "p_index": 1,
+      "p_load": 0.35,
+      "n_trials": 1000,
+      "geometry_successes": 875,
+      "rearrangement_success_rate": 0.875,
+      "wilson_low": 0.8530561617710384,
+      "wilson_high": 0.8940737693647953,
+      "resource_sufficient_trials": 875,
+      "conditional_successes": 875,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.9956289512947547,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {
+        "insufficient_atoms": 125
+      }
+    },
+    {
+      "p_index": 2,
+      "p_load": 0.4,
+      "n_trials": 1000,
+      "geometry_successes": 945,
+      "rearrangement_success_rate": 0.945,
+      "wilson_low": 0.9290916123226243,
+      "wilson_high": 0.9575025726252315,
+      "resource_sufficient_trials": 945,
+      "conditional_successes": 945,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.9959514218260775,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {
+        "insufficient_atoms": 55
+      }
+    },
+    {
+      "p_index": 3,
+      "p_load": 0.45,
+      "n_trials": 1000,
+      "geometry_successes": 966,
+      "rearrangement_success_rate": 0.966,
+      "wilson_low": 0.9528648097546889,
+      "wilson_high": 0.9755686513367737,
+      "resource_sufficient_trials": 966,
+      "conditional_successes": 966,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.9960390857848404,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {
+        "insufficient_atoms": 34
+      }
+    },
+    {
+      "p_index": 4,
+      "p_load": 0.5,
+      "n_trials": 1000,
+      "geometry_successes": 988,
+      "rearrangement_success_rate": 0.988,
+      "wilson_low": 0.9791427315245017,
+      "wilson_high": 0.9931223521935965,
+      "resource_sufficient_trials": 988,
+      "conditional_successes": 988,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.9961269426816844,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {
+        "insufficient_atoms": 12
+      }
+    },
+    {
+      "p_index": 5,
+      "p_load": 0.55,
+      "n_trials": 1000,
+      "geometry_successes": 998,
+      "rearrangement_success_rate": 0.998,
+      "wilson_low": 0.9927371921365079,
+      "wilson_high": 0.9994513564118793,
+      "resource_sufficient_trials": 998,
+      "conditional_successes": 998,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.9961656020652048,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {
+        "insufficient_atoms": 2
+      }
+    },
+    {
+      "p_index": 6,
+      "p_load": 0.6,
+      "n_trials": 1000,
+      "geometry_successes": 999,
+      "rearrangement_success_rate": 0.999,
+      "wilson_low": 0.9943574414020421,
+      "wilson_high": 0.9998234536293739,
+      "resource_sufficient_trials": 999,
+      "conditional_successes": 999,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.9961694255987266,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {
+        "insufficient_atoms": 1
+      }
+    },
+    {
+      "p_index": 7,
+      "p_load": 0.65,
+      "n_trials": 1000,
+      "geometry_successes": 1000,
+      "rearrangement_success_rate": 1.0,
+      "wilson_low": 0.996173241514445,
+      "wilson_high": 1.0,
+      "resource_sufficient_trials": 1000,
+      "conditional_successes": 1000,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.996173241514445,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {}
+    },
+    {
+      "p_index": 8,
+      "p_load": 0.7,
+      "n_trials": 1000,
+      "geometry_successes": 1000,
+      "rearrangement_success_rate": 1.0,
+      "wilson_low": 0.996173241514445,
+      "wilson_high": 1.0,
+      "resource_sufficient_trials": 1000,
+      "conditional_successes": 1000,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.996173241514445,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {}
+    },
+    {
+      "p_index": 9,
+      "p_load": 0.75,
+      "n_trials": 1000,
+      "geometry_successes": 1000,
+      "rearrangement_success_rate": 1.0,
+      "wilson_low": 0.996173241514445,
+      "wilson_high": 1.0,
+      "resource_sufficient_trials": 1000,
+      "conditional_successes": 1000,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.996173241514445,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {}
+    },
+    {
+      "p_index": 10,
+      "p_load": 0.8,
+      "n_trials": 1000,
+      "geometry_successes": 1000,
+      "rearrangement_success_rate": 1.0,
+      "wilson_low": 0.996173241514445,
+      "wilson_high": 1.0,
+      "resource_sufficient_trials": 1000,
+      "conditional_successes": 1000,
+      "conditional_rearrangement_success_rate": 1.0,
+      "conditional_wilson_low": 0.996173241514445,
+      "conditional_wilson_high": 1.0,
+      "failure_reasons": {}
+    }
+  ],
+  "overall": {
+    "geometry_successes": 10516,
+    "rearrangement_success_rate": 0.956,
+    "wilson_low": 0.9520054541545024,
+    "wilson_high": 0.9596761651729311
+  },
+  "success_scope": "geometry_only",
+  "counterfactual_cases": [
+    {
+      "artifact": "representative/search_limit_counterfactual.json",
+      "trial_id": "p00_t0000",
+      "max_search_states": 1,
+      "failure_reason": "search_limit_reached"
+    }
+  ],
+  "runtime": {
+    "started_at": "2026-12-15T16:36:17+0800",
+    "finished_at": "2026-12-15T16:42:26+0800",
+    "elapsed_s": 368.267,
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.12.3",
+    "numpy": "2.4.6",
+    "git_commit": "c29a4f2b92289104ed4d0a134218413cd7d705d5",
+    "git_dirty": false
+  },
+  "ready_for_physical_gate": false,
+  "e_arrival_schema_compatible": false,
+  "validation": "physical_validation_pending",
+  "missing_sources": [
+    "transport_dynamics",
+    "transport_loss",
+    "arrival_velocity",
+    "residual_phase"
+  ],
+  "artifacts": [
+    "d_rearrangement_trials.csv",
+    "representative/search_limit_counterfactual.json",
+    "representative/success.json",
+    "representative/insufficient_atoms.json"
+  ]
+}

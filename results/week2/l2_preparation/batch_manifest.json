@@ -1,0 +1,60 @@
+{
+  "schema": "neutral_atom/a-week2-batch-v1",
+  "run_id": "week2-a-release-c29a4f2",
+  "trial_digest": "31724036c7f2dc5ff0b1dfd866310cdc050ba581876f10be18dc2654fca8c1dc",
+  "trial_table": "loading_trials.csv",
+  "n_trials_total": 11000,
+  "n_trials_per_point": 1000,
+  "p_load_values": [
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8
+  ],
+  "demo_input": 0,
+  "representative_inputs": {
+    "baseline_sufficient": {
+      "trial_id": "p04_t0000",
+      "p_load": 0.5,
+      "n_atoms": 5,
+      "resource_sufficient": true,
+      "input_dir": "representative_inputs/baseline_sufficient"
+    },
+    "baseline_exactly_four": {
+      "trial_id": "p04_t0094",
+      "p_load": 0.5,
+      "n_atoms": 4,
+      "resource_sufficient": true,
+      "input_dir": "representative_inputs/baseline_exactly_four"
+    },
+    "baseline_insufficient": {
+      "trial_id": "p04_t0008",
+      "p_load": 0.5,
+      "n_atoms": 3,
+      "resource_sufficient": false,
+      "input_dir": "representative_inputs/baseline_insufficient"
+    },
+    "lowest_p_insufficient": {
+      "trial_id": "p00_t0002",
+      "p_load": 0.3,
+      "n_atoms": 1,
+      "resource_sufficient": false,
+      "input_dir": "representative_inputs/lowest_p_insufficient"
+    },
+    "highest_p_assumed": {
+      "trial_id": "p10_t0000",
+      "p_load": 0.8,
+      "n_atoms": 12,
+      "resource_sufficient": true,
+      "input_dir": "representative_inputs/highest_p_assumed"
+    }
+  },
+  "validation": "physical_validation_pending"
+}

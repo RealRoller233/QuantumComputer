@@ -1,0 +1,38 @@
+{
+  "schema": "neutral_atom/layer-report-v1",
+  "layer": "L2",
+  "week": 2,
+  "run_id": "week2-a-release-c29a4f2",
+  "trial_id": "p04_t0000",
+  "status": "passed_with_warnings",
+  "validation": "physical_validation_pending",
+  "checks": {
+    "occupancy_count_consistent": {
+      "pass": true,
+      "n_atoms": 5
+    },
+    "resource_semantics_correct": {
+      "pass": true,
+      "resource_sufficient": true
+    }
+  },
+  "key_results": {
+    "p_load": 0.5,
+    "n_atoms": 5,
+    "resource_sufficient": true
+  },
+  "limitations": [
+    "experimental_machine_calibration",
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability",
+    "transport_dynamics_and_loss"
+  ],
+  "warnings": [
+    {
+      "code": "model_only",
+      "message": "正式统计仍为模型输出，不是实验测量。"
+    }
+  ]
+}

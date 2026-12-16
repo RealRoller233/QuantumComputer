@@ -1,0 +1,115 @@
+{
+  "schema": "neutral_atom/layer-report-v1",
+  "layer": "L2",
+  "week": 2,
+  "run_id": "week2-a-release-c29a4f2",
+  "status": "passed_with_warnings",
+  "validation": "physical_validation_pending",
+  "checks": {
+    "trial_stream_reproducible": {
+      "pass": true,
+      "trial_digest": "31724036c7f2dc5ff0b1dfd866310cdc050ba581876f10be18dc2654fca8c1dc"
+    },
+    "sample_sizes_match_request": {
+      "pass": true,
+      "n_trials_per_point": 1000,
+      "n_points": 11
+    },
+    "trial_ids_unique": {
+      "pass": true,
+      "count": 11000
+    },
+    "derived_seeds_unique": {
+      "pass": true,
+      "count": 11000
+    },
+    "formal_trials_not_demo": {
+      "pass": true,
+      "checked_trials": 11000,
+      "checked_sites": 176000,
+      "flagged_sites": 0
+    },
+    "occupancy_counts_match_trials": {
+      "pass": true,
+      "checked_trials": 11000
+    },
+    "occupied_atom_ids_unique": {
+      "pass": true,
+      "occupied_sites": 96707,
+      "unique_ids": 96707,
+      "missing_ids": 0
+    },
+    "wilson_intervals_valid": {
+      "pass": true
+    },
+    "theoretical_probability_monotonic": {
+      "pass": true
+    },
+    "representative_cases_complete": {
+      "pass": true,
+      "labels": [
+        "baseline_exactly_four",
+        "baseline_insufficient",
+        "baseline_sufficient",
+        "highest_p_assumed",
+        "lowest_p_insufficient"
+      ]
+    },
+    "gate_selection_meets_constraints": {
+      "pass": true,
+      "selected_um": 3.6
+    },
+    "tweezer_selection_meets_constraints": {
+      "pass": true,
+      "selected_mK": 1.0
+    },
+    "d_batch_digest_matches": {
+      "pass": true,
+      "status": "completed",
+      "required_for_export": true
+    },
+    "d_sample_sizes_and_denominators": {
+      "pass": true,
+      "status": "completed"
+    }
+  },
+  "key_results": {
+    "n_trials_total": 11000,
+    "baseline_resource_success_rate": 0.988,
+    "baseline_resource_wilson95": [
+      0.9791427315245017,
+      0.9931223521935965
+    ],
+    "baseline_theoretical_resource_probability": 0.9893646240234375,
+    "selected_gate_spacing_um": 3.6,
+    "selected_tweezer_depth_mK": 1.0,
+    "selected_tweezer_total_power_mW": 32.648495067086074,
+    "d_baseline_rearrangement_success_rate": 0.988,
+    "d_elapsed_s": 368.267
+  },
+  "peak_traced_memory_MiB": 28.1096830368042,
+  "limitations": [
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability",
+    "experimental_machine_calibration",
+    "transport_dynamics_and_loss"
+  ],
+  "warnings": [
+    {
+      "code": "physical_validation_pending",
+      "message": "全部统计与筛选均为模型输出，不是实验测量。"
+    },
+    {
+      "code": "discrete_optimization_scope",
+      "message": "最优值仅对声明候选和工程约束成立，不是全局物理最优。"
+    },
+    {
+      "code": "p_load_not_optimized",
+      "message": "p_load 是外生性能假设；最高扫描点不得冒称已实现机器参数。"
+    }
+  ],
+  "finished_at": "2026-12-15T16:42:58+0800",
+  "elapsed_s": 29.683
+}

@@ -1,0 +1,158 @@
+{
+  "machine": {
+    "schema": "neutral_atom/machine-l2-preparation-v1",
+    "description": "A/L2 第一周的机器与几何描述；坐标位于 xy 平面，z 为阵列法向。",
+    "atom": {
+      "species": "Rb87",
+      "qubit_states": [
+        "|5S1/2,F=1,mF=0>",
+        "|5S1/2,F=2,mF=0>"
+      ],
+      "hyperfine_splitting_Hz": 6834682610.0,
+      "bias_field_G": 9.0,
+      "bias_field_direction": "z",
+      "status": "文献值（能级）/演示假设（偏置场）"
+    },
+    "zones": [
+      {
+        "name": "reservoir",
+        "rows": 4,
+        "cols": 4,
+        "spacing_um": 6.0,
+        "origin_um": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "gate",
+        "rows": 2,
+        "cols": 2,
+        "spacing_um": 3.6,
+        "origin_um": [
+          0.0,
+          30.0
+        ]
+      }
+    ],
+    "tweezer": {
+      "wavelength_nm": 850.0,
+      "waist_um": 1.0,
+      "depth_mK": 1.0,
+      "status": "设计候选；双线模型仅作功率与频移量级预算"
+    },
+    "rydberg": {
+      "state": "70S1/2",
+      "excitation": "5S1/2 -> 6P3/2 (420 nm) -> 70S1/2 (1013 nm)",
+      "omega_rabi_Hz": 4510000.0,
+      "c6_GHz_um6": 854.8081418313144,
+      "c6_theta_deg": 90.0,
+      "arc_record": "results/week1/l2_preparation/rydberg_c6.json",
+      "arc_assessment": "results/week1/l2_preparation/arc_assessment.json",
+      "arc_preferred_tag": "theta90",
+      "status": "6–8 μm 局部 ARC 候选；已扫描基组变化 <10%；物理验证待完成"
+    }
+  },
+  "models": {
+    "schema": "neutral_atom/models-l2-preparation-v1",
+    "cooling": {
+      "atom_number_model": "dN/dt=R-gamma*N",
+      "temperature_model": "T_eq+(T0-T_eq)*exp(-t/tau_c)",
+      "mot_loading_rate_s": 100000000.0,
+      "mot_loss_rate_s": 0.5,
+      "mot_initial_atoms": 0.0,
+      "temperature_initial_K": 0.001,
+      "temperature_equilibrium_K": 0.0002,
+      "temperature_tau_c_s": 0.005,
+      "status": "演示假设；现象学接口，不求解多能级激光冷却"
+    },
+    "loading": {
+      "model": "independent_bernoulli",
+      "p_load": 0.5,
+      "seed": 42,
+      "target_zone": "gate",
+      "target_needed_atoms": 4,
+      "status": "演示假设；p_load 不由温度模型推导"
+    },
+    "tweezer": {
+      "model": "D1+D2 far-detuned Gaussian dipole trap",
+      "status": "忽略更高激发态；不作精密极化率结论"
+    },
+    "rydberg": {
+      "interaction_model": "isotropic_van_der_waals_c6",
+      "anchor_reference_R_um": 3.6,
+      "anchor_reference_v_over_omega": 34.0,
+      "strong_blockade_threshold": 20.0,
+      "status": "ARC 与锚定路径对照；下游默认使用 theta90 ARC 值"
+    }
+  },
+  "statistics": {
+    "schema": "neutral_atom/l2-week2-statistics-v1",
+    "base_seed": 20261215,
+    "n_trials": 1000,
+    "smoke_trials": 32,
+    "p_load_values": [
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8
+    ],
+    "baseline_p_load": 0.5,
+    "target_needed_atoms": 4,
+    "confidence_level": 0.95
+  },
+  "optimization": {
+    "schema": "neutral_atom/l2-week2-optimization-v1",
+    "gate": {
+      "candidate_source": "results/week1/l2_preparation/arc_assessment.json:direct_blockade",
+      "objective": "maximize_direct_v_over_omega",
+      "min_direct_v_over_omega": 20.0,
+      "require_strict_two_waist_clearance": true
+    },
+    "tweezer": {
+      "objective": "minimize_total_power_at_fixed_wavelength_and_waist",
+      "fixed_wavelength_nm": 850.0,
+      "fixed_waist_um": 1.0,
+      "depth_candidates_mK": [
+        0.5,
+        0.75,
+        1.0,
+        1.25,
+        1.5,
+        2.0
+      ],
+      "screening_temperature_uK": 200.0,
+      "temperature_scenarios_uK": [
+        150.0,
+        200.0,
+        250.0
+      ],
+      "max_temperature_to_depth_ratio": 0.2,
+      "constraint_status": "engineering_screening_assumption_not_high_fidelity_criterion"
+    },
+    "promotion_policy": {
+      "p_load": "exogenous_performance_assumption_not_an_optimized_machine_setting",
+      "temperature_equilibrium": "exogenous_performance_assumption_not_an_optimized_machine_setting",
+      "tweezer_wavelength_and_waist": "fixed_pending_imaging_and_multilevel_constraints",
+      "gate_spacing": "select_only_among_saved_direct_ARC_points",
+      "tweezer_depth": "select_minimum_power_candidate_passing_screening_constraints"
+    }
+  },
+  "runtime": {
+    "schema": "neutral_atom/l2-week2-runtime-v1",
+    "threads": 1,
+    "run_root": "runs",
+    "export_dir": "results/week2/l2_preparation",
+    "parameter_table": "docs/parameters-week2.csv",
+    "save_plots": true,
+    "plot_dpi": 160,
+    "write_all_occupancy": true
+  }
+}

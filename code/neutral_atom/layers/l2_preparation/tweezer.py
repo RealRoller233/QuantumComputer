@@ -21,6 +21,28 @@ class GaussianTweezer:
         self.depth_J = depth_K * sc.k  # U0 取正值表示阱深大小
         self.lines = lines
 
+    @staticmethod
+    def scalar_coefficients(wavelength_m):
+        """Linear polarization, SI depth and scattering per W/m² (D1:D2 = 1:2).
+
+        Separate from the original unweighted week-one budget for reproducibility.
+        """
+        if not 810e-9 <= wavelength_m <= 950e-9:
+            raise ValueError("scalar trap model restricted to 810–950 nm")
+        depth = scattering = 0.
+        for line, weight in ((D1,1/3), (D2,2/3)):
+            omega = 2*np.pi*sc.c/line.wavelength_m
+            delta = 2*np.pi*sc.c/wavelength_m - omega
+            shift = weight*1.5*np.pi*sc.c**2*line.linewidth_rad_s/(omega**3*delta)
+            depth -= shift
+            scattering += shift*line.linewidth_rad_s/(sc.hbar*delta)
+        return depth, scattering
+
+    @property
+    def scalar_power_W(self):
+        depth, _ = self.scalar_coefficients(self.wavelength_m)
+        return self.depth_J*np.pi*self.waist_m**2/(2*depth)
+
     @property
     def rayleigh_m(self):
         return np.pi * self.waist_m**2 / self.wavelength_m

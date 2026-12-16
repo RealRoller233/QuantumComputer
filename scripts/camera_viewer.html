@@ -1,0 +1,53 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双原子荧光读出</title>
+<style>
+*{box-sizing:border-box}body{background:#091320;color:#e0ecf8;font:16px/1.6 system-ui;margin:5vh auto;padding:0 5%;max-width:1200px}main{display:grid;grid-template-columns:1.5fr 1fr;gap:32px}small,footer{color:#9eb7ce}h1{margin:6px 0 24px;font-weight:600}canvas{width:100%;image-rendering:pixelated;display:block;background:#08091c;border:1px solid #486178}section{background:#101f30;padding:22px;border-radius:12px}input{width:100%;accent-color:#5fe1ce;cursor:pointer;margin:16px 0}button{background:#233954;color:#edf6ff;border:0;border-radius:6px;font-size:15px;padding:7px 14px;cursor:pointer}b,output{color:#6aebd5;font-variant-numeric:tabular-nums}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}hr{border:0;border-bottom:1px solid #304154;margin:20px 0}strong{font:600 30px monospace}footer{font-size:14px;margin:22px 0}@media(max-width:760px){main{display:block}section{margin-top:20px}}
+</style>
+<small>⁸⁷Rb　/　C × E　　模拟 CMOS 原始帧</small><h1>双原子荧光读出</h1>
+<main><div><canvas id="view" width="32" height="24"></canvas>
+<div class="row"><small id="pixel">指向像素查看原始 ADU</small><small id="scale"></small></div>
+<input id="frame" type="range" min="0" value="0" aria-label="选择帧">
+<div class="row"><button id="prev">上一帧</button><b id="counter"></b><button id="next">下一帧</button></div></div>
+<section><div class="row"><small id="attempt"></small><small id="exp"></small></div>
+<p class="row">模拟真实态 <strong id="truth"></strong></p>
+<p class="row">像素判读 <strong id="result"></strong></p>
+<div class="row"><span>拟合信号 a0 / a1</span><b id="signal"></b></div>
+<hr><div class="row"><label for="cut">判亮阈值</label><output id="value"></output></div>
+<input type="range" id="cut" min="0" max="40" step=".1">
+<div class="row"><span>可读帧整对判对率</span><b id="acc"></b></div>
+<div class="row"><span>观测偶校验比例</span><b id="even"></b></div>
+<hr><div class="row"><button id="reset">还原阈值</button><small id="original"></small></div>
+</section></main>
+<footer>拖动阈值会重新判读全部可读帧，原始文件保持不变。图像使用统一伪色标尺，左下角为像素原点。拟合值允许为负。统计排除了装载失败、泄漏和读出损失，偶校验不能单独证明纠缠。</footer>
+<script>
+const d=__PAYLOAD__, $=id=>document.getElementById(id), c=d.cfg,n=d.raw.length;
+const signals=d.raw.map(raw=>d.fit.map(w=>raw.flat().reduce((sum,v,i)=>sum+w[i]*((v-c.bias_adu)/c.adu_per_e-d.background),0)));
+const decode=(a,t)=>a.map(v=>Number(v>=t)).join('');
+if(signals.some((v,i)=>decode(v,c.threshold_e)!==d.original[i]))throw Error("读出回放与记录不一致");
+const canvas=$('view'),ctx=canvas.getContext('2d'),frame=$('frame'),cut=$('cut');
+frame.max=Math.max(0,n-1);cut.max=Math.max(40,2*c.threshold_e);cut.value=c.threshold_e;
+const lo=Math.max(0,c.bias_adu-1.5*c.adu_per_e),hi=Math.max(c.bias_adu+3*c.adu_per_e,...d.raw.map(a=>Math.max(...a.flat())));
+const colors=[[6,9,27],[26,35,80],[82,54,131],[197,66,120],[252,135,77],[255,246,167]];
+function paint(){
+ if(!n){$('counter').textContent='没有可读帧';return}
+ let i=+frame.value,t=+cut.value,results=signals.map(a=>decode(a,t));
+ d.raw[i].forEach((row,y)=>row.forEach((v,x)=>{
+ let p=Math.max(0,Math.min(4.99999,5*(v-lo)/(hi-lo))),j=Math.floor(p);
+ let rgb=colors[j].map((a,k)=>Math.round(a+(p-j)*(colors[j+1][k]-a)));
+ ctx.fillStyle='rgb('+rgb.join(',')+')';ctx.fillRect(x,23-y,1,1)
+ }));
+ $('counter').textContent=(i+1)+' / '+n;$('attempt').textContent='尝试 #'+d.ids[i];
+ $('exp').textContent=c.exposure_us+' µs';$('truth').textContent=d.truth[i];$('result').textContent=results[i];
+ $('result').style.color=results[i]===d.truth[i]?'#6aebd5':'#ff996d';
+ $('signal').textContent=signals[i].map(v=>v.toFixed(1)).join(' / ')+' e⁻';
+ $('scale').textContent=lo+' – '+hi+' ADU';$('value').textContent=t.toFixed(1)+' e⁻';
+ const percent=f=>(100*results.filter(f).length/n).toFixed(1)+'%';
+ $('acc').textContent=percent((v,j)=>v===d.truth[j]);$('even').textContent=percent(v=>v[0]===v[1]);
+ $('original').textContent='原判读 '+d.original[i];$('prev').disabled=i===0;$('next').disabled=i===n-1
+}
+frame.oninput=cut.oninput=paint;$('prev').onclick=()=>{frame.stepDown();paint()};$('next').onclick=()=>{frame.stepUp();paint()};
+$('reset').onclick=()=>{cut.value=c.threshold_e;paint()};
+canvas.onmousemove=e=>{if(!n)return;let x=Math.min(31,Math.floor(32*e.offsetX/canvas.clientWidth)),y=23-Math.min(23,Math.floor(24*e.offsetY/canvas.clientHeight));$('pixel').textContent='('+x+', '+y+')   '+d.raw[+frame.value][y][x]+' ADU'};
+paint()
+</script></html>

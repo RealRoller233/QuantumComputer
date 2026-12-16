@@ -11,6 +11,10 @@ import time
 import numpy as np
 
 from .bell import measure
+from .experiment import resolve as resolve_experiment
+from .relay import prepare_relay
+from .collection import capture_response, photon_readout
+from .optics import bind_emitters, optical_schedule, raman_operators
 from .fields import evaluate, resolve_geometry, ray
 from .io import check, check_geometry, index_atoms, load, read, table, write
 from .plot import render
@@ -84,6 +88,12 @@ def occupancy(path, atoms):
 def execute(config, out, validate=False):
     data = load(config)
     check_geometry(data)
+    if "optics" in data and not {"bell", "geometry", "rydberg"} <= data.keys():
+        raise ValueError("optics requires a physical Bell scenario")
+    if "traps" in data.get("optics", {}) and "transport" not in data:
+        raise ValueError("trap bindings require transport")
+    if "mot_response" in data.get("optics", {}) and "source" not in data:
+        raise ValueError("MOT response requires a source")
     if "rydberg" in data and not {"geometry","bell"} <= data.keys():
         raise ValueError("physical gate requires geometry and Bell inputs")
     if "transport" in data and "rydberg" not in data:
@@ -103,8 +113,16 @@ def execute(config, out, validate=False):
         for key, value in data.items():
             write(root/"inputs"/(key+".json"),value)
         write(root/"inputs"/"bundle.json",{key:key+".json" for key in data})
+        experiment = None
+        if "experiment" in data:
+            experiment = resolve_experiment(data)
+            write(root/"L1"/"power_budget.json",experiment)
         if "geometry" in data:
+            if "optics" in data:
+                data["geometry"] = bind_emitters(data["geometry"], "relay" in data["optics"])
             data["geometry"] = resolve_geometry(data["geometry"])
+            if "relay" in data.get("optics", {}):
+                data["geometry"] = prepare_relay(data["geometry"], data["optics"]["relay"])
             write(root/"L1"/"resolved_geometry.json",data["geometry"])
         write(root/"L1"/"field.json",data["field"])
         write(root/"L2"/"preparation.json",data["preparation"])
@@ -122,10 +140,14 @@ def execute(config, out, validate=False):
         report = dict(run_id=out.name, validation="physical_validation_pending",
                       scope="demo_inputs", full_process_success_rate=None,
                       readout=dict(state=None,loss=None,status="unknown"))
+        if experiment:
+            report["experiment"] = experiment
         gate = data["gate"]
         thermal_states = {}
+        thermal_raman = experiment and data["experiment"]["control"].get("thermal_raman", False)
+        pulse_samples = {} if thermal_raman else None
         if "transport" in data and arrival["success"]:
-            arrival, report["transport"], thermal_states = evaluate_transport(root,data,schedule)
+            arrival, report["transport"], thermal_states = evaluate_transport(root,data,schedule,pulse_samples)
             actual = index_atoms(arrival)
             gate = dict(gate,nominal_distance_m=gate["distance_m"],
                         distance_m=dist(*(actual[i]["xyz_m"] for i in gate["atom_ids"])))
@@ -227,15 +249,70 @@ def execute(config, out, validate=False):
         else:
             report.update(status="rearrangement_failed",reason=arrival["reason"])
         if "source" in data:
-            loading = evaluate_source(root,data["source"],data["geometry"],schedule,data["precision"]["seed"])
+            source = data["source"]
+            if "mot_response" in data.get("optics", {}):
+                response = capture_response(data["optics"]["mot_response"], report["fields"], source)
+                report["mot_response"] = response
+                write(root/"L2"/"mot_response.json",response)
+                source = dict(source,capture_speed_m_s=response["capture_speed_m_s"])
+            loading = evaluate_source(root,source,data["geometry"],schedule,data["precision"]["seed"])
+            if experiment:
+                from scipy.special import gammainc
+                temp = data["experiment"]["traps"]["capture_temperature_uk"]*1e-6
+                # 3D Maxwell kinetic energy CDF at the trap center, conditional on supply.
+                supply = loading["applied_load_per_atom"]
+                capture = {a:float(gammainc(1.5,data["trap_models"][b]["depth_k"]/temp))
+                           for a,b in data["optics"]["traps"].items()}
+                loading.update(source_probability=supply, capture_given_supply=capture,
+                               applied_load_per_atom=[supply*capture[i] for i in gate["atom_ids"]],
+                               atom_ids=gate["atom_ids"])
+                write(root/"L2"/"source_loading.json",loading)
             report["source_loading"] = loading
             data = dict(data,bell=dict(data["bell"],load_per_atom=loading["applied_load_per_atom"]))
         if "bell" in data:
-            bell = measure(root, data, schedule, p, block, transport_draws)
+            pulses = None
+            if "optics" in data:
+                draws = thermal_draws if transport_draws is not None and pulse_samples else None
+                sampled = {}
+                optics = optical_schedule(data["optics"], geometry, schedule, data["arrival"],
+                                          arrival, gate["atom_ids"],
+                                          report.get("transport", {}).get("pulse_positions_m"), pulse_samples, draws, sampled)
+                angles = None
+                if draws:
+                    angles = {key: value[1] for key,value in sampled.items()}
+                    optics["thermal_pairs"] = len(draws)
+                    np.savez_compressed(root/"L4"/"raman_thermal.npz", draw_indices=draws,
+                                        atom_ids=gate["atom_ids"], event_ids=list(angles),
+                                        xyz_m=np.stack([v[0] for v in sampled.values()]),
+                                        angle_rad=np.stack(list(angles.values())))
+                write(root/"L1"/"optical_schedule.json", optics)
+                report["optics"] = optics
+                pulses = raman_operators(optics, gate["atom_ids"], angles)
+            if arrival["success"] and "detection" in data.get("optics", {}):
+                detector = photon_readout(data["optics"]["detection"],geometry,report["fields"],
+                                          schedule[-1],gate["atom_ids"])
+                write(root/"L5"/"detector.json",detector)
+                report["detector"] = detector
+                data["detector"] = detector
+            camera = None
+            if experiment and arrival["success"]:
+                from .camera import Camera
+                cfg = data["experiment"]["camera"]
+                depths = {i:site["depth_k"] for i,site in report["transport"]["atoms"].items()}
+                camera = Camera(cfg, geometry, report["fields"], gate["atom_ids"],
+                                data["precision"]["seed"], depths,data["transport"]["thermal"]["temperature_k"])
+                data["bell"]["readout_survival_per_atom"] = float(np.exp(
+                    -schedule[-1]["duration_s"]/cfg["survival_lifetime_s"]))
+                data["bell"]["source"] = "pixel readout with exponential retention"
+            bell = measure(root, data, schedule, p, block, transport_draws, pulses, camera)
+            if camera is not None:
+                camera.save(root/"L5")
+                report["camera"] = camera.report
             write(root/"L5"/"bell.json", bell)
             report.update(bell=bell, full_process_success_rate=bell["full_process_success_rate"],
                           readout=dict(model={k:v for k,v in data["bell"].items()
-                                               if transport_draws is None or k != "transport_survival_per_atom"},
+                                               if (transport_draws is None or k != "transport_survival_per_atom")
+                                               and (("detector" not in data and camera is None) or k != "readout_flip_per_atom")},
                                        observed_z=bell["observed_z"],
                                        loss_count=bell["terminal_counts"]["readout_loss"]))
         write(root/"report.json", report)

@@ -9,6 +9,12 @@
 
 ---
 
+[整机装配说明](docs/整机装配说明.md) · [Blender 工程](results/ce-assembly/vacuum_bench.blend)
+
+[C × E 虚拟实验台与像素读出](docs/experiment.md) · [统一调参文件](configs/knobs/experiment.json)
+
+[C 组双原子光学台与 Blender 回放](docs/c-bench.md) · [拉曼寻址基线](docs/c-optics.md)
+
 ## 📂 仓库结构与成员分工
 
 ```text

@@ -10,7 +10,7 @@ from .io import table, write
 RB87_MASS_KG = 86.909180531 * atomic_mass
 
 
-def trajectory(length, duration, hold, waist, depth_k, samples=241, rtol=1e-9):
+def trajectory(length, duration, hold, waist, depth_k, samples=241, rtol=1e-9, extra_times=()):
     """Integrate laboratory motion for a minimum-jerk trap-center command."""
     depth = Boltzmann*depth_k
     omega = np.sqrt(4*depth/(RB87_MASS_KG*waist**2))
@@ -24,6 +24,8 @@ def trajectory(length, duration, hold, waist, depth_k, samples=241, rtol=1e-9):
         return state[1], -omega**2*offset*np.exp(-2*(offset/waist)**2)
 
     t = np.linspace(0,duration+hold,samples)
+    if extra_times:
+        t = np.unique(np.r_[t, np.clip(extra_times, 0, t[-1])])
     solver = solve_ivp(rhs,(0,t[-1]),[0.,0.],t_eval=t,method="DOP853",
                        rtol=rtol,atol=[waist*rtol,waist*omega*rtol])
     if not solver.success:
@@ -36,7 +38,7 @@ def trajectory(length, duration, hold, waist, depth_k, samples=241, rtol=1e-9):
                 final_energy_k=float(energy_k[-1]), omega_rad_s=float(omega))
 
 
-def evaluate_transport(root, data, schedule):
+def evaluate_transport(root, data, schedule, pulse_samples=None):
     config = data["transport"]
     beam = next((b for b in data["geometry"]["beams"] if b["id"] == config["beam_id"]),None)
     if beam is None:
@@ -51,10 +53,16 @@ def evaluate_transport(root, data, schedule):
     commanded = {a["atom_id"]:np.asarray(a["xyz_m"]) for a in targets}
     if "aod" in config:
         commanded,aod = compile_aod(root,config["aod"],data["geometry"],beam,direction,move,initial,targets)
-    depth_k = config["depth_k"]
-    if "depth_reference" in config:
-        reference = config["depth_reference"]
-        depth_k *= beam["power_w"]/reference["power_w"]*(reference["waist_m"]/beam["waist_m"])**2
+    bindings = data.get("optics", {}).get("traps", {})
+    beams = {b["id"]: b for b in data["geometry"]["beams"]}
+    if bindings and set(bindings) != set(commanded):
+        raise ValueError("trap bindings must match arrival atoms")
+    if bindings and (sorted(bindings.values()) != sorted(["static_slm", config["beam_id"]])
+                     or set(bindings.values()) - beams.keys()):
+        raise ValueError("expected one static and one moving tweezer")
+    sample_times = [move["duration_s"]] + [e["start_s"]-move["start_s"] for e in schedule
+                                          if e["kind"]=="h" and e["start_s"] < cz["start_s"]]
+    event_positions = {}
     final = []
     summaries = {}
     rows = []
@@ -63,6 +71,24 @@ def evaluate_transport(root, data, schedule):
     for index, atom in enumerate(data["arrival"]["atoms"]):
         atom_id = atom["atom_id"]
         target = commanded[atom_id]
+        beam = beams[bindings.get(atom_id, config["beam_id"])]
+        depth_k = config["depth_k"]
+        if "trap_models" in data:
+            depth_k = data["trap_models"][beam["id"]]["depth_k"]
+        elif "depth_reference" in config:
+            reference = config["depth_reference"]
+            depth_k *= beam["power_w"]/reference["power_w"]*(reference["waist_m"]/beam["waist_m"])**2
+        if bindings:
+            moving = beam["id"] == config["beam_id"]
+            if not moving:
+                if np.linalg.norm(target-initial[atom_id]) > 1e-12:
+                    raise ValueError("static trap cannot move an atom")
+                vertices, static_axis = ray(beam)
+                focus = vertices[-1] + static_axis*beam["waist_distance_m"]
+                if np.linalg.norm(focus-target) > 1e-10:
+                    raise ValueError("static trap must be centered at initial site")
+            else:
+                moving_depth = depth_k
         delta = target-initial[atom_id]
         if abs(delta @ direction) > 1e-12:
             raise ValueError("transport reference requires motion transverse to the moving beam")
@@ -73,7 +99,14 @@ def evaluate_transport(root, data, schedule):
             base = np.eye(3)[np.argmin(abs(direction))]
             axis = base-(base @ direction)*direction
             axis /= np.linalg.norm(axis)
-        result = trajectory(length,move["duration_s"],hold,beam["waist_m"],depth_k)
+        result = trajectory(length,move["duration_s"],hold,beam["waist_m"],depth_k,
+                            extra_times=sample_times if bindings else ())
+        if bindings:
+            for e in schedule:
+                if e["kind"] == "h":
+                    distance = np.interp(e["start_s"]-move["start_s"],result["t"],result["position"])
+                    event_positions.setdefault(e["event_id"], {})[atom_id] = (
+                        initial[atom_id]+axis*distance).tolist()
         energy = result["final_energy_k"]
         summaries[atom_id] = dict(path_length_m=float(length), energy_above_bottom_k=energy,
                                   waist_m=beam["waist_m"], depth_k=depth_k,
@@ -81,11 +114,18 @@ def evaluate_transport(root, data, schedule):
                                   peak_lag_m=float(np.max(abs(result["offset"]))),
                                   gate_offset_m=float(result["offset"][-1]),
                                   gate_speed_m_s=float(result["velocity"][-1]))
+        if bindings:
+            summaries[atom_id]["beam_id"] = beam["id"]
         if "thermal" in config:
             thermal = config["thermal"]
+            snapshots = {e["event_id"]: e["start_s"]-move["start_s"]-move["duration_s"]
+                         for e in schedule if e["kind"] == "h" and pulse_samples is not None}
             bound, offsets, velocities, energies = thermal_ensemble(
                 length,move["duration_s"],hold,beam["waist_m"],depth_k,
-                thermal["temperature_k"],thermal["samples"],data["precision"]["seed"]+index)
+                thermal["temperature_k"],thermal["samples"],data["precision"]["seed"]+index,
+                hold_snapshots=snapshots)
+            for event_id, distance in snapshots.items():
+                pulse_samples.setdefault(event_id, {})[atom_id] = initial[atom_id]+distance[:,None]*axis
             retained = bound & (energies < depth_k)
             summaries[atom_id]["thermal_reference"] = dict(
                 temperature_k=thermal["temperature_k"], samples=len(bound),
@@ -110,7 +150,9 @@ def evaluate_transport(root, data, schedule):
     if aod is not None:
         summary["aod"] = aod
     if "depth_reference" in config:
-        summary["effective_trap_depth_k"] = depth_k
+        summary["effective_trap_depth_k"] = moving_depth if bindings else depth_k
+    if bindings:
+        summary["pulse_positions_m"] = event_positions
     write(root/"L3"/"transport.json",summary)
     table(root/"L3"/"trajectory.csv",list(rows[0]),rows)
     if thermal_rows:
@@ -119,7 +161,7 @@ def evaluate_transport(root, data, schedule):
 
 
 def thermal_ensemble(length, duration, hold, waist, depth_k, temperature, samples, seed,
-                     steps_per_period=160):
+                     steps_per_period=160, hold_snapshots=None):
     """Integrate a classical 1D Gaussian well for harmonic thermal initial draws."""
     depth = Boltzmann*depth_k
     omega = np.sqrt(4*depth/(RB87_MASS_KG*waist**2))
@@ -141,8 +183,16 @@ def thermal_ensemble(length, duration, hold, waist, depth_k, temperature, sample
         dt = span/steps
         u = np.linspace(0,1,steps+1)
         centers = length*u**3*(10+u*(-15+6*u)) if moving else np.full(steps+1,length)
-        for center,next_center in zip(centers,centers[1:]):
+        # Record within the existing Verlet drift without changing the trajectory.
+        captures = {}
+        if not moving and hold_snapshots:
+            for key, t in hold_snapshots.items():
+                step = min(steps-1, max(0, int(t/dt))) if dt else 0
+                captures.setdefault(step, []).append((key, np.clip(t-step*dt, 0., dt)))
+        for j,(center,next_center) in enumerate(zip(centers,centers[1:])):
             v += .5*dt*force(x-center)
+            for key, delta in captures.get(j, ()):
+                hold_snapshots[key] = x + delta*v
             x += dt*v
             v += .5*dt*force(x-next_center)
         return x,v

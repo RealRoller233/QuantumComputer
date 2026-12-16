@@ -1,0 +1,158 @@
+{
+  "schema": "neutral_atom/l4-gate-channel-v1",
+  "event_ref": "cz-70s-candidate",
+  "validation": "physical_validation_pending",
+  "form": "leakage-resolving single-Kraus isometry; rows are output basis, columns logical input basis",
+  "input_basis": [
+    "00",
+    "01",
+    "10",
+    "11"
+  ],
+  "output_basis": [
+    "00",
+    "01",
+    "0r",
+    "10",
+    "11",
+    "1r",
+    "r0",
+    "r1",
+    "rr"
+  ],
+  "logical_output_indices": [
+    0,
+    1,
+    3,
+    4
+  ],
+  "leakage_output_indices": [
+    2,
+    5,
+    6,
+    7,
+    8
+  ],
+  "nominal": {
+    "kraus_real": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.9999999999815914,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.9205935797745074e-06,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.9999999999815913,
+        3.708666318918854e-17
+      ],
+      [
+        0.0,
+        0.0,
+        -4.7046923218436076e-17,
+        -0.9999999987060747
+      ],
+      [
+        0.0,
+        0.0,
+        1.9936595367546296e-16,
+        -2.1838143761634273e-07
+      ],
+      [
+        0.0,
+        0.0,
+        -1.920593579840535e-06,
+        7.559146247012904e-18
+      ],
+      [
+        0.0,
+        0.0,
+        1.9936595367546286e-16,
+        -2.1838143321361976e-07
+      ],
+      [
+        0.0,
+        0.0,
+        2.4126063608271027e-18,
+        -5.057246480774705e-05
+      ]
+    ],
+    "kraus_imag": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -8.741560561010705e-17,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -5.755761116812478e-06,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -4.0363749586112953e-16,
+        1.1858768190554757e-16
+      ],
+      [
+        0.0,
+        0.0,
+        -4.311237009030304e-17,
+        -2.2562425358569346e-14
+      ],
+      [
+        0.0,
+        0.0,
+        4.9115638887847366e-17,
+        -3.0944685003887676e-07
+      ],
+      [
+        0.0,
+        0.0,
+        -5.755761117054448e-06,
+        -2.6200020883405267e-16
+      ],
+      [
+        0.0,
+        0.0,
+        4.9115638887847545e-17,
+        -3.094468510429252e-07
+      ],
+      [
+        0.0,
+        0.0,
+        -1.4004491139346118e-18,
+        5.476475648250909e-06
+      ]
+    ],
+    "completeness_max_error": 2.220446049250313e-15
+  },
+  "bell_use": "apply the 9x4 Kraus coherently, or measure a leakage flag and use the logical rows for conditional evolution; do not discard leakage before checking completeness",
+  "four_by_four_trace_preserving": false,
+  "qec_status": "pending_validated_noise_mapping",
+  "thermal": {
+    "status": "not_modelled",
+    "count": 0
+  }
+}

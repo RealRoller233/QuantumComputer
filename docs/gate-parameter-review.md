@@ -272,3 +272,50 @@ PYTHONPATH=code python -m pytest -q
 ### 12.3 交付边界
 
 本任务只复现并整理 **53S 有效参考门**，不把它改称或外推为已验证的 70S 新门。固定脉冲的强阻塞反事实没有重新优化，不能据此判断有限阻塞门的可达性能；未知耗散仍保留为 `null`。QEC 图继续限于无泄漏条件的 Pauli-twirl，完整状态保持 `pending_loss_aware_channel_and_unknown_dissipation`。
+
+## 13. 第二周任务 2：70S 新门数值候选
+
+2026-12-16 新增可复现拟合入口 `code/neutral_atom/rydberg_70s.py`，直接读取 A 的 ARC 评估、70S 驱动候选和 53S 参考脉冲。结果包位于 `results/week2/l4_70s_candidate/`；本任务只计算标称候选，不声称完成实验验证、热系综验证或损失感知 QEC。
+
+### 13.1 输入与拟合方法
+
+使用 ARC 在 $R=3.6\,\mu\mathrm{m}$ 的直接结果，而不是把 6–8 μm 局部 $C_6$ 外推到门区：
+
+| 输入 | 数值 |
+|---|---:|
+| 里德堡态 | $70S_{1/2}$ |
+| $\Omega/(2\pi)$ | 4.51 MHz |
+| 直接 $\lvert\Delta E\rvert/h$ | 0.335908273784 GHz |
+| 直接 $V/\Omega$ | 74.480770240453 |
+| 原初配对态权重 | 0.362303969289，仅作混合警告，不作为损失率 |
+
+九态 Hamiltonian 和双脉冲传播器沿用第 7 节定义。以 53S 脉冲的无量纲参数为初值，对每段面积、失谐与相位跳变执行 `scipy.optimize.least_squares`；局域相位修正由 01 对角元确定为 $[0,\phi,\phi,2\phi]$，残差为修正后 $4\times4$ 逻辑块与理想 CZ 的实部、虚部差。正相互作用号是本次有效 Hamiltonian 的明确假设。
+
+复现命令为：
+
+```bash
+PYTHONPATH=code python -m neutral_atom.rydberg_70s --out runs/b-w2-70s-candidate
+PYTHONPATH=code python -m pytest -q
+```
+
+### 13.2 候选脉冲与验证结果
+
+| 项目 | 拟合或验证结果 |
+|---|---:|
+| 每段时长 / 总时长 | 151.208816946 ns / 302.417633892 ns |
+| 每段面积 $\Omega t$ | 4.284829306457 rad |
+| 失谐 $\Delta$ | $1.080022459812\times10^7$ rad/s |
+| 失谐比 $\Delta/\Omega$ | 0.381132845076 |
+| 第二段相位跳变 | 2.372878389829 rad |
+| 局域相位 $\phi$ | -2.401797280327 rad |
+| 最小二乘 cost | $8.37\times10^{-19}$ |
+| CZ process overlap（含泄漏） | 0.999999999334629 |
+| 平均逻辑泄漏 | $6.653713136\times10^{-10}$ |
+| 修正逻辑块与 CZ 的最大矩阵元偏差 | $<2\times10^{-9}$ |
+| $9\times4$ 通道最大完备误差 | $2.23\times10^{-15}$ |
+
+`tests/test_rydberg_70s.py` 使用独立构造的有量纲 Hamiltonian 和 `scipy.linalg.expm` 交叉核对完整九态传播子及逻辑块，并检查确定性重拟合、CZ 偏差、泄漏和通道完备性。加入本任务后完整回归为 **112 项测试及 25 个子测试通过**。拟合参数、逻辑块、泄漏分辨通道和误差分项分别保存在 `fit.json`、`rydberg_gate.json`、`gate_channel.json` 和 `error_budget.json`。
+
+### 13.3 结论边界
+
+近机器精度的拟合只说明**理想化九态单点模型中存在满足目标逻辑的数值解**，不代表真实 70S 门已经达到 $10^{-9}$ 量级误差。当前没有热系综、多通道势能面、中间态散射、里德堡自发衰减或激光噪声；这些未知项没有填零。固定脉冲强阻塞反事实未重新优化，不能用作性能上限。所有产物保持 `physical_validation_pending`，后续仍需 A+B 物理参数复核、实际 L3 到达状态接入以及与 E 的损失感知 QEC 联调。

@@ -86,6 +86,10 @@ def occupancy(path, atoms):
 
 
 def execute(config, out, validate=False):
+    if "d_bell" in read(config):
+        from .layers.l5_circuit.d_bell_run import execute as execute_d_bell
+
+        return execute_d_bell(config, out, validate=validate)
     data = load(config)
     check_geometry(data)
     if "optics" in data and not {"bell", "geometry", "rydberg"} <= data.keys():

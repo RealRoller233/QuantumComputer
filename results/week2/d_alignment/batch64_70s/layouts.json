@@ -1,0 +1,2434 @@
+[
+  {
+    "trial_id": "p04_t0000",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 5,
+    "occupancy_sha256": "d9afcc02ab67677b7f26a90b90c46bc8d2802df924c349e93ed76035ac6d3eb9",
+    "geometry_success": true,
+    "bell": {
+      "successes": 458,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "correct_parity": 458,
+        "wrong_parity": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 21
+      }
+    },
+    "grover": {
+      "successes": 458,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "marked": 458,
+        "unmarked": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 21
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0001",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "c33e0b19effbf7626248b95f5185646ba30f18043bb00dfe13f886d6539b5222",
+    "geometry_success": true,
+    "bell": {
+      "successes": 432,
+      "valid": 448,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 6,
+        "correct_parity": 432,
+        "wrong_parity": 16,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 58
+      }
+    },
+    "grover": {
+      "successes": 431,
+      "valid": 448,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 6,
+        "marked": 431,
+        "unmarked": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 58
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0002",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "38bda3efa26f16f2d6ed35ceaed02ef6deb4b85e60491df11f62ab99275e38ab",
+    "geometry_success": true,
+    "bell": {
+      "successes": 445,
+      "valid": 473,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 6,
+        "readout_loss": 10,
+        "correct_parity": 445,
+        "wrong_parity": 28,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 23
+      }
+    },
+    "grover": {
+      "successes": 445,
+      "valid": 473,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 6,
+        "readout_loss": 10,
+        "marked": 445,
+        "unmarked": 28,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 23
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0003",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "f98f016d562710fe96fafbabe36b15aaaa8347d8a5b13868176540250a9b0fbd",
+    "geometry_success": true,
+    "bell": {
+      "successes": 466,
+      "valid": 480,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 17,
+        "readout_loss": 10,
+        "correct_parity": 466,
+        "wrong_parity": 14,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 5
+      }
+    },
+    "grover": {
+      "successes": 466,
+      "valid": 480,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 17,
+        "readout_loss": 10,
+        "marked": 466,
+        "unmarked": 14,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 5
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0004",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "23437c760aad0d54989be099abeb68db45163ed01da76b3f75b0b7f9e32b73fb",
+    "geometry_success": true,
+    "bell": {
+      "successes": 461,
+      "valid": 481,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "correct_parity": 461,
+        "wrong_parity": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 24
+      }
+    },
+    "grover": {
+      "successes": 460,
+      "valid": 481,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "marked": 460,
+        "unmarked": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 24
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0005",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "3c10e4a08ae31ea5b40cab05bd0123a19af939720a11eafe9ee177124392985e",
+    "geometry_success": true,
+    "bell": {
+      "successes": 471,
+      "valid": 488,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 9,
+        "correct_parity": 471,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 8
+      }
+    },
+    "grover": {
+      "successes": 470,
+      "valid": 488,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 9,
+        "marked": 470,
+        "unmarked": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 8
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0006",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "7d6abb7c7ab39e4d2b768937c48f4f9e8f6b661ae1a457a232180187c9597750",
+    "geometry_success": true,
+    "bell": {
+      "successes": 467,
+      "valid": 488,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 11,
+        "correct_parity": 467,
+        "wrong_parity": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 6
+      }
+    },
+    "grover": {
+      "successes": 467,
+      "valid": 488,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 11,
+        "marked": 467,
+        "unmarked": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 6
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0007",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "85bf04faf8ba318e296a702d75001470074242d3f09729c250831bc827d3b7b1",
+    "geometry_success": true,
+    "bell": {
+      "successes": 453,
+      "valid": 474,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 14,
+        "correct_parity": 453,
+        "wrong_parity": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 24
+      }
+    },
+    "grover": {
+      "successes": 453,
+      "valid": 474,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 14,
+        "marked": 453,
+        "unmarked": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 24
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0008",
+    "status": "rearrangement_failed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 3,
+    "occupancy_sha256": "ac977fec05d280b4bdbd1fdad0729e96388ed9dccf96c7004ae90c7bccd54011",
+    "geometry_success": false,
+    "bell": {
+      "successes": 0,
+      "valid": 0,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 512,
+        "transport_loss": 0,
+        "readout_loss": 0,
+        "correct_parity": 0,
+        "wrong_parity": 0,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 0
+      }
+    },
+    "grover": {
+      "successes": 0,
+      "valid": 0,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 512,
+        "transport_loss": 0,
+        "readout_loss": 0,
+        "marked": 0,
+        "unmarked": 0,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 0
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0009",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "71f0b7d634ae79159641ef8ecfa3ce38f4d5ae4c514352ce367b223bc3cbf18d",
+    "geometry_success": true,
+    "bell": {
+      "successes": 474,
+      "valid": 492,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 474,
+        "wrong_parity": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 12
+      }
+    },
+    "grover": {
+      "successes": 473,
+      "valid": 492,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 473,
+        "unmarked": 19,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 12
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0010",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "8d6d17a128ea4e8a3efc8eac8fbd9da7a9a84cc138148f5183084289707619ec",
+    "geometry_success": true,
+    "bell": {
+      "successes": 469,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "correct_parity": 469,
+        "wrong_parity": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    },
+    "grover": {
+      "successes": 469,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "marked": 469,
+        "unmarked": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0011",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "9db64d127c5dec2bb06112387b641ae2a14301f736351b2ec19f1a7d6e986edb",
+    "geometry_success": true,
+    "bell": {
+      "successes": 444,
+      "valid": 459,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 12,
+        "readout_loss": 11,
+        "correct_parity": 444,
+        "wrong_parity": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 30
+      }
+    },
+    "grover": {
+      "successes": 444,
+      "valid": 459,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 12,
+        "readout_loss": 11,
+        "marked": 444,
+        "unmarked": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 30
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0012",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 5,
+    "occupancy_sha256": "024e9409d92c9f61b35c22646f2f32ba70db9db7cf733dbf4408ba1b0c57be3a",
+    "geometry_success": true,
+    "bell": {
+      "successes": 418,
+      "valid": 434,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 11,
+        "correct_parity": 418,
+        "wrong_parity": 16,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 67
+      }
+    },
+    "grover": {
+      "successes": 418,
+      "valid": 434,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 11,
+        "marked": 418,
+        "unmarked": 16,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 67
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0013",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 12,
+    "occupancy_sha256": "401f61f29618811529b24b46bd381cb9c07f594fa07b49a607f09018643d9941",
+    "geometry_success": true,
+    "bell": {
+      "successes": 467,
+      "valid": 484,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "correct_parity": 467,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 21
+      }
+    },
+    "grover": {
+      "successes": 467,
+      "valid": 484,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "marked": 467,
+        "unmarked": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 21
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0014",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "6be16a7a7ccf1fb1fe4b32eba109593762b884bd3426bd392a9f0d3ee78aa515",
+    "geometry_success": true,
+    "bell": {
+      "successes": 460,
+      "valid": 481,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 8,
+        "readout_loss": 7,
+        "correct_parity": 460,
+        "wrong_parity": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 16
+      }
+    },
+    "grover": {
+      "successes": 459,
+      "valid": 481,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 8,
+        "readout_loss": 7,
+        "marked": 459,
+        "unmarked": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 16
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0015",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "a9111f601af0102f5f0bad87f653ebdb230c3097f31d5e0159248ade639dc76a",
+    "geometry_success": true,
+    "bell": {
+      "successes": 440,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 13,
+        "readout_loss": 7,
+        "correct_parity": 440,
+        "wrong_parity": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 37
+      }
+    },
+    "grover": {
+      "successes": 440,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 13,
+        "readout_loss": 7,
+        "marked": 440,
+        "unmarked": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 37
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0016",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "2f6eba6f5468b2716090976330fd582cee21ce460dc6cc47d817b6b8d0066568",
+    "geometry_success": true,
+    "bell": {
+      "successes": 453,
+      "valid": 464,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 11,
+        "readout_loss": 10,
+        "correct_parity": 453,
+        "wrong_parity": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 27
+      }
+    },
+    "grover": {
+      "successes": 453,
+      "valid": 464,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 11,
+        "readout_loss": 10,
+        "marked": 453,
+        "unmarked": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 27
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0017",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "496fb2b16fcc02db2ef1df500f835f561b3ace6fc0287ba05fc524db16d6015b",
+    "geometry_success": true,
+    "bell": {
+      "successes": 458,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 17,
+        "correct_parity": 458,
+        "wrong_parity": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 17
+      }
+    },
+    "grover": {
+      "successes": 458,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 17,
+        "marked": 458,
+        "unmarked": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 17
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0018",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "67be0e94ac84503ed9f1352a00e72625d67b8895c5e08377d94f5479154c4d9b",
+    "geometry_success": true,
+    "bell": {
+      "successes": 465,
+      "valid": 491,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "correct_parity": 465,
+        "wrong_parity": 26,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 14
+      }
+    },
+    "grover": {
+      "successes": 465,
+      "valid": 491,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "marked": 465,
+        "unmarked": 26,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 14
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0019",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "349be2279dd9591650a6d76d207a2f749bc47d1cf8cae65433b4429b819d75c2",
+    "geometry_success": true,
+    "bell": {
+      "successes": 450,
+      "valid": 473,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 9,
+        "readout_loss": 8,
+        "correct_parity": 450,
+        "wrong_parity": 23,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 22
+      }
+    },
+    "grover": {
+      "successes": 450,
+      "valid": 473,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 9,
+        "readout_loss": 8,
+        "marked": 450,
+        "unmarked": 23,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 22
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0020",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 11,
+    "occupancy_sha256": "3a441ab2b218f9a4614f50a4e4dce6a935c4fda3425d096ee9bdf0e464c38b63",
+    "geometry_success": true,
+    "bell": {
+      "successes": 442,
+      "valid": 462,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "correct_parity": 442,
+        "wrong_parity": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 35
+      }
+    },
+    "grover": {
+      "successes": 442,
+      "valid": 462,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "marked": 442,
+        "unmarked": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 35
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0021",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 11,
+    "occupancy_sha256": "f61d98659d10cd5bb3edd4f62447533ccb7225769b047b6b34946a325b8e08d2",
+    "geometry_success": true,
+    "bell": {
+      "successes": 468,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 13,
+        "readout_loss": 12,
+        "correct_parity": 468,
+        "wrong_parity": 19,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    },
+    "grover": {
+      "successes": 468,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 13,
+        "readout_loss": 12,
+        "marked": 468,
+        "unmarked": 19,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0022",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "8275223dd7cc1db8f88f2f8e516f94b4dc12d0040d0b0da9c28625b40007d79f",
+    "geometry_success": true,
+    "bell": {
+      "successes": 454,
+      "valid": 482,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "correct_parity": 454,
+        "wrong_parity": 28,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 17
+      }
+    },
+    "grover": {
+      "successes": 454,
+      "valid": 482,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "marked": 454,
+        "unmarked": 28,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 17
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0023",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "5f24a9c806fc57014f78cb4923ee6f4d21e27d2c33a7986bfb2c104dfdfa9072",
+    "geometry_success": true,
+    "bell": {
+      "successes": 420,
+      "valid": 444,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 5,
+        "readout_loss": 8,
+        "correct_parity": 420,
+        "wrong_parity": 24,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 55
+      }
+    },
+    "grover": {
+      "successes": 419,
+      "valid": 444,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 5,
+        "readout_loss": 8,
+        "marked": 419,
+        "unmarked": 25,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 55
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0024",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "1c778336e02202f215434224ecbac8d47e4f77ffc4dc72748244dce3a9ad43ae",
+    "geometry_success": true,
+    "bell": {
+      "successes": 454,
+      "valid": 471,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 17,
+        "readout_loss": 10,
+        "correct_parity": 454,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 14
+      }
+    },
+    "grover": {
+      "successes": 454,
+      "valid": 471,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 17,
+        "readout_loss": 10,
+        "marked": 454,
+        "unmarked": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 14
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0025",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "8924394605ee347498c9953cfefe399b7a278d2468cffb45530fdbba14c8f8a8",
+    "geometry_success": true,
+    "bell": {
+      "successes": 458,
+      "valid": 476,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 13,
+        "readout_loss": 8,
+        "correct_parity": 458,
+        "wrong_parity": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    },
+    "grover": {
+      "successes": 458,
+      "valid": 476,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 13,
+        "readout_loss": 8,
+        "marked": 458,
+        "unmarked": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0026",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "56bebcc2974bd42dce84deaef3d31535604a988dd9bd83e46c25bc3714eb1428",
+    "geometry_success": true,
+    "bell": {
+      "successes": 480,
+      "valid": 497,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "correct_parity": 480,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    },
+    "grover": {
+      "successes": 480,
+      "valid": 497,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "marked": 480,
+        "unmarked": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0027",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "1d8526ef99dbd7a5238849488e6efb0b44bcc4e323a3f3423ed21b7869348cf0",
+    "geometry_success": true,
+    "bell": {
+      "successes": 446,
+      "valid": 468,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 5,
+        "readout_loss": 5,
+        "correct_parity": 446,
+        "wrong_parity": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 34
+      }
+    },
+    "grover": {
+      "successes": 446,
+      "valid": 468,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 5,
+        "readout_loss": 5,
+        "marked": 446,
+        "unmarked": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 34
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0028",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "327a7b9284ef7bbe56b57e8288a070f829a40b1f247e0201bb73f6bdb473ecbf",
+    "geometry_success": true,
+    "bell": {
+      "successes": 451,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 19,
+        "correct_parity": 451,
+        "wrong_parity": 27,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    },
+    "grover": {
+      "successes": 450,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 19,
+        "marked": 450,
+        "unmarked": 28,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0029",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "b6cb08cd03ef41dbdbe23f3e9d6b6ca89e359948490155dfae31f7fa13f47cce",
+    "geometry_success": true,
+    "bell": {
+      "successes": 470,
+      "valid": 488,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 6,
+        "readout_loss": 10,
+        "correct_parity": 470,
+        "wrong_parity": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 8
+      }
+    },
+    "grover": {
+      "successes": 470,
+      "valid": 488,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 6,
+        "readout_loss": 10,
+        "marked": 470,
+        "unmarked": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 8
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0030",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "66c8cff067ed24b6913e630da3652f0650ea85763b61f3c0463d4e908e7890b4",
+    "geometry_success": true,
+    "bell": {
+      "successes": 407,
+      "valid": 422,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 21,
+        "readout_loss": 7,
+        "correct_parity": 407,
+        "wrong_parity": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 62
+      }
+    },
+    "grover": {
+      "successes": 407,
+      "valid": 422,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 21,
+        "readout_loss": 7,
+        "marked": 407,
+        "unmarked": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 62
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0031",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "c7b81e83fdcf857424479f220e629f4e3e40466cd529a022a61a0c1176102eac",
+    "geometry_success": true,
+    "bell": {
+      "successes": 483,
+      "valid": 503,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "correct_parity": 483,
+        "wrong_parity": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    },
+    "grover": {
+      "successes": 483,
+      "valid": 503,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "marked": 483,
+        "unmarked": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0032",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "89395a1927ec9fe98da8aa82eab99dde5d7c85d8019f72d03d491928f374788f",
+    "geometry_success": true,
+    "bell": {
+      "successes": 473,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "correct_parity": 473,
+        "wrong_parity": 14,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 12
+      }
+    },
+    "grover": {
+      "successes": 473,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "marked": 473,
+        "unmarked": 14,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 12
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0033",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "47a4b36693d7c9fedccdc53cca5c4c0d34e9ab44ebd5bf10b8a63babcacb2a52",
+    "geometry_success": true,
+    "bell": {
+      "successes": 469,
+      "valid": 490,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 469,
+        "wrong_parity": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 14
+      }
+    },
+    "grover": {
+      "successes": 469,
+      "valid": 490,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 469,
+        "unmarked": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 14
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0034",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "5eee7079ebee145a943b92aae127b4e4ed4207938070e024a15ad6b5332815a7",
+    "geometry_success": true,
+    "bell": {
+      "successes": 432,
+      "valid": 453,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 432,
+        "wrong_parity": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 51
+      }
+    },
+    "grover": {
+      "successes": 432,
+      "valid": 453,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 432,
+        "unmarked": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 51
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0035",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "8e7ede921a778f038ae80e179b25ae8a3e0357a4c7408b9f2c81d6c51b60cc71",
+    "geometry_success": true,
+    "bell": {
+      "successes": 471,
+      "valid": 482,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 16,
+        "readout_loss": 8,
+        "correct_parity": 471,
+        "wrong_parity": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 6
+      }
+    },
+    "grover": {
+      "successes": 471,
+      "valid": 482,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 16,
+        "readout_loss": 8,
+        "marked": 471,
+        "unmarked": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 6
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0036",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "05493d696fae0655c004806f71a85b424403381a1aa6cbc1945edd0e59bd6a54",
+    "geometry_success": true,
+    "bell": {
+      "successes": 485,
+      "valid": 502,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "correct_parity": 485,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    },
+    "grover": {
+      "successes": 485,
+      "valid": 502,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "marked": 485,
+        "unmarked": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0037",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "d2629acadcdc25554bb019e669a80a6d14858ced9d3cfba074390214ff6a38da",
+    "geometry_success": true,
+    "bell": {
+      "successes": 456,
+      "valid": 468,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "correct_parity": 456,
+        "wrong_parity": 12,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 29
+      }
+    },
+    "grover": {
+      "successes": 456,
+      "valid": 468,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "marked": 456,
+        "unmarked": 12,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 29
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0038",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 11,
+    "occupancy_sha256": "47ec128669b4fd71fa032c63dea88d9d315281431be287ff34abbd4d557418e3",
+    "geometry_success": true,
+    "bell": {
+      "successes": 470,
+      "valid": 492,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "correct_parity": 470,
+        "wrong_parity": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 5
+      }
+    },
+    "grover": {
+      "successes": 470,
+      "valid": 492,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 15,
+        "marked": 470,
+        "unmarked": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 5
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0039",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 11,
+    "occupancy_sha256": "ebd7026e9515eb87b05c359bab704ecef8904d61df30d44f06bfaf04d7602745",
+    "geometry_success": true,
+    "bell": {
+      "successes": 461,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "correct_parity": 461,
+        "wrong_parity": 26,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    },
+    "grover": {
+      "successes": 460,
+      "valid": 487,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "marked": 460,
+        "unmarked": 27,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 15
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0040",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 11,
+    "occupancy_sha256": "bac13440c650bcc71a2ccd4358065854dfd9f3e1bd8d81630581677fbcbb2878",
+    "geometry_success": true,
+    "bell": {
+      "successes": 456,
+      "valid": 476,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 456,
+        "wrong_parity": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 28
+      }
+    },
+    "grover": {
+      "successes": 456,
+      "valid": 476,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 456,
+        "unmarked": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 28
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0041",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "d3e12e37000ce4199557d44117d6e99d7d886eec409dbe4437b27ceb628a0aea",
+    "geometry_success": true,
+    "bell": {
+      "successes": 472,
+      "valid": 494,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "correct_parity": 472,
+        "wrong_parity": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 9
+      }
+    },
+    "grover": {
+      "successes": 472,
+      "valid": 494,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "marked": 472,
+        "unmarked": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 9
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0042",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "2a19c24a7665f205eedcfa07e5c4c5244cd8f4b02c34a787abfd71b40d6a1d68",
+    "geometry_success": true,
+    "bell": {
+      "successes": 462,
+      "valid": 489,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 16,
+        "correct_parity": 462,
+        "wrong_parity": 27,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 7
+      }
+    },
+    "grover": {
+      "successes": 462,
+      "valid": 489,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 16,
+        "marked": 462,
+        "unmarked": 27,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 7
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0043",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "cfdc064d2608d27b6628f44eaf0ce2d5938a3f723517cf202a7cbec6e8f2860e",
+    "geometry_success": true,
+    "bell": {
+      "successes": 442,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 16,
+        "correct_parity": 442,
+        "wrong_parity": 13,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 34
+      }
+    },
+    "grover": {
+      "successes": 442,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 16,
+        "marked": 442,
+        "unmarked": 13,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 34
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0044",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "dc5dbfaa98492d79730431b117508612bc75ad35f62a886e1e94950e4e353cf5",
+    "geometry_success": true,
+    "bell": {
+      "successes": 438,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 11,
+        "readout_loss": 17,
+        "correct_parity": 438,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 29
+      }
+    },
+    "grover": {
+      "successes": 437,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 11,
+        "readout_loss": 17,
+        "marked": 437,
+        "unmarked": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 29
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0045",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "c2d9afe5871159ff22918d662396bccd23bfd3afee94622d547c2051ba77d441",
+    "geometry_success": true,
+    "bell": {
+      "successes": 484,
+      "valid": 501,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 484,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 3
+      }
+    },
+    "grover": {
+      "successes": 484,
+      "valid": 501,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 484,
+        "unmarked": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 3
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0046",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "579ec19b70f8d2384468be45bb3c0fac72c6d3b6d117c47b9b4a03ae30128c99",
+    "geometry_success": true,
+    "bell": {
+      "successes": 448,
+      "valid": 471,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "correct_parity": 448,
+        "wrong_parity": 23,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 32
+      }
+    },
+    "grover": {
+      "successes": 448,
+      "valid": 471,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "marked": 448,
+        "unmarked": 23,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 32
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0047",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "a78734e4fa2f86c85de74acfdd7e66d9c1b03f1b7a65a64ce1c09a7b5aecc8e7",
+    "geometry_success": true,
+    "bell": {
+      "successes": 470,
+      "valid": 489,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "correct_parity": 470,
+        "wrong_parity": 19,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 13
+      }
+    },
+    "grover": {
+      "successes": 470,
+      "valid": 489,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "marked": 470,
+        "unmarked": 19,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 13
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0048",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "4b5c89aa6b85179f70cb1e2e6d814b342254e68b1c039c3d8bd3a6c4f645db08",
+    "geometry_success": true,
+    "bell": {
+      "successes": 474,
+      "valid": 500,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 12,
+        "correct_parity": 474,
+        "wrong_parity": 26,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    },
+    "grover": {
+      "successes": 474,
+      "valid": 500,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 12,
+        "marked": 474,
+        "unmarked": 26,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 0
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0049",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "438bbf16e228fd843ee53a6e72c3febc0503e434f236afbe89c36ee77d07901e",
+    "geometry_success": true,
+    "bell": {
+      "successes": 451,
+      "valid": 469,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 10,
+        "correct_parity": 451,
+        "wrong_parity": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 26
+      }
+    },
+    "grover": {
+      "successes": 451,
+      "valid": 469,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 7,
+        "readout_loss": 10,
+        "marked": 451,
+        "unmarked": 18,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 26
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0050",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "724ec1d53078a553cb8674798faf7a54192cfb36b6ea7842fa2ee125031039d2",
+    "geometry_success": true,
+    "bell": {
+      "successes": 450,
+      "valid": 461,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "correct_parity": 450,
+        "wrong_parity": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 41
+      }
+    },
+    "grover": {
+      "successes": 450,
+      "valid": 461,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "marked": 450,
+        "unmarked": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 41
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0051",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "8b99916a5edaeb7c97f7effe37601c6187aeba485b2e4135e3d70188e438fe58",
+    "geometry_success": true,
+    "bell": {
+      "successes": 443,
+      "valid": 462,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 443,
+        "wrong_parity": 19,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 42
+      }
+    },
+    "grover": {
+      "successes": 443,
+      "valid": 462,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 443,
+        "unmarked": 19,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 42
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0052",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 5,
+    "occupancy_sha256": "d83ce3832d175f58afe05ceeb6bd54e4c2b714b86d0d2fd59a2cc4f24fe30f17",
+    "geometry_success": true,
+    "bell": {
+      "successes": 468,
+      "valid": 494,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "correct_parity": 468,
+        "wrong_parity": 26,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 9
+      }
+    },
+    "grover": {
+      "successes": 468,
+      "valid": 494,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "marked": 468,
+        "unmarked": 26,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 9
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0053",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "c423f1ae33869aa6626b6cbb1f2e6cc06604e99f0e14d2be4958561aeb98d4bb",
+    "geometry_success": true,
+    "bell": {
+      "successes": 440,
+      "valid": 457,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 6,
+        "readout_loss": 7,
+        "correct_parity": 440,
+        "wrong_parity": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 42
+      }
+    },
+    "grover": {
+      "successes": 440,
+      "valid": 457,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 6,
+        "readout_loss": 7,
+        "marked": 440,
+        "unmarked": 17,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 42
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0054",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "2de0d3ccdb3c7d893dad26218e9655b4c8fbea8563da68677f48685cebd60d42",
+    "geometry_success": true,
+    "bell": {
+      "successes": 438,
+      "valid": 461,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 438,
+        "wrong_parity": 23,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 43
+      }
+    },
+    "grover": {
+      "successes": 438,
+      "valid": 461,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 438,
+        "unmarked": 23,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 43
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0055",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "15614c6a1bbd20fee12b1db69c09ed8b7a61dbb0a421f1312d4d617125c118cf",
+    "geometry_success": true,
+    "bell": {
+      "successes": 456,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "correct_parity": 456,
+        "wrong_parity": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 26
+      }
+    },
+    "grover": {
+      "successes": 456,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 8,
+        "marked": 456,
+        "unmarked": 22,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 26
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0056",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "fe83585ce889d10822eecf2023b1a515b2d32ecba56b1bbb39a04d1456925590",
+    "geometry_success": true,
+    "bell": {
+      "successes": 459,
+      "valid": 472,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "correct_parity": 459,
+        "wrong_parity": 13,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 31
+      }
+    },
+    "grover": {
+      "successes": 459,
+      "valid": 472,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 9,
+        "marked": 459,
+        "unmarked": 13,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 31
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0057",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 9,
+    "occupancy_sha256": "21f7b08e2bfbcae5d3dc7cbf8bb085e4ed2980a53b4ad3b86f119035511b3aa6",
+    "geometry_success": true,
+    "bell": {
+      "successes": 451,
+      "valid": 475,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 4,
+        "readout_loss": 9,
+        "correct_parity": 451,
+        "wrong_parity": 24,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 24
+      }
+    },
+    "grover": {
+      "successes": 451,
+      "valid": 475,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 4,
+        "readout_loss": 9,
+        "marked": 451,
+        "unmarked": 24,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 24
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0058",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "95e794fee3f815394fdeaf6b52935510929106ae32cbfb282ad9ea98a7637908",
+    "geometry_success": true,
+    "bell": {
+      "successes": 447,
+      "valid": 468,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 11,
+        "readout_loss": 5,
+        "correct_parity": 447,
+        "wrong_parity": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 28
+      }
+    },
+    "grover": {
+      "successes": 447,
+      "valid": 468,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 11,
+        "readout_loss": 5,
+        "marked": 447,
+        "unmarked": 21,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 28
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0059",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 7,
+    "occupancy_sha256": "137b6f7d21f597484c075380ddd2ea6f4924990cfe01a5b9de9bda4ce78e67a1",
+    "geometry_success": true,
+    "bell": {
+      "successes": 464,
+      "valid": 480,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "correct_parity": 464,
+        "wrong_parity": 16,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 19
+      }
+    },
+    "grover": {
+      "successes": 464,
+      "valid": 480,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 13,
+        "marked": 464,
+        "unmarked": 16,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 19
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0060",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 6,
+    "occupancy_sha256": "d1d6d6f57883acf48ce5fe2689ac07c284d2fc17b4b549512f17a1d53108ca1f",
+    "geometry_success": true,
+    "bell": {
+      "successes": 469,
+      "valid": 484,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "correct_parity": 469,
+        "wrong_parity": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 18
+      }
+    },
+    "grover": {
+      "successes": 469,
+      "valid": 484,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 10,
+        "marked": 469,
+        "unmarked": 15,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 18
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0061",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 5,
+    "occupancy_sha256": "0da22d2c922fbe901604b1ae4eb2ae69889c3a0ce5a5bf09ef3168aec20e537d",
+    "geometry_success": true,
+    "bell": {
+      "successes": 465,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 16,
+        "correct_parity": 465,
+        "wrong_parity": 13,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 18
+      }
+    },
+    "grover": {
+      "successes": 465,
+      "valid": 478,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 16,
+        "marked": 465,
+        "unmarked": 13,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 18
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0062",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 10,
+    "occupancy_sha256": "067051b4ba2a5261afdc80ec1b474b29f559aaf96ca79aa19fca524b3227913c",
+    "geometry_success": true,
+    "bell": {
+      "successes": 476,
+      "valid": 496,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "correct_parity": 476,
+        "wrong_parity": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 9
+      }
+    },
+    "grover": {
+      "successes": 476,
+      "valid": 496,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 7,
+        "marked": 476,
+        "unmarked": 20,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 9
+      }
+    }
+  },
+  {
+    "trial_id": "p04_t0063",
+    "status": "completed",
+    "gate_mode": "70S_nominal_control",
+    "n_atoms": 8,
+    "occupancy_sha256": "7a715ebd63a974e2263bdc188f7b7e9e86f5c3c835fefa78f6ca8b20c606a118",
+    "geometry_success": true,
+    "bell": {
+      "successes": 444,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 12,
+        "readout_loss": 16,
+        "correct_parity": 444,
+        "wrong_parity": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 29
+      }
+    },
+    "grover": {
+      "successes": 444,
+      "valid": 455,
+      "attempts": 512,
+      "terminals": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 12,
+        "readout_loss": 16,
+        "marked": 444,
+        "unmarked": 11,
+        "gate_leakage": 0,
+        "transport_initially_unbound": 29
+      }
+    }
+  }
+]

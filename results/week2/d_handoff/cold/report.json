@@ -1,0 +1,238 @@
+{
+  "status": "completed",
+  "validation": "physical_validation_pending",
+  "scope": "given_A_layout",
+  "device": "continuous",
+  "strategy": "greedy_then_backtracking",
+  "grover": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 0,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 390,
+      "marked": 18789,
+      "unmarked": 816,
+      "transport_initially_unbound": 0,
+      "gate_leakage": 5,
+      "insufficient_atoms": 0
+    },
+    "observed_z": {
+      "00": 4,
+      "01": 432,
+      "10": 380,
+      "11": 18789
+    },
+    "full_process_success_rate": null,
+    "full_success": null,
+    "conditional_success": {
+      "successes": 18789,
+      "total": 19605,
+      "rate": 0.9583779648048967,
+      "wilson95": [
+        0.9554912716462411,
+        0.9610850614198392
+      ]
+    },
+    "logical_survival": 0.9998489176876604,
+    "success_definition": "both atoms retained and observed Z = 11",
+    "marked_probability": 0.9990997216086167,
+    "approximation": "reuse each draw's frozen CZ twice, absorbing leakage, ideal X, ideal H",
+    "given_layout_success": {
+      "successes": 18789,
+      "total": 20000,
+      "rate": 0.93945,
+      "wilson95": [
+        0.9360594272680497,
+        0.94267179224224
+      ]
+    }
+  },
+  "pulse_reference_distance_m": 3.6e-06,
+  "gate_model_source": "ARC direct detuning at 3.6 um; symmetric global square pulses",
+  "gate_mode": "70S_thermal",
+  "reference_scope": "B thermal 70S per retained D draw, signed A rank-1 ARC interpolation.",
+  "temperature_to_depth_ratio": 0.005,
+  "transport_parameters": {
+    "mass_kg": 1.443160648e-25,
+    "trap_depth_k": 0.001,
+    "waist_m": 1e-06,
+    "temperature_k": 5e-06
+  },
+  "temperature_source": "D sensitivity run: temperature_override_uK / 1e6",
+  "resource_sufficient": true,
+  "load_duration_source": "reference control placeholder, excludes A MOT and cooling",
+  "qec_status": "conditional_pauli_twirl_validated",
+  "comparison": {
+    "duration_s": 6.000000000000001e-05,
+    "bare_exact": 0.0023942492049514085,
+    "per_round_depolarize1": 0.0011990405117952656,
+    "gate_noise_model": "conditional_independent_pauli_channel_2_after_cx",
+    "detector_error_model_approximate_disjoint_errors": true,
+    "rounds": 3,
+    "distance": 3,
+    "bases": {
+      "x": {
+        "encoded": {
+          "errors": 1,
+          "shots": 20000,
+          "rate": 5e-05,
+          "wilson95": [
+            8.826282272975176e-06,
+            0.00028319057022602927
+          ]
+        },
+        "bare": {
+          "errors": 55,
+          "shots": 20000,
+          "rate": 0.00275,
+          "wilson95": [
+            0.002113530088377825,
+            0.0035774497694182144
+          ]
+        }
+      },
+      "z": {
+        "encoded": {
+          "errors": 2,
+          "shots": 20000,
+          "rate": 0.0001,
+          "wilson95": [
+            2.7424035272727705e-05,
+            0.0003645736136206663
+          ]
+        },
+        "bare": {
+          "errors": 35,
+          "shots": 20000,
+          "rate": 0.00175,
+          "wilson95": [
+            0.0012586299858426166,
+            0.002432733944065632
+          ]
+        }
+      }
+    }
+  },
+  "excluded": [
+    "all leakage and its coherent amplitudes",
+    "intermediate_state_scattering",
+    "rydberg_spontaneous_decay",
+    "laser_phase_and_intensity_noise",
+    "correlations between successive gates",
+    "non-Pauli coherent information"
+  ],
+  "candidate_state": "70S1/2",
+  "geometry_success": true,
+  "failure_reason": null,
+  "source_atom_ids": [
+    "p04_t0000_A0000",
+    "p04_t0000_A0001",
+    "p04_t0000_A0002",
+    "p04_t0000_A0003",
+    "p04_t0000_A0004"
+  ],
+  "atom_ids": [
+    "p04_t0000_A0000",
+    "p04_t0000_A0004"
+  ],
+  "representative_distance_m": 3.5999959364396558e-06,
+  "gate_event_ref": "cz-70s-candidate",
+  "thermal_counts": {
+    "draws": 512,
+    "initially_bound_pairs": 512,
+    "retained_pairs": 512
+  },
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 0,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 390,
+      "correct_parity": 18803,
+      "wrong_parity": 803,
+      "transport_initially_unbound": 0,
+      "gate_leakage": 4,
+      "insufficient_atoms": 0
+    },
+    "observed_z": {
+      "00": 9450,
+      "01": 396,
+      "10": 407,
+      "11": 9353
+    },
+    "full_process_success_rate": null,
+    "full_success": null,
+    "conditional_success": {
+      "successes": 18803,
+      "total": 19606,
+      "rate": 0.9590431500561053,
+      "wilson95": [
+        0.9561778522908163,
+        0.961728599823993
+      ]
+    },
+    "logical_survival": 0.9999244160084737,
+    "success_definition": "both atoms retained and observed Z parity even",
+    "fidelity": 0.9996876869766235,
+    "xx": 0.9996356340604646,
+    "given_layout_success": {
+      "successes": 18803,
+      "total": 20000,
+      "rate": 0.94015,
+      "wilson95": [
+        0.9367772197279278,
+        0.9433537309318833
+      ]
+    }
+  },
+  "full_process_success_rate": null,
+  "rydberg_state": "70S1/2",
+  "loading": {
+    "model": "conditioned on supplied occupancy, no second loading draw",
+    "upstream": {
+      "n_sites": 16,
+      "n_atoms": 5,
+      "occupancy_fraction": 0.3125,
+      "target_zone": "gate",
+      "source_zones": [
+        "reservoir"
+      ],
+      "target_needed_atoms": 4,
+      "n_available_atoms": 5,
+      "resource_sufficient": true,
+      "trial_id": "p04_t0000",
+      "seed": 1557549118,
+      "p_load": 0.5,
+      "demo_input": 0,
+      "initial_zone": "reservoir",
+      "gate_zone_filled_by": "L3_rearrangement"
+    }
+  },
+  "readout": {
+    "survival_per_atom": 0.99,
+    "flip_per_atom": 0.02,
+    "source": "independent Bernoulli demo assumptions"
+  },
+  "assumptions": [
+    "The fixture geometry is planned once and reused after successful loading.",
+    "The transport gate condition is retention of the selected pair.",
+    "Each accepted load draws one saved thermal pair, including initially unbound draws.",
+    "Pre-CZ H operations are ideal and occur during the end of the transport hold."
+  ],
+  "missing_sources": [
+    "axial_motion",
+    "experimental_calibration",
+    "experimental_machine_calibration",
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability",
+    "photon_scattering_loss",
+    "residual_phase",
+    "transport_dynamics_and_loss",
+    "trap_handoff_and_crosstalk",
+    "unknown_gate_dissipation"
+  ]
+}

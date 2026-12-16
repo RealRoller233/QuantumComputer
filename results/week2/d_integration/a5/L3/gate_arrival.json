@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "reason": null,
+  "source": "D cold center translated to B optical frame",
+  "atoms": [
+    {
+      "atom_id": "p04_t0000_A0000",
+      "xyz_m": [
+        -9.99590881068453e-08,
+        1.2682686877060246e-09,
+        0.0
+      ],
+      "velocity_m_s": [
+        -2.441576333845436e-06,
+        -7.568886634205427e-05,
+        0.0
+      ],
+      "residual_phase_rad": null
+    },
+    {
+      "atom_id": "p04_t0000_A0004",
+      "xyz_m": [
+        3.5000363728644956e-06,
+        -5.819658319432177e-10,
+        0.0
+      ],
+      "velocity_m_s": [
+        -1.2783816468933701e-05,
+        0.00020454106351601228,
+        0.0
+      ],
+      "residual_phase_rad": null
+    }
+  ]
+}

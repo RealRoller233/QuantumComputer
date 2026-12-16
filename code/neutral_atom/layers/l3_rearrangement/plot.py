@@ -35,9 +35,12 @@ def plot_report(report_path, output_path):
         axis.margins(0.18)
     for move in report["moves"]:
         start, end = move["start_um"], move["end_um"]
-        axes[0].annotate("", xy=end, xytext=start,
-                         arrowprops={"arrowstyle": "->", "color": "#13876b", "lw": 1.8})
-        midpoint = [(a + b) / 2 for a, b in zip(start, end)]
+        route = [start, *move.get("waypoints_um", []), end]
+        for a, b in zip(route, route[1:]):
+            axes[0].annotate("", xy=b, xytext=a,
+                             arrowprops={"arrowstyle": "->", "color": "#13876b", "lw": 1.8})
+        middle = len(route) // 2
+        midpoint = [(a + b) / 2 for a, b in zip(route[middle - 1], route[middle])]
         axes[0].annotate(str(move["move_index"] + 1), midpoint, color="#09654e")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(0.5, 0.065), ncol=3, fontsize=9)
@@ -45,7 +48,7 @@ def plot_report(report_path, output_path):
     metrics = report["metrics"]
     fig.suptitle(f"{result}\nTargets {metrics['filled_target_count']}/{metrics['target_count']} | "
                  f"Moves {metrics['move_count']} | Distance {metrics['total_distance_um']:.2f} um", fontsize=12)
-    fig.text(0.5, 0.025, "Development fixture | straight paths only | physical validation pending", ha="center", fontsize=9)
+    fig.text(0.5, 0.025, "Development fixture | physical validation pending", ha="center", fontsize=9)
     fig.tight_layout(rect=(0, 0.14, 1, 0.88))
     fig.savefig(output_path, dpi=160)
     plt.close(fig)

@@ -1,0 +1,26 @@
+{
+  "event_ref": "cz-001",
+  "thermal_pairs": 2048,
+  "retained_pairs": 2048,
+  "metrics": {
+    "mean_logical_survival": 0.9984752304344177,
+    "mean_leakage_probability": 0.001524769565582354,
+    "cz_process_overlap_including_leakage": 0.9970280980315388,
+    "cz_average_state_fidelity_including_leakage": 0.9973175245121146,
+    "cz_average_state_infidelity_including_leakage": 0.0026824754878854175,
+    "closest_unitary_cz_process_fidelity": 0.9985512017809673,
+    "coherent_phase_rotation_infidelity": 0.0014487982190326488
+  },
+  "average_state_infidelity_std": 0.0035934760446271266,
+  "average_state_infidelity_range": [
+    8.397718110253471e-05,
+    0.021030900335235025
+  ],
+  "channel_completeness_max_error": 6.8833827526759706e-15,
+  "distance_std_m": 5.399485807084341e-08,
+  "doppler_std_hz": [
+    30150.86702494012,
+    30310.559903457517
+  ],
+  "method": "incoherent average over bound pairs; frozen positions and velocities during gate"
+}

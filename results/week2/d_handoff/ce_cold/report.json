@@ -1,0 +1,526 @@
+{
+  "status": "completed",
+  "validation": "physical_validation_pending",
+  "camera": {
+    "effective_defocus_um": 0.0,
+    "sites": {
+      "p04_t0000_A0000": {
+        "recoil_energy_uk": 629.3839173467138,
+        "bright_recoil_retention": 0.8431830421976911,
+        "na": 0.23337295247532416,
+        "airy_radius_um": 2.039427574754296,
+        "xy_px": [
+          15.239237161460403,
+          11.503308527011407
+        ],
+        "scattered_photons": 1738.8397649064077,
+        "bright_signal_e": 13.482347299002113,
+        "fraction_in_roi": 0.941874900068943,
+        "rate_s": 11592265.099376053
+      },
+      "p04_t0000_A0004": {
+        "recoil_energy_uk": 629.3839155477282,
+        "bright_recoil_retention": 0.8431830435369888,
+        "na": 0.23337295247532416,
+        "airy_radius_um": 2.039427574754296,
+        "xy_px": [
+          24.630529668342163,
+          11.498481828264495
+        ],
+        "scattered_photons": 1738.8397599362333,
+        "bright_signal_e": 13.482347260465144,
+        "fraction_in_roi": 0.9265408036582776,
+        "rate_s": 11592265.066241557
+      }
+    },
+    "exposure_s": 0.00015,
+    "object_pitch_um": 0.38333333333333325,
+    "threshold_e": 5.8,
+    "manual_threshold_e": 7,
+    "threshold_mode": "auto",
+    "training_per_state": 1024,
+    "background_e_px": 0.0175548,
+    "basis": [
+      "00",
+      "01",
+      "10",
+      "11"
+    ],
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "validation": "physical_validation_pending",
+    "manual_counts": [
+      [
+        500,
+        9,
+        3,
+        0
+      ],
+      [
+        76,
+        434,
+        0,
+        2
+      ],
+      [
+        58,
+        4,
+        439,
+        11
+      ],
+      [
+        7,
+        52,
+        52,
+        401
+      ]
+    ],
+    "manual_pair_accuracy": 0.8662109375,
+    "pair_retention_by_state": [
+      0.9940179640539353,
+      0.8381390922614383,
+      0.8381390909301524,
+      0.7067046695978109
+    ],
+    "balanced_retained_correct": 0.7480111324844667,
+    "calibration_unresolved_states": [],
+    "calibration_counts": [
+      [
+        481,
+        23,
+        8,
+        0
+      ],
+      [
+        50,
+        442,
+        0,
+        20
+      ],
+      [
+        39,
+        3,
+        446,
+        24
+      ],
+      [
+        5,
+        33,
+        36,
+        438
+      ]
+    ],
+    "calibration_per_state": 512,
+    "balanced_pair_accuracy": 0.88232421875,
+    "exact_pair_agreement": 0.882960413080895,
+    "parity_agreement": 0.8868182087957742,
+    "even_probability_before_detection": 0.9967641750603314,
+    "bell_counts": [
+      [
+        8469,
+        388,
+        378,
+        16
+      ],
+      [
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        41,
+        6
+      ],
+      [
+        49,
+        573,
+        560,
+        6365
+      ]
+    ],
+    "frame_count": 16849
+  },
+  "grover_camera": {
+    "effective_defocus_um": 0.0,
+    "sites": {
+      "p04_t0000_A0000": {
+        "recoil_energy_uk": 629.3839173467138,
+        "bright_recoil_retention": 0.8431830421976911,
+        "na": 0.23337295247532416,
+        "airy_radius_um": 2.039427574754296,
+        "xy_px": [
+          15.239237161460403,
+          11.503308527011407
+        ],
+        "scattered_photons": 1738.8397649064077,
+        "bright_signal_e": 13.482347299002113,
+        "fraction_in_roi": 0.941874900068943,
+        "rate_s": 11592265.099376053
+      },
+      "p04_t0000_A0004": {
+        "recoil_energy_uk": 629.3839155477282,
+        "bright_recoil_retention": 0.8431830435369888,
+        "na": 0.23337295247532416,
+        "airy_radius_um": 2.039427574754296,
+        "xy_px": [
+          24.630529668342163,
+          11.498481828264495
+        ],
+        "scattered_photons": 1738.8397599362333,
+        "bright_signal_e": 13.482347260465144,
+        "fraction_in_roi": 0.9265408036582776,
+        "rate_s": 11592265.066241557
+      }
+    },
+    "exposure_s": 0.00015,
+    "object_pitch_um": 0.38333333333333325,
+    "threshold_e": 5.8,
+    "manual_threshold_e": 7,
+    "threshold_mode": "auto",
+    "training_per_state": 1024,
+    "background_e_px": 0.0175548,
+    "basis": [
+      "00",
+      "01",
+      "10",
+      "11"
+    ],
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "validation": "physical_validation_pending",
+    "manual_counts": [
+      [
+        500,
+        9,
+        3,
+        0
+      ],
+      [
+        76,
+        434,
+        0,
+        2
+      ],
+      [
+        58,
+        4,
+        439,
+        11
+      ],
+      [
+        7,
+        52,
+        52,
+        401
+      ]
+    ],
+    "manual_pair_accuracy": 0.8662109375,
+    "pair_retention_by_state": [
+      0.9940179640539353,
+      0.8381390922614383,
+      0.8381390909301524,
+      0.7067046695978109
+    ],
+    "balanced_retained_correct": 0.7480111324844667,
+    "calibration_unresolved_states": [],
+    "calibration_counts": [
+      [
+        481,
+        23,
+        8,
+        0
+      ],
+      [
+        50,
+        442,
+        0,
+        20
+      ],
+      [
+        39,
+        3,
+        446,
+        24
+      ],
+      [
+        5,
+        33,
+        36,
+        438
+      ]
+    ],
+    "calibration_per_state": 512,
+    "balanced_pair_accuracy": 0.88232421875,
+    "exact_pair_agreement": 0.8421943308419123,
+    "parity_agreement": 0.8483288675786208,
+    "even_probability_before_detection": 0.9989686288998663,
+    "grover_counts": [
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        7,
+        0
+      ],
+      [
+        87,
+        1081,
+        1068,
+        11928
+      ]
+    ],
+    "frame_count": 14182
+  },
+  "scope": "given_A_layout",
+  "device": "continuous",
+  "strategy": "greedy_then_backtracking",
+  "grover": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 0,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 5813,
+      "marked": 11929,
+      "unmarked": 2253,
+      "transport_initially_unbound": 0,
+      "gate_leakage": 5,
+      "insufficient_atoms": 0
+    },
+    "observed_z": {
+      "00": 87,
+      "01": 1090,
+      "10": 1076,
+      "11": 11929
+    },
+    "full_process_success_rate": null,
+    "full_success": null,
+    "conditional_success": {
+      "successes": 11929,
+      "total": 14182,
+      "rate": 0.841136652094204,
+      "wilson95": [
+        0.8350281485163039,
+        0.847060399285949
+      ]
+    },
+    "logical_survival": 0.9998477634080672,
+    "success_definition": "both atoms retained and observed Z = 11",
+    "marked_probability": 0.9988891018367696,
+    "approximation": "reuse each draw's frozen CZ twice, absorbing leakage, ideal X, C/E Raman H",
+    "given_layout_success": {
+      "successes": 11929,
+      "total": 20000,
+      "rate": 0.59645,
+      "wilson95": [
+        0.5896327339743497,
+        0.6032302222704278
+      ]
+    }
+  },
+  "pulse_reference_distance_m": 3.6e-06,
+  "gate_model_source": "ARC direct detuning at 3.6 um; symmetric global square pulses",
+  "gate_mode": "70S_thermal",
+  "reference_scope": "B thermal 70S per retained D draw, signed A rank-1 ARC interpolation.",
+  "temperature_to_depth_ratio": 0.005,
+  "transport_parameters": {
+    "mass_kg": 1.443160648e-25,
+    "trap_depth_k": 0.001,
+    "waist_m": 1e-06,
+    "temperature_k": 5e-06
+  },
+  "temperature_source": "D sensitivity run: temperature_override_uK / 1e6",
+  "resource_sufficient": true,
+  "load_duration_source": "reference control placeholder, excludes A MOT and cooling",
+  "qec_status": "conditional_pauli_twirl_validated",
+  "comparison": {
+    "duration_s": 6.000000000000001e-05,
+    "bare_exact": 0.0023942492049514085,
+    "per_round_depolarize1": 0.0011990405117952656,
+    "gate_noise_model": "conditional_independent_pauli_channel_2_after_cx",
+    "detector_error_model_approximate_disjoint_errors": true,
+    "rounds": 3,
+    "distance": 3,
+    "bases": {
+      "x": {
+        "encoded": {
+          "errors": 1,
+          "shots": 20000,
+          "rate": 5e-05,
+          "wilson95": [
+            8.826282272975176e-06,
+            0.00028319057022602927
+          ]
+        },
+        "bare": {
+          "errors": 55,
+          "shots": 20000,
+          "rate": 0.00275,
+          "wilson95": [
+            0.002113530088377825,
+            0.0035774497694182144
+          ]
+        }
+      },
+      "z": {
+        "encoded": {
+          "errors": 2,
+          "shots": 20000,
+          "rate": 0.0001,
+          "wilson95": [
+            2.7424035272727705e-05,
+            0.0003645736136206663
+          ]
+        },
+        "bare": {
+          "errors": 35,
+          "shots": 20000,
+          "rate": 0.00175,
+          "wilson95": [
+            0.0012586299858426166,
+            0.002432733944065632
+          ]
+        }
+      }
+    }
+  },
+  "excluded": [
+    "all leakage and its coherent amplitudes",
+    "intermediate_state_scattering",
+    "rydberg_spontaneous_decay",
+    "laser_phase_and_intensity_noise",
+    "correlations between successive gates",
+    "non-Pauli coherent information"
+  ],
+  "candidate_state": "70S1/2",
+  "geometry_success": true,
+  "failure_reason": null,
+  "source_atom_ids": [
+    "p04_t0000_A0000",
+    "p04_t0000_A0001",
+    "p04_t0000_A0002",
+    "p04_t0000_A0003",
+    "p04_t0000_A0004"
+  ],
+  "atom_ids": [
+    "p04_t0000_A0000",
+    "p04_t0000_A0004"
+  ],
+  "representative_distance_m": 3.5999959364396558e-06,
+  "gate_event_ref": "cz-70s-candidate",
+  "thermal_counts": {
+    "draws": 512,
+    "initially_bound_pairs": 512,
+    "retained_pairs": 512
+  },
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 0,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 3147,
+      "correct_parity": 14907,
+      "wrong_parity": 1942,
+      "transport_initially_unbound": 0,
+      "gate_leakage": 4,
+      "insufficient_atoms": 0
+    },
+    "observed_z": {
+      "00": 8520,
+      "01": 963,
+      "10": 979,
+      "11": 6387
+    },
+    "full_process_success_rate": null,
+    "full_success": null,
+    "conditional_success": {
+      "successes": 14907,
+      "total": 16849,
+      "rate": 0.88474093418007,
+      "wilson95": [
+        0.879831216250543,
+        0.8894752554017008
+      ]
+    },
+    "logical_survival": 0.9999255037121475,
+    "success_definition": "both atoms retained and observed Z parity even",
+    "fidelity": 0.9953460743497127,
+    "xx": 0.9938250918113976,
+    "given_layout_success": {
+      "successes": 14907,
+      "total": 20000,
+      "rate": 0.74535,
+      "wilson95": [
+        0.73926539176132,
+        0.7513403761459493
+      ]
+    }
+  },
+  "full_process_success_rate": null,
+  "rydberg_state": "70S1/2",
+  "loading": {
+    "model": "conditioned on supplied occupancy, no second loading draw",
+    "upstream": {
+      "n_sites": 16,
+      "n_atoms": 5,
+      "occupancy_fraction": 0.3125,
+      "target_zone": "gate",
+      "source_zones": [
+        "reservoir"
+      ],
+      "target_needed_atoms": 4,
+      "n_available_atoms": 5,
+      "resource_sufficient": true,
+      "trial_id": "p04_t0000",
+      "seed": 1557549118,
+      "p_load": 0.5,
+      "demo_input": 0,
+      "initial_zone": "reservoir",
+      "gate_zone_filled_by": "L3_rearrangement"
+    }
+  },
+  "readout": {
+    "source": "C/E pixel camera with A depth and D transport initial temperature",
+    "survival_before_imaging_heat": 0.997004495503373,
+    "active": true
+  },
+  "assumptions": [
+    "The fixture geometry is planned once and reused after successful loading.",
+    "The transport gate condition is retention of the selected pair.",
+    "Each accepted load draws one saved thermal pair, including initially unbound draws.",
+    "C/E Raman H at pulse onset, frozen after first CZ. Ideal X. C/E camera at representative sites. CZ-only QEC excludes Raman and readout errors."
+  ],
+  "missing_sources": [
+    "axial_motion",
+    "experimental_calibration",
+    "experimental_machine_calibration",
+    "experimental_mot_loading_rate",
+    "experimental_mot_loss_rate",
+    "measured_load_probability",
+    "multilevel_tweezer_polarizability",
+    "photon_scattering_loss",
+    "residual_phase",
+    "transport_dynamics_and_loss",
+    "trap_handoff_and_crosstalk",
+    "unknown_gate_dissipation"
+  ]
+}

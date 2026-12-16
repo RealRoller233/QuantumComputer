@@ -1,23 +1,46 @@
+"""Command-line entry point from the foundation, including the D Bell replay."""
+
 import argparse
 from pathlib import Path
-from .plot import render
-from .runner import execute
 
 
 def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ["demo","validate"]:
+    for name in ("demo", "validate"):
         sub = commands.add_parser(name)
         default = "baseline" if name == "demo" else "validation"
-        sub.add_argument("--config",type=Path,default=Path(f"configs/{default}.json"))
-        sub.add_argument("--out",type=Path,required=True)
-    commands.add_parser("plot").add_argument("--run",type=Path,required=True)
+        sub.add_argument("--config", type=Path, default=Path(f"configs/{default}.json"))
+        sub.add_argument("--out", type=Path, required=True)
+    commands.add_parser("plot").add_argument("--run", type=Path, required=True)
+    bell = commands.add_parser("bell-replay", help="Replay a D handoff through the foundation CZ and Bell circuit")
+    bell.add_argument("--handoff", type=Path, required=True)
+    bell.add_argument("--reference-bundle", type=Path, required=True)
+    bell.add_argument("--out", type=Path, required=True)
+    grover = commands.add_parser("grover", help="Run the ideal two-qubit Grover reference")
+    grover.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.command == "plot":
+        from .plot import render
+
         render(args.run)
+    elif args.command == "bell-replay":
+        from .layers.l5_circuit.bell_replay import replay
+
+        report = replay(args.handoff, args.reference_bundle, args.out)
+        print(f"{report['status']}: {report['retained_pairs']}/{report['initially_bound_pairs']} retained")
+    elif args.command == "grover":
+        from .io import write
+        from .layers.l5_circuit.grover import ideal_report
+
+        report = ideal_report()
+        args.out.mkdir(parents=True, exist_ok=False)
+        write(args.out / "report.json", report)
+        print(report["status"], args.out)
     else:
-        report = execute(args.config,args.out,args.command=="validate")
+        from .runner import execute
+
+        report = execute(args.config, args.out, args.command == "validate")
         print(report["status"], args.out)
 
 

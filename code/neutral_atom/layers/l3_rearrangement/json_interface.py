@@ -94,6 +94,10 @@ def build_output_json(report, metadata):
                         "end_xyz_m": [*[v * 1e-6 for v in move["end_um"]], metadata["plane_z_um"] * 1e-6],
                         "distance_m": move["distance_um"] * 1e-6,
                         "event_ref": None, "duration_s": None} for move in report["moves"]]
+    for record, move in zip(output["moves"], report["moves"]):
+        if "waypoints_um" in move:
+            record["waypoints_xyz_m"] = [[x * 1e-6, y * 1e-6, metadata["plane_z_um"] * 1e-6]
+                                         for x, y in move["waypoints_um"]]
     output["metrics"] = {"atom_count_initial": report["metrics"]["atom_count_initial"],
                          "atom_count_final": report["metrics"]["atom_count_final"],
                          "filled_target_count": report["metrics"]["filled_target_count"],
@@ -106,6 +110,12 @@ def build_output_json(report, metadata):
 def read_output_json(path):
     """下游最小读取器：不 import 求解器、不重算物理，仅检查并消费 JSON。"""
     data = read_json(path)
+    if isinstance(data, dict) and data.get("schema_version") == "neutral_atom/d-transport-v1":
+        if __package__:
+            from .transport import validate_transport_result
+        else:
+            from transport import validate_transport_result
+        return validate_transport_result(data)
     _require(isinstance(data, dict) and data.get("schema_version") == OUTPUT_VERSION, "未知 D 输出 JSON 版本")
     _require(data.get("coordinate_unit") == "m" and data.get("coordinate_frame") == "lab_xyz", "下游坐标必须为 lab_xyz / m")
     _require(data.get("interface_status") == STATUS and data.get("success_scope") == "geometry_only", "缺少接口提案/几何限定")
@@ -145,7 +155,13 @@ def read_output_json(path):
                  "搬运编号或起点不一致")
         _require(target in initial and target not in replay.values(), "搬运终点不存在或已占据")
         _require(move.get("start_xyz_m") == initial[source] and move.get("end_xyz_m") == initial[target], "搬运坐标与站点不一致")
-        _require(_number(move.get("distance_m")) and math.isclose(move["distance_m"], math.dist(initial[source], initial[target]), rel_tol=1e-9, abs_tol=1e-15), "搬运距离无效")
+        waypoints = move.get("waypoints_xyz_m", [])
+        _require(isinstance(waypoints, list) and all(_xyz(p) and p[2] == initial[source][2] for p in waypoints),
+                 "绕行路点无效")
+        route = [initial[source], *waypoints, initial[target]]
+        legs = [math.dist(a, b) for a, b in zip(route, route[1:])]
+        _require(all(leg > 0 for leg in legs) and _number(move.get("distance_m"))
+                 and math.isclose(move["distance_m"], sum(legs), rel_tol=1e-9, abs_tol=1e-15), "搬运距离无效")
         _require(move.get("event_ref") is None and move.get("duration_s") is None, "时序尚未定义")
         replay[atom_id] = target
     _require(replay == expected, "搬运列表回放与最终占据不同")

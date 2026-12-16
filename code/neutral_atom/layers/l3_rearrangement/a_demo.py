@@ -23,7 +23,7 @@ else:
 ROOT = Path(__file__).resolve().parents[4]
 
 
-def run(input_dir, output_root, min_separation_um=1.5, max_search_states=10000, input_json=None):
+def plan_input(input_dir, min_separation_um=1.5, max_search_states=10000, input_json=None, *, allow_detours=False, strategy=None):
     if input_json is not None and input_dir is not None:
         raise ValueError("只能选择 JSON 输入或旧目录导入之一")
     if input_json is not None:
@@ -31,12 +31,21 @@ def run(input_dir, output_root, min_separation_um=1.5, max_search_states=10000, 
     else:
         records, machine, preparation, upstream_report, provenance = load_a_inputs(input_dir)
     scenario, metadata = adapt_a_inputs(records, machine, preparation, upstream_report, min_separation_um)
-    report = plan_rearrangement(scenario, strategy="greedy_then_backtracking", max_search_states=max_search_states)
+    if strategy is None:
+        strategy = "greedy_then_detour" if allow_detours else "greedy_then_backtracking"
+    report = plan_rearrangement(scenario, strategy=strategy, max_search_states=max_search_states)
     report.update(input_kind="upstream_development_fixture" if metadata["demo_input"] else "upstream_unvalidated_input",
                   demo_input=metadata["demo_input"], upstream=metadata, provenance=provenance, input_scenario=scenario)
     report["assumptions"][0] = "Geometry and occupancy read from A's file contract; physical validation remains pending."
     handoff = make_handoff(report, metadata)
     report["selected_pair"] = handoff["selected_pair"]
+    return report, metadata, handoff
+
+
+def run(input_dir, output_root, min_separation_um=1.5, max_search_states=10000, input_json=None, *, allow_detours=False):
+    report, metadata, handoff = plan_input(input_dir, min_separation_um, max_search_states, input_json,
+                                           allow_detours=allow_detours)
+    provenance = report["provenance"]
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "_d_a_rearrangement_" + uuid4().hex[:8]
     report["run_id"] = run_id
     report["module_interface"] = {"input_format": "json" if input_json is not None else "legacy_csv_import",
@@ -83,6 +92,7 @@ def main():
     parser.add_argument("--output-root", type=Path, default=ROOT / "runs")
     parser.add_argument("--min-separation-um", type=float, default=1.5)
     parser.add_argument("--max-search-states", type=int, default=10000)
+    parser.add_argument("--allow-detours", action="store_true", help="直线规划受阻时允许折线路径")
     args = parser.parse_args()
     if args.export_input_json is not None:
         if args.input_dir is None:
@@ -96,7 +106,8 @@ def main():
     input_json = args.input_json if args.input_dir is None else None
     if input_json is None and args.input_dir is None:
         input_json = ROOT / "examples/contracts/d_rearrangement_input_v1.json"
-    report, directory = run(args.input_dir, args.output_root, args.min_separation_um, args.max_search_states, input_json=input_json)
+    report, directory = run(args.input_dir, args.output_root, args.min_separation_um, args.max_search_states,
+                            input_json=input_json, allow_detours=args.allow_detours)
     metrics = report["metrics"]
     print(f"Geometry success: {report['success']}; reason: {report['failure_reason']}")
     print(f"Atoms: {metrics['atom_count_initial']} -> {metrics['atom_count_final']}; "

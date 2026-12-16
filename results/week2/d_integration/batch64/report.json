@@ -1,0 +1,70 @@
+{
+  "validation": "physical_validation_pending",
+  "scope": "A loading index subset",
+  "p_load": 0.5,
+  "layouts": 64,
+  "shots_per_layout": 512,
+  "thermal_samples_per_layout": 64,
+  "geometry_successes": 63,
+  "bell": {
+    "full_success": {
+      "successes": 25661,
+      "total": 32768,
+      "rate": 0.783111572265625,
+      "layout_bootstrap95": [
+        0.7538734436035156,
+        0.8022476196289062
+      ]
+    },
+    "conditional_success": {
+      "successes": 25661,
+      "total": 28628,
+      "rate": 0.8963602067905547,
+      "layout_bootstrap95": [
+        0.8921500819476054,
+        0.9005512358802232
+      ]
+    },
+    "terminals": {
+      "load_failed": 0,
+      "rearrangement_failed": 512,
+      "transport_loss": 244,
+      "readout_loss": 618,
+      "correct_parity": 25661,
+      "wrong_parity": 2967,
+      "gate_leakage": 1372,
+      "transport_initially_unbound": 1394
+    }
+  },
+  "grover": {
+    "full_success": {
+      "successes": 22786,
+      "total": 32768,
+      "rate": 0.69537353515625,
+      "layout_bootstrap95": [
+        0.6677474975585938,
+        0.7151817321777344
+      ]
+    },
+    "conditional_success": {
+      "successes": 22786,
+      "total": 25740,
+      "rate": 0.8852369852369852,
+      "layout_bootstrap95": [
+        0.8803829837981566,
+        0.8900677599263513
+      ]
+    },
+    "terminals": {
+      "load_failed": 0,
+      "rearrangement_failed": 512,
+      "transport_loss": 244,
+      "readout_loss": 563,
+      "marked": 22786,
+      "unmarked": 2954,
+      "gate_leakage": 4315,
+      "transport_initially_unbound": 1394
+    }
+  },
+  "uncertainty": "2000 clustered bootstrap replicates over layouts, seed 20261218"
+}

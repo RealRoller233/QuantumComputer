@@ -1,0 +1,30 @@
+{
+  "schema_version": "neutral_atom/d-transport-config-v1",
+  "model": "classical_2d_independent_gaussian_traps",
+  "physical_parameters": {
+    "mass_kg": 1.443160648e-25,
+    "trap_depth_k": 0.001,
+    "waist_m": 0.000001,
+    "temperature_k": 0.0002019830017413331
+  },
+  "parameter_sources": {
+    "mass_kg": "Rb87 mass, rounded SI value",
+    "trap_depth_k": "A preparation.tweezer.depth_mK / 1000; design candidate",
+    "waist_m": "A preparation.tweezer.waist_um / 1000000; design candidate",
+    "temperature_k": "A preparation.cooling.temperature_final_uK / 1000000; phenomenological endpoint, not E's 5 uK assumption"
+  },
+  "schedule": {"move_duration_s": 0.00002, "gate_hold_s": 0.00005},
+  "precision": {"samples": 256, "seed": 20261209, "steps_per_period": 80, "max_steps": 100000},
+  "optimization": {
+    "move_durations_s": [0.00002, 0.00005, 0.0001, 0.00015, 0.000175, 0.00019, 0.000195, 0.0002, 0.000205, 0.00021, 0.00022, 0.00025, 0.0005],
+    "constraints": {"minimum_target_retention_wilson_lower95": 0.95, "maximum_target_cold_offset_m": 0.0000001, "maximum_target_cold_speed_m_s": 0.01},
+    "constraint_status": "design_assumptions_pending_B_C_E_review",
+    "objective": "minimum_total_duration_among_grid_candidates_meeting_constraints"
+  },
+  "benchmark": {"trials": 100, "seed": 20261209, "load_probability": 0.5, "max_search_states": 1000},
+  "independent_validation": {"samples": 512, "seed": 20261211},
+  "source_model": {
+    "reference": "https://github.com/RealRoller233/QuantumComputer/blob/e552f1c77ad43b3edd600ef61250deec1d602032/code/neutral_atom/transport.py",
+    "relationship": "Same finite-depth Gaussian force and minimum-jerk command; D extends to 2D and a continuous multi-event timeline. Not a drop-in E implementation."
+  }
+}

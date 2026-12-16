@@ -63,7 +63,7 @@ def force_acceleration(position, center, physical):
 
 
 def evaluate_transport(geometry, config, include_samples=True, *, slm_frames_per_move=None,
-                       include_trace=True):
+                       include_trace=True, pulse_leads_s=()):
     """消费已保存的几何 JSON，返回新的物理有效模型 JSON，不改写上游。"""
     validate_config(config)
     if slm_frames_per_move is not None and (
@@ -121,7 +121,7 @@ def evaluate_transport(geometry, config, include_samples=True, *, slm_frames_per
     current_time = 0.
     total_steps = 0
 
-    def advance(duration, moving_index=None, destination=None):
+    def advance(duration, moving_index=None, destination=None, pulse_leads=()):
         nonlocal position, velocity, center, total_steps, current_time
         if duration == 0:
             return
@@ -130,6 +130,13 @@ def evaluate_transport(geometry, config, include_samples=True, *, slm_frames_per
         if total_steps > precision["max_steps"]:
             raise ValueError("运动积分超过 max_steps；明确增加限制或缩短扫描，不跳过积分")
         dt = duration/steps
+        targets = {}
+        for lead in pulse_leads:
+            if not 0 < lead <= duration:
+                raise ValueError("pre-CZ pulse starts outside the final hold")
+            t = (duration-lead)/dt
+            index_step = min(int(t), steps-1)
+            targets.setdefault(index_step, []).append((lead, t-index_step))
         origin = center.copy()
         displacement = np.zeros_like(center)
         if moving_index is not None:
@@ -139,6 +146,11 @@ def evaluate_transport(geometry, config, include_samples=True, *, slm_frames_per
             c0 = origin + (10*u0**3-15*u0**4+6*u0**5)*displacement
             c1 = origin + (10*u1**3-15*u1**4+6*u1**5)*displacement
             velocity += .5*dt*force_acceleration(position, c0, physical)
+            for lead, fraction in targets.get(step, ()):
+                # Interpolate along this Verlet drift without changing the CZ trajectory.
+                at_pulse = position + (fraction*dt)*velocity
+                result.setdefault("pre_cz_positions", []).append(dict(
+                    lead_s=lead, atom_order=ids, xy_m=at_pulse.tolist()))
             position += dt*velocity
             velocity += .5*dt*force_acceleration(position, c1, physical)
             if include_trace and (step % max(1, steps//40) == 0 or step == steps-1):
@@ -191,7 +203,7 @@ def evaluate_transport(geometry, config, include_samples=True, *, slm_frames_per
         completion[atom_id] = current_time
     schedule.append({"event_id": "D-local-gate-hold", "event_namespace": "D_local_provisional",
                      "kind": "hold", "start_s": current_time, "duration_s": hold_time})
-    advance(hold_time)
+    advance(hold_time, pulse_leads=pulse_leads_s)
     energy = energy_above_bottom(position, velocity, center, physical)
     gate_bound = energy[1:] < depth
     retained = gate_bound & initially_bound

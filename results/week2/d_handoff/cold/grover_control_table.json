@@ -1,0 +1,240 @@
+[
+  {
+    "event_id": "load-001",
+    "kind": "load",
+    "start_s": 0.0,
+    "duration_s": 0.12,
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0001",
+      "p04_t0000_A0002",
+      "p04_t0000_A0003",
+      "p04_t0000_A0004"
+    ],
+    "source": "demo schedule"
+  },
+  {
+    "event_id": "D-local-move-000",
+    "kind": "move",
+    "start_s": 0.12,
+    "duration_s": 0.000205,
+    "atom_ids": [
+      "p04_t0000_A0004"
+    ],
+    "start_xyz_m": [
+      3e-06,
+      9e-06,
+      0.0
+    ],
+    "end_xyz_m": [
+      1.8e-06,
+      2.8199999999999998e-05,
+      0.0
+    ],
+    "source": "D serial transport"
+  },
+  {
+    "event_id": "D-local-move-001",
+    "kind": "move",
+    "start_s": 0.12020499999999999,
+    "duration_s": 0.000205,
+    "atom_ids": [
+      "p04_t0000_A0003"
+    ],
+    "start_xyz_m": [
+      -3e-06,
+      9e-06,
+      0.0
+    ],
+    "end_xyz_m": [
+      -1.8e-06,
+      3.18e-05,
+      0.0
+    ],
+    "source": "D serial transport"
+  },
+  {
+    "event_id": "D-local-move-002",
+    "kind": "move",
+    "start_s": 0.12040999999999999,
+    "duration_s": 0.000205,
+    "atom_ids": [
+      "p04_t0000_A0002"
+    ],
+    "start_xyz_m": [
+      -9e-06,
+      9e-06,
+      0.0
+    ],
+    "end_xyz_m": [
+      1.8e-06,
+      3.18e-05,
+      0.0
+    ],
+    "source": "D serial transport"
+  },
+  {
+    "event_id": "D-local-move-003",
+    "kind": "move",
+    "start_s": 0.12061499999999999,
+    "duration_s": 0.000205,
+    "atom_ids": [
+      "p04_t0000_A0000"
+    ],
+    "start_xyz_m": [
+      -3e-06,
+      -9e-06,
+      0.0
+    ],
+    "end_xyz_m": [
+      -1.8e-06,
+      2.8199999999999998e-05,
+      0.0
+    ],
+    "source": "D serial transport"
+  },
+  {
+    "event_id": "d-bell-hold",
+    "kind": "hold",
+    "start_s": 0.12081999999999998,
+    "duration_s": 4.980000000000262e-05,
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "source": "D gate hold"
+  },
+  {
+    "event_id": "h-1",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0000"
+    ],
+    "source": "Bell program",
+    "start_s": 0.12086979999999999
+  },
+  {
+    "event_id": "h-2",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0004"
+    ],
+    "source": "Bell program",
+    "start_s": 0.12086989999999999
+  },
+  {
+    "event_id": "cz-70s-candidate",
+    "kind": "cz",
+    "start_s": 0.12086999999999999,
+    "duration_s": 3.0241763389249905e-07,
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "source": "ARC direct detuning at 3.6 um; symmetric global square pulses"
+  },
+  {
+    "event_id": "grover-h-0",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0000"
+    ],
+    "source": "Bell program",
+    "start_s": 0.12087030241763388
+  },
+  {
+    "event_id": "grover-h-1",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0004"
+    ],
+    "source": "Bell program",
+    "start_s": 0.12087040241763389
+  },
+  {
+    "event_id": "grover-x-2",
+    "kind": "x",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0000"
+    ],
+    "source": "ideal X, assumed H duration",
+    "start_s": 0.12087050241763389
+  },
+  {
+    "event_id": "grover-x-3",
+    "kind": "x",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0004"
+    ],
+    "source": "ideal X, assumed H duration",
+    "start_s": 0.1208706024176339
+  },
+  {
+    "event_id": "grover-cz-002",
+    "kind": "cz",
+    "start_s": 0.1208707024176339,
+    "duration_s": 3.0241763389249905e-07,
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "source": "frozen reuse of cz-70s-candidate"
+  },
+  {
+    "event_id": "grover-x-5",
+    "kind": "x",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0000"
+    ],
+    "source": "ideal X, assumed H duration",
+    "start_s": 0.12087100483526779
+  },
+  {
+    "event_id": "grover-x-6",
+    "kind": "x",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0004"
+    ],
+    "source": "ideal X, assumed H duration",
+    "start_s": 0.12087110483526779
+  },
+  {
+    "event_id": "grover-h-7",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0000"
+    ],
+    "source": "Bell program",
+    "start_s": 0.1208712048352678
+  },
+  {
+    "event_id": "grover-h-8",
+    "kind": "h",
+    "duration_s": 1e-07,
+    "atom_ids": [
+      "p04_t0000_A0004"
+    ],
+    "source": "Bell program",
+    "start_s": 0.1208713048352678
+  },
+  {
+    "event_id": "readout-001",
+    "kind": "readout",
+    "start_s": 0.1208714048352678,
+    "duration_s": 0.0001,
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "source": "demo schedule"
+  }
+]

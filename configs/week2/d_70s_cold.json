@@ -1,0 +1,15 @@
+{
+  "d_bell": {
+    "reference": "../../results/week1/l4_gates/inputs/bundle.json",
+    "occupancy": "../../results/week2/l2_preparation/representative_inputs/baseline_sufficient",
+    "loading_mode": "preloaded",
+    "transport": "../knobs/d_transport.json",
+    "move_duration_s": 0.000205,
+    "thermal_70s": {
+      "candidate": "../../results/week2/l4_70s_candidate",
+      "direct": "../../results/week2/a_thermal_handoff/70S_direct.csv",
+      "spectra": "../../results/week1/l2_preparation"
+    },
+    "temperature_override_uK": 5
+  }
+}

@@ -6,18 +6,16 @@ def render(out):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     report = read(out/"report.json")
+    if report.get("scope") in ("fixed_A_occupancy_model", "given_A_layout"):
+        from .layers.l3_rearrangement.plot import plot_report
+
+        plot_report(out/"L3"/"report.json", out/"L3"/"rearrangement.png")
     if "transport" in report:
         plot_transport(out, report, plt)
     if "fields" in report:
         plot_fields(out, report, plt)
     if "bell" in report:
         bell_summary(out, report)
-    if report.get("scope") in ("fixed_A_occupancy_model", "given_A_layout"):
-        from .layers.l3_rearrangement.plot import plot_report
-
-        plot_report(out/"L3"/"report.json", out/"L3"/"rearrangement.png")
-        if not report.get("comparison"):
-            return
     comparison = report.get("comparison")
     if report.get("qec_status") and comparison is None:
         return
@@ -75,6 +73,8 @@ def bell_summary(out, report):
     if "gate_leakage" in counts:
         labels["gate_leakage"] = "门后泄漏出逻辑空间"
     if "transport_initially_unbound" in counts:
+        if "insufficient_atoms" in counts:
+            labels["insufficient_atoms"] = "装载原子数不足"
         labels["transport_initially_unbound"] = "热样本初始未同时束缚"
     lines += [f"|{label}|{counts[key]:,}|" for key,label in labels.items()]
     lines += ["", "## 怎样看成功率", "",

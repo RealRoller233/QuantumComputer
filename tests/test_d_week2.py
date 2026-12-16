@@ -10,7 +10,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "code"))
 
-from neutral_atom.bell import measure
+from neutral_atom.layers.l5_circuit.d_measure import measure
 from neutral_atom.layers.l5_circuit.bell import CZ
 from neutral_atom.layers.l5_circuit.d_bell_run import control_table
 from neutral_atom.layers.l5_circuit.grover import ideal_report, run_grover

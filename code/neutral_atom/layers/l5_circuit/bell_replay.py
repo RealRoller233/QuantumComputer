@@ -50,7 +50,16 @@ def make_channels(root, handoff, reference, handoff_sha256):
     arrival = read(root / "L3" / "gate_arrival.json")
     fields = evaluate(root, geometry, arrival, gate)
     candidate = reference.get("candidate")
-    if candidate:
+    if reference.get("thermal_70s"):
+        from .d_thermal import propagate
+        centers = np.array([a["trap_center_xyz_m"] for a in nominal_atoms])
+        if not np.isclose(np.linalg.norm(centers[0]-centers[1]), candidate["fit"]["distance_m"],
+                          atol=1e-15, rtol=0):
+            raise ValueError("70S pulse and D trap spacing differ")
+        result = propagate(root, handoff, reference, candidate, retained_ids)
+        record, channels, thermal = result["physics"], result["channels"], result["summary"]
+        channel_record = result["channel"]
+    elif candidate:
         nominal, record = candidate["operator"], candidate["gate"]
         centers = np.array([a["trap_center_xyz_m"] for a in nominal_atoms])
         if not np.isclose(np.linalg.norm(centers[0] - centers[1]), record["distance_m"], atol=1e-15, rtol=0):
@@ -69,8 +78,9 @@ def make_channels(root, handoff, reference, handoff_sha256):
                                np.asarray([a["retained"] for a in atoms]),
                                np.asarray([a["initially_bound"] for a in atoms]))
         _, channels, thermal = thermal_gate(reference["rydberg"], geometry, fields, gate, states)
-    channel_record = gate_channel_record(gate["event_ref"], nominal, channels, retained_ids)
-    if candidate:
+    if not reference.get("thermal_70s"):
+        channel_record = gate_channel_record(gate["event_ref"], nominal, channels, retained_ids)
+    if candidate and not reference.get("thermal_70s"):
         channel_record["thermal"].update(status="nominal_repeated_for_draw_index_only",
                                           weights="same 70S operator on every retained draw")
     channel_record.update(atom_ids=ids, handoff_sha256=handoff_sha256,

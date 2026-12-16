@@ -36,7 +36,7 @@ def ideal_report():
             "marked_probability": marked_probability}
 
 
-def channel_state(block, schedule, ids):
+def channel_state(block, schedule, ids, pulses=None):
     """Keep each draw paired across both CZs. Leakage is absorbing between gates."""
     blocks = np.asarray(block, dtype=complex).reshape(-1, 4, 4)
     vectors = np.zeros((len(blocks), 4), dtype=complex)
@@ -50,6 +50,9 @@ def channel_state(block, schedule, ids):
             vectors = np.einsum("bij,bj->bi", blocks, vectors)
             count += 1
         elif kind in ("h", "x"):
+            if kind == "h" and pulses is not None:
+                vectors = np.einsum("bij,bj->bi", pulses[event["event_id"]], vectors)
+                continue
             slot = ids.index(event["atom_ids"][0])
             op = (CONTROL_H, TARGET_H)[slot] if kind == "h" else (
                 np.kron(X, np.eye(2)) if slot == 0 else np.kron(np.eye(2), X))
@@ -81,8 +84,9 @@ def control_sequence(schedule):
             event = dict(cz, event_id="grover-cz-002", source="frozen reuse of " + cz["event_id"])
         else:
             slot = (index if index < 4 else index-5) % 2
+            source = schedule[-2].get("source", "ideal H") if kind == "h" else "ideal X, assumed H duration"
             event = dict(schedule[-2], event_id=f"grover-{kind}-{index}", kind=kind,
-                         atom_ids=[pair[slot]], source="ideal local gate, assumed H duration")
+                         atom_ids=[pair[slot]], source=source)
         prefix.append(dict(event, start_s=time))
         time += event["duration_s"]
     return [*prefix, dict(schedule[-1], start_s=time)]

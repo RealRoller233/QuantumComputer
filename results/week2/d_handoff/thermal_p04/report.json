@@ -1,0 +1,57 @@
+{
+  "validation": "physical_validation_pending",
+  "scope": "A loading index subset",
+  "gate_mode": "70S_thermal",
+  "temperature_override_uK": null,
+  "ce_experiment": false,
+  "resource_sufficient": 988,
+  "unresolved_layouts": 14,
+  "p_load": 0.5,
+  "layouts": 1000,
+  "shots_per_layout": 512,
+  "thermal_samples_per_layout": 64,
+  "geometry_successes": 988,
+  "bell": {
+    "full_success": null,
+    "conditional_success": null,
+    "total": 512000,
+    "unresolved_attempts": 7168,
+    "full_success_bounds": [
+      0.86422265625,
+      0.87822265625
+    ],
+    "known_terminals": {
+      "correct_parity": 442482,
+      "gate_leakage": 1153,
+      "insufficient_atoms": 6144,
+      "load_failed": 0,
+      "readout_loss": 9404,
+      "rearrangement_failed": 0,
+      "transport_initially_unbound": 21642,
+      "transport_loss": 3520,
+      "wrong_parity": 20487
+    }
+  },
+  "grover": {
+    "full_success": null,
+    "conditional_success": null,
+    "total": 512000,
+    "unresolved_attempts": 7168,
+    "full_success_bounds": [
+      0.842666015625,
+      0.856666015625
+    ],
+    "known_terminals": {
+      "gate_leakage": 2216,
+      "insufficient_atoms": 6144,
+      "load_failed": 0,
+      "marked": 431445,
+      "readout_loss": 9379,
+      "rearrangement_failed": 0,
+      "transport_initially_unbound": 21642,
+      "transport_loss": 3520,
+      "unmarked": 30486
+    }
+  },
+  "uncertainty": "2000 layout bootstrap replicates (seed 20261218) if complete, otherwise worst-case layout bounds"
+}

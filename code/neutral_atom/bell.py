@@ -55,47 +55,33 @@ def evolve(schedule, ids, p, channel=None, logical_block=None):
                      probabilities=np.diag(rho).real.tolist())
 
 
-def measure(root, data, schedule, p, logical_block=None, transport_draws=None, *, source_atom_ids=None,
-            grover=False):
+def measure(root, data, schedule, p, logical_block=None, transport_draws=None):
     config = data["bell"]
     ids = data["gate"]["atom_ids"]
     arrived = data["arrival"]["success"]
     physics = None
     per_pair = {}
-    good, bad = ("marked", "unmarked") if grover else ("correct_parity", "wrong_parity")
-    out = root/"L5"/"grover" if grover else root/"L5"
-    def simulate(block):
-        if grover:
-            from .layers.l5_circuit.grover import channel_state
-            return channel_state(block, schedule, ids)
-        return evolve(schedule, ids, p, data["gate"].get("bell_channel"), block)
-
     if arrived and (logical_block is None or logical_block.size):
-        rho, physics = simulate(logical_block)
+        rho, physics = evolve(schedule, ids, p, data["gate"].get("bell_channel"), logical_block)
         probs = np.maximum(0., np.diag(rho).real)
         if probs.sum():
             probs /= probs.sum()
-        write(out/("grover_state.json" if grover else "bell_state.json"), physics)
-    out.mkdir(parents=True, exist_ok=True)
+        write(root/"L5"/"bell_state.json", physics)
+    out = root/"L5"
+    out.mkdir(exist_ok=True)
     rng = np.random.default_rng(data["precision"]["seed"])
     n = data["precision"]["shots"]
     counts = {k:0 for k in ("load_failed","rearrangement_failed","transport_loss",
-                             "readout_loss",good,bad)}
+                             "readout_loss","correct_parity","wrong_parity")}
     if logical_block is not None:
         counts["gate_leakage"] = 0
-    if source_atom_ids is not None:
-        counts.update(transport_initially_unbound=0, gate_leakage=0)
-        loading_rng = np.random.default_rng([data["precision"]["seed"], 1])
-        pair_slots = [source_atom_ids.index(atom_id) for atom_id in ids]
     if transport_draws is not None:
-        initial_mask = transport_draws["initially_bound"]
-        eligible = (np.arange(len(initial_mask)) if source_atom_ids is not None
-                    else np.flatnonzero(initial_mask.all(axis=1)))
+        eligible = np.flatnonzero(transport_draws["initially_bound"].all(axis=1))
         if not len(eligible):
             raise ValueError("no initially bound pair; cannot estimate conditional transport")
         retained_indices = np.flatnonzero(transport_draws["retained"].all(axis=1))
         for draw, block in zip(retained_indices, logical_block, strict=True):
-            _, stats = simulate(block)
+            _, stats = evolve(schedule, ids, p, logical_block=block)
             weights = np.maximum(0.,stats["probabilities"])
             per_pair[draw] = (stats["logical_survival"], weights/weights.sum() if weights.sum() else weights)
     observed = {format(i,"02b"):0 for i in range(4)}
@@ -107,22 +93,14 @@ def measure(root, data, schedule, p, logical_block=None, transport_draws=None, *
                    "true_z","observed_z","terminal_status"]
         if transport_draws is not None:
             headers.append("thermal_pair_draw")
-        if source_atom_ids is not None:
-            headers.extend(["loaded_source_atoms", "cz_executed"])
         writer.writerow(headers)
         for i in range(n):
             draw_values = uniforms[i] if uniforms is not None else None
-            if source_atom_ids is not None:
-                source_loaded = loading_rng.random(len(source_atom_ids)) < config["load_per_atom"]
-                loaded = source_loaded[pair_slots]
-                load_ok = all(source_loaded)
-            else:
-                loaded = (rng.random(2) if draw_values is None else draw_values[:2]) < config["load_per_atom"]
-                load_ok = all(loaded)
+            loaded = (rng.random(2) if draw_values is None else draw_values[:2]) < config["load_per_atom"]
             moved = readable = ()
             truth = result = ""
             draw = ""
-            if not load_ok:
+            if not all(loaded):
                 status = "load_failed"
             elif not arrived:
                 status = "rearrangement_failed"
@@ -136,9 +114,7 @@ def measure(root, data, schedule, p, logical_block=None, transport_draws=None, *
                     moved = transport_draws["retained"][draw]
                     if all(moved):
                         survival,weights = per_pair[draw]
-                if source_atom_ids is not None and transport_draws is not None and not all(initial_mask[draw]):
-                    status = "transport_initially_unbound"
-                elif not all(moved):
+                if not all(moved):
                     status = "transport_loss"
                 elif logical_block is not None and (rng.random() if draw_values is None else draw_values[3]) >= survival:
                     status = "gate_leakage"
@@ -160,30 +136,23 @@ def measure(root, data, schedule, p, logical_block=None, transport_draws=None, *
                         flips = flip_draw < config["readout_flip_per_atom"]
                         result = "".join(str(int(bit)^int(flip)) for bit,flip in zip(truth,flips))
                         observed[result] += 1
-                        correct = result == "11" if grover else result in ("00","11")
-                        status = good if correct else bad
+                        status = "correct_parity" if result in ("00","11") else "wrong_parity"
             counts[status] += 1
             masks = ["".join(str(int(v)) for v in mask) for mask in (loaded,moved,readable)]
             row = [i+1,*masks,truth,result,status]
             if transport_draws is not None:
                 row.append(draw)
-            if source_atom_ids is not None:
-                row.extend(["".join(str(int(v)) for v in source_loaded),
-                            int(status in ("gate_leakage", "readout_loss", good, bad))])
             writer.writerow(row)
     valid = sum(observed.values())
-    correct = counts[good]
-    result = dict(attempts=n, terminal_counts=counts, observed_z=observed,
+    correct = counts["correct_parity"]
+    return dict(attempts=n, terminal_counts=counts, observed_z=observed,
                 full_process_success_rate=correct/n,
                 full_success=success_interval(correct,n),
                 conditional_success=success_interval(correct,valid) if valid else None,
                 logical_survival=physics["logical_survival"] if physics else None,
+                fidelity=physics["fidelity"] if physics else None,
+                xx=physics["xx"] if physics else None,
                 success_definition="both atoms retained and observed Z parity even")
-    if grover:
-        return dict(result, marked_probability=physics["probabilities"][3] if physics and physics["logical_survival"] else None,
-                    success_definition="both atoms retained and observed Z = 11",
-                    approximation="reuse each draw's frozen CZ twice, absorbing leakage, ideal H and X")
-    return dict(result, fidelity=physics["fidelity"] if physics else None, xx=physics["xx"] if physics else None)
 
 
 def success_interval(correct, total):

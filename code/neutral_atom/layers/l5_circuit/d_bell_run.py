@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ...bell import measure
+from .d_measure import measure
 from ...io import check, check_geometry, load, read, table, write
 from ...qec import compare
 from ...qec_mapping import build_mapping
@@ -26,7 +26,7 @@ from .bell_replay import LOGICAL_ROWS, make_channels, read_channels
 def map_and_decode(root, reference, channels, event):
     directory = root / "L4"
     physics = read(directory / "rydberg_gate.json")
-    if "candidate" in reference:
+    if "candidate" in reference and not reference.get("thermal_70s"):
         budget = error_budget_record(physics)
         mapping = build_mapping(event, reference["candidate"]["operator"], None, budget)
         mapping["assumptions"] = [s for s in mapping["assumptions"] if "thermal" not in s]
@@ -108,7 +108,8 @@ def save_inputs(root, config):
     if set(wrapper) != {"d_bell"}:
         raise ValueError("D Bell bundle must contain only the d_bell block")
     options = wrapper["d_bell"]
-    optional = {"allow_detours", "strategy", "device", "frames", "loading_mode", "devices", "nominal_70s"}
+    optional = {"allow_detours", "strategy", "device", "frames", "loading_mode", "devices", "nominal_70s",
+                "thermal_70s", "temperature_override_uK", "ce_experiment"}
     if set(options) - optional != {"reference", "occupancy", "transport", "move_duration_s"}:
         raise ValueError("D Bell requires reference, occupancy, transport and move_duration_s")
     allow_detours = options.get("allow_detours", False)
@@ -130,6 +131,15 @@ def save_inputs(root, config):
     else:
         occupancy.write_bytes(source.read_bytes())
     transport = read(config.parent / options["transport"])
+    if "thermal_70s" in options:
+        from .d_thermal import snapshot
+        if "nominal_70s" in options:
+            raise ValueError("choose one 70S gate model")
+        options["thermal_70s"] = snapshot(config.parent, options["thermal_70s"], inputs/"thermal")
+    if "ce_experiment" in options:
+        from .d_optics import freeze
+        freeze(config.parent / options["ce_experiment"], inputs/"ce")
+        options["ce_experiment"] = "ce/bundle.json"
     if "nominal_70s" in options:
         snapshot_candidate(config.parent / options["nominal_70s"], inputs / "nominal_70s")
         options["nominal_70s"] = "nominal_70s"
@@ -182,9 +192,25 @@ def run(root, config, validate):
     preparation = upstream["preparation"]
     check_selection(upstream)
     apply_preparation(transport_config, preparation)
+    if "temperature_override_uK" in options:
+        temp = options["temperature_override_uK"]
+        if type(temp) not in (int, float) or not math.isfinite(temp) or temp <= 0:
+            raise ValueError("temperature_override_uK must be positive")
+        transport_config["physical_parameters"]["temperature_k"] = temp / 1e6
+        transport_config["parameter_sources"]["temperature_k"] = "D sensitivity run: temperature_override_uK / 1e6"
     nominal = "nominal_70s" in options
+    thermal = "thermal_70s" in options
+    if thermal:
+        beams = reference["rydberg"]["beams"]
+        bind_candidate(root/"inputs/thermal/candidate", upstream, reference)
+        reference["rydberg"]["beams"] = beams
+        reference["thermal_70s"] = True
     if nominal:
         bind_candidate(root / "inputs" / "nominal_70s", upstream, reference)
+    ce, leads = None, ()
+    if "ce_experiment" in options:
+        from .d_optics import prepare
+        ce, leads = prepare(root, reference)
     mode = options.get("loading_mode", "fixture")
     if mode not in ("fixture", "preloaded"):
         raise ValueError("unknown loading mode")
@@ -223,7 +249,8 @@ def run(root, config, validate):
     geometry = build_output_json(geometry_report, metadata)
     write(directory / "rearrangement.json", geometry)
     write(directory / "b_geometry.json", export(directory / "rearrangement.json"))
-    transport = evaluate_transport(read(directory / "rearrangement.json"), transport_config, slm_frames_per_move=frames)
+    transport = evaluate_transport(read(directory / "rearrangement.json"), transport_config,
+                                   slm_frames_per_move=frames, pulse_leads_s=leads)
     transport_path = directory / "transport.json"
     write(transport_path, transport)
     source_ids = [row["atom_id"] for row in geometry["occupancy_initial"] if row["occupied"]]
@@ -241,7 +268,8 @@ def run(root, config, validate):
 
     pair, block, masks, gate_event = [], None, None, None
     distance, counts = None, None
-    status = "rearrangement_failed"
+    insufficient = geometry["failure_reason"] == "insufficient_atoms"
+    status = "insufficient_atoms" if insufficient else "rearrangement_failed"
     if handoff is not None:
         handoff_path = directory / "bell_handoff.json"
         write(handoff_path, handoff)
@@ -269,13 +297,21 @@ def run(root, config, validate):
         failed = dict(source="D selected pair", success=False, reason=geometry["failure_reason"] or status, atoms=[])
         check("arrival", failed)
         write(directory / "gate_arrival.json", failed)
-    bell_data = dict(reference, gate={"atom_ids": pair}, arrival={"success": handoff is not None})
-    bell = measure(root, bell_data, read(root / "control_table.json"), None, block, masks, source_atom_ids=source_ids)
+    bell_data = dict(reference, gate={"atom_ids": pair}, arrival={"success": handoff is not None,
+                                                                "insufficient_atoms": insufficient})
     sequence = control_sequence(schedule)
     check("control", sequence)
     write(root / "grover_control_table.json", sequence)
+    bell_optics, grover_optics = {}, {}
+    if ce and gate_event:
+        from .d_optics import optical_run
+        bell_optics, grover_optics = optical_run(
+            root, ce, transport_config["physical_parameters"], transport, handoff, list(channels),
+            [("bell", schedule), ("grover", sequence)], reference["precision"]["seed"])
+    bell = measure(root, bell_data, read(root / "control_table.json"), None, block, masks,
+                   source_atom_ids=source_ids, **bell_optics)
     grover = measure(root, bell_data, read(root / "grover_control_table.json"), None, block, masks,
-                     source_atom_ids=source_ids, grover=True)
+                     source_atom_ids=source_ids, grover=True, **grover_optics)
     if mode == "preloaded":
         for result in (bell, grover):
             result["given_layout_success"] = result["full_success"]
@@ -296,16 +332,21 @@ def run(root, config, validate):
             raise ValueError("D Bell terminal counts or downstream failure handling are inconsistent")
 
     return dict(status=status, validation="physical_validation_pending",
+                **({"camera": bell_optics["camera"].report,
+                    "grover_camera": grover_optics["camera"].report} if bell_optics else {}),
                 scope="fixed_A_occupancy_model" if mode == "fixture" else "given_A_layout",
                 device=device, strategy=geometry_report["strategy"], grover=grover,
                 pulse_reference_distance_m=reference["gate"]["distance_m"],
                 gate_model_source=reference["rydberg"]["source"],
-                gate_mode="70S_nominal_control" if nominal else "53S_thermal",
-                reference_scope=("B nominal 70S channel reused after D retention. No motion-dependent gate or V(R)."
+                gate_mode="70S_thermal" if thermal else "70S_nominal_control" if nominal else "53S_thermal",
+                reference_scope=("B thermal 70S per retained D draw, signed A rank-1 ARC interpolation." if thermal else
+                                 "B nominal 70S channel reused after D retention. No motion-dependent gate or V(R)."
                                  if nominal else "B optical geometry and 53S pulse only. A candidate state and C6 not substituted."),
                 temperature_to_depth_ratio=transport_config["physical_parameters"]["temperature_k"] /
                                            transport_config["physical_parameters"]["trap_depth_k"],
                 transport_parameters=transport_config["physical_parameters"],
+                temperature_source=transport_config["parameter_sources"]["temperature_k"],
+                resource_sufficient=not insufficient,
                 load_duration_source="reference control placeholder, excludes A MOT and cooling",
                 qec_status=mapping.get("status", "skipped_no_gate"), comparison=comparison,
                 excluded=mapping.get("excluded", []), candidate_state=upstream["machine"]["rydberg"]["state"],
@@ -319,13 +360,18 @@ def run(root, config, validate):
                               acceptance="all occupied source sites in the fixed fixture must load")
                          if mode == "fixture" else dict(model="conditioned on supplied occupancy, no second loading draw",
                                                         upstream=preparation["loading"])),
-                readout=dict(survival_per_atom=reference["bell"]["readout_survival_per_atom"],
+                readout=(dict(source="C/E pixel camera with A depth and D transport initial temperature",
+                              survival_before_imaging_heat=reference["bell"]["readout_survival_per_atom"],
+                              active=bool(bell_optics)) if ce else
+                         dict(survival_per_atom=reference["bell"]["readout_survival_per_atom"],
                              flip_per_atom=reference["bell"]["readout_flip_per_atom"],
-                             source=reference["bell"]["source"]),
+                             source=reference["bell"]["source"])),
                 assumptions=["The fixture geometry is planned once and reused after successful loading.",
                              "The transport gate condition is retention of the selected pair.",
                              "Each accepted load draws one saved thermal pair, including initially unbound draws.",
-                             "Pre-CZ H operations are ideal and occur during the end of the transport hold."],
+                             ("C/E Raman H at pulse onset, frozen after first CZ. Ideal X. C/E camera at representative sites. "
+                              "CZ-only QEC excludes Raman and readout errors." if ce else
+                              "Pre-CZ H operations are ideal and occur during the end of the transport hold.")],
                 missing_sources=sorted(set(transport["missing_sources"] + preparation.get("missing_sources", [])
                                            + (["70S_thermal_gate", "70S_interaction_vs_distance"] if nominal else [])
                                            + ["unknown_gate_dissipation", "experimental_calibration"])))

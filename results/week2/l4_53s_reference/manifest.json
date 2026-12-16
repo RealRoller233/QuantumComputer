@@ -1,0 +1,40 @@
+{
+  "files": [
+    {
+      "file": "comparison.png",
+      "sha256": "3f7d98fcbe75bb1ba380419b555188d635cc459f21caaac1b31fcc33491071f3"
+    },
+    {
+      "file": "L4/error_budget.json",
+      "sha256": "c16a38354fea75579fcdb77d59bab3ccd16e5bbd2f8b72c26ec2de878f161c6d"
+    },
+    {
+      "file": "L4/gate_channel.json",
+      "sha256": "5e5c0c815878d13a1ef3894b4d8b1839a27a7bb2fc9ef8d19e16924fc53a9e91"
+    },
+    {
+      "file": "L4/mapping.json",
+      "sha256": "16ff8e9177325003487a0f97294a3e51a2b88cafcf3877976b72023ae73a182f"
+    },
+    {
+      "file": "L4/rydberg_gate.json",
+      "sha256": "cce6bdb6c79321319d7e05bf72abf6e0df1baae1ede55b5a4299fcaf198c2f7d"
+    },
+    {
+      "file": "L5/comparison.json",
+      "sha256": "36b0c3b8123c18baf7b7ef6de4392c60b57eafba06e33939fe5b43b9678ddacd"
+    },
+    {
+      "file": "reproduction.json",
+      "sha256": "e49d32a037ef33bc2f9988a24ba783f806eecf9fda9363d5b1f6db8b1ace8f7b"
+    },
+    {
+      "file": "run.json",
+      "sha256": "c074c3f92d7e52b217cd095493a8fee4a33c46a0a179336531cfb2005a73186f"
+    },
+    {
+      "file": "validation/zero_noise.json",
+      "sha256": "d4e5dbb76d6839cffc6a97fcbcd4db743be5e49877747c1ebbdb27a4ebf85740"
+    }
+  ]
+}

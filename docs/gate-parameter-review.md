@@ -237,3 +237,38 @@ $$
 该条件模型显示编码组更低，但**不能据此宣称全过程净收益**：每门泄漏、装载/搬运/读出全过程分母、未知耗散、相关误差和非 Pauli 信息没有进入这张 QEC 图。验收状态为 `conditional_validation_passed`，完整状态仍为 `pending_loss_aware_channel_and_unknown_dissipation`。
 
 可提交证据位于 `results/week1/l4_gates/`，包括输入快照、Stim 线路、映射、主图、非零对照和 `acceptance.json`。本次使用 E 的现有 Stim/PyMatching 地基完成数值验收；远程没有新的 E 专用分支，`E_human_signoff_recorded=false`，不冒充人员签核。
+
+## 12. 第二周任务 1：53S 参考门复现与整理
+
+2026-12-16 在提交 `c08dc45` 上，以 `configs/aod_bench.json` 重新执行完整 53S 参考场景。精简结果包位于 `results/week2/l4_53s_reference/`，复现记录为 `reproduction.json`。
+
+### 12.1 复现命令与一致性
+
+```bash
+PYTHONPATH=code python -m neutral_atom validate --config configs/aod_bench.json --out runs/b-w2-53s-reference
+PYTHONPATH=code python -m pytest -q
+```
+
+- 16 份输入 JSON 与 `results/week1/l4_gates/inputs/` 逐值一致。
+- 新 `report.json` 除 `run_id` 外与首周冻结报告逐值一致；`L4/error_budget.json`、`L4/mapping.json`、`L5/comparison.json` 和 `validation/zero_noise.json` 完全一致。
+- 完整测试为 **108 项测试及 25 个子测试通过**。零噪声校验中 X/Z 两基的 encoded 与 bare 均为 0 错误。
+- 新主图已实际打开检查，标题、条件标签、坐标和图例完整。
+
+### 12.2 阻塞、相位、逻辑块与泄漏结果
+
+| 项目 | 本周复现结果 |
+|---|---:|
+| 实际门位间距 | 3.399250441706 μm |
+| 标称有限阻塞比 $V/\bar\Omega$ | 4.097466537 |
+| 局域相位关系 $[0,\phi,\phi,2\phi]$ 最大误差 | $1.78\times10^{-15}$ rad |
+| 标称 CZ process overlap（含泄漏） | 0.999905691399 |
+| 标称逻辑存活 / 平均泄漏 | 0.999905942317 / $9.4057683\times10^{-5}$ |
+| 2048 个热样本 CZ process overlap（含泄漏） | 0.997028098032 |
+| 热平均逻辑存活 / 平均泄漏 | 0.998475230434 / 0.001524769566 |
+| $9\times4$ 通道最大完备误差 | $1.78\times10^{-15}$ |
+
+逻辑块实部、虚部及逐逻辑输入泄漏保存在 `L4/rydberg_gate.json`；与理想 CZ 的最大矩阵元偏差为 $1.217755\times10^{-3}$。这是包含实际到达坐标、门位光强和多普勒失谐的端到端结果，与第 8 节固定标称参数的专项测试不是同一计算场景。完整误差分项见 `L4/error_budget.json`，泄漏分辨矩阵见 `L4/gate_channel.json`。
+
+### 12.3 交付边界
+
+本任务只复现并整理 **53S 有效参考门**，不把它改称或外推为已验证的 70S 新门。固定脉冲的强阻塞反事实没有重新优化，不能据此判断有限阻塞门的可达性能；未知耗散仍保留为 `null`。QEC 图继续限于无泄漏条件的 Pauli-twirl，完整状态保持 `pending_loss_aware_channel_and_unknown_dissipation`。

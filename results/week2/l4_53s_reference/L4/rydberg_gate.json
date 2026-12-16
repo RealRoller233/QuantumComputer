@@ -1,0 +1,134 @@
+{
+  "model": "coherent effective 87Rb blockade reference",
+  "source": "Coherent nine-state reference. Two global pulses numerically fit at nominal 3.4 um; ideal local Z frame correction.",
+  "states": {
+    "zero": "5S1/2 F=1 mF=0",
+    "one": "5S1/2 F=2 mF=0",
+    "intermediate": "6P3/2 effective eliminated manifold",
+    "rydberg": "53S1/2 effective level"
+  },
+  "event_ref": "cz-001",
+  "distance_m": 3.399250441706041e-06,
+  "irradiance_w_m2": [
+    [
+      22104853.207207683,
+      84882636.31567751
+    ],
+    [
+      22104633.054776214,
+      84880621.993252
+    ]
+  ],
+  "reference_irradiance_w_m2": [
+    22104853.207207683,
+    84882636.31567751
+  ],
+  "rabi_rad_s": [
+    18849555.92153876,
+    18849238.39901834
+  ],
+  "doppler_rad_s": [
+    0.0,
+    2543.980107968828
+  ],
+  "effective_detuning_rad_s": [
+    8776873.88563422,
+    8774329.90552625
+  ],
+  "interaction_rad_s": 77234774.09824392,
+  "pulse_durations_s": [
+    2.2085102705405676e-07,
+    2.2085102705405676e-07
+  ],
+  "metrics": {
+    "mean_logical_survival": 0.999905942316949,
+    "mean_leakage_probability": 9.40576830510409e-05,
+    "cz_process_overlap_including_leakage": 0.9999056913985055,
+    "cz_average_state_fidelity_including_leakage": 0.9999057415821941,
+    "cz_average_state_infidelity_including_leakage": 9.42584178058592e-05,
+    "closest_unitary_cz_process_fidelity": 0.9999997555953214,
+    "coherent_phase_rotation_infidelity": 2.444046786065357e-07
+  },
+  "leakage_by_logical_input": [
+    0.0,
+    8.601756840143082e-07,
+    9.173906400095078e-07,
+    0.00037445316588002875
+  ],
+  "channel_completeness_max_error": 1.7763568394002505e-15,
+  "finite_blockade_counterfactual": {
+    "method": "same pulse with interaction multiplied by 1e6; not reoptimized",
+    "metrics": {
+      "mean_logical_survival": 0.9997135269037337,
+      "mean_leakage_probability": 0.00028647309626628203,
+      "cz_process_overlap_including_leakage": 0.9447345399987949,
+      "cz_average_state_fidelity_including_leakage": 0.9557303373797825,
+      "cz_average_state_infidelity_including_leakage": 0.044269662620217476,
+      "closest_unitary_cz_process_fidelity": 0.9449895800378841,
+      "coherent_phase_rotation_infidelity": 0.055010419962115864
+    }
+  },
+  "logical_block_real": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9999994301847901,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.9999995413045748,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.4830822164771212e-17,
+      -0.9998120319534424
+    ]
+  ],
+  "logical_block_imag": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -0.0005286344776609695,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -8.316366023393635e-16,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0105324568796403e-17,
+      0.001203160524908318
+    ]
+  ],
+  "addressing": {
+    "model": "simultaneous global drive",
+    "duration_s": 2.2085102705405676e-07,
+    "phase_jump_rad": 2.2508109058103183,
+    "local_phase_correction_rad": [
+      0,
+      -2.828126058891624,
+      -2.8281260588916255,
+      -5.65625211778325
+    ]
+  }
+}

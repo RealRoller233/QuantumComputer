@@ -1,0 +1,45 @@
+{
+  "schema": "neutral_atom/b-w2-53s-reference-reproduction-v1",
+  "reproduced_on": "2026-12-16",
+  "source_commit": "c08dc457bc574b2eb97248c2271549f842795662",
+  "config": "configs/aod_bench.json",
+  "baseline": "results/week1/l4_gates",
+  "command": "PYTHONPATH=code python -m neutral_atom validate --config configs/aod_bench.json --out runs/b-w2-53s-reference",
+  "validation": "physical_validation_pending",
+  "checks": {
+    "input_json_files_checked": 16,
+    "all_input_json_equal": true,
+    "report_equal_except_run_id": true,
+    "exact_artifact_equality": [
+      "L4/error_budget.json",
+      "L4/mapping.json",
+      "L5/comparison.json",
+      "validation/zero_noise.json"
+    ],
+    "zero_noise_errors": 0,
+    "full_tests_passed": 108,
+    "subtests_passed": 25,
+    "figure_read_and_layout_checked": true
+  },
+  "key_results": {
+    "actual_gate_distance_m": 3.399250441706041e-06,
+    "phase_correction": "[0, phi, phi, 2 phi]",
+    "phase_relation_max_error_rad": 1.7763568394002505e-15,
+    "finite_blockade_interaction_over_mean_rabi": 4.097466536542677,
+    "nominal_cz_process_overlap_including_leakage": 0.9999056913985055,
+    "nominal_logical_survival": 0.999905942316949,
+    "nominal_leakage_probability": 9.40576830510409e-05,
+    "thermal_cz_process_overlap_including_leakage": 0.9970280980315388,
+    "thermal_logical_survival": 0.9984752304344175,
+    "thermal_leakage_probability": 0.0015247695655823549,
+    "logical_block_max_abs_cz_deviation": 0.0012177549980288934,
+    "gate_channel_completeness_max_error": 1.7763568394002505e-15
+  },
+  "scope": {
+    "physical_model": "53S coherent effective reference; not a validated 70S gate",
+    "qec_status": "conditional_pauli_twirl_validated",
+    "full_process_qec_status": "pending_loss_aware_channel_and_unknown_dissipation",
+    "finite_blockade_counterfactual_reoptimized": false,
+    "unknown_dissipation_treated_as_zero": false
+  }
+}

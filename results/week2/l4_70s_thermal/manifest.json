@@ -1,0 +1,52 @@
+{
+  "schema": "neutral_atom/b-w2-70s-thermal-manifest-v1",
+  "validation": "physical_validation_pending",
+  "inputs": {
+    "handoff": {
+      "path": "results/week2/a_thermal_handoff/inputs/bell_handoff.json",
+      "sha256": "0cd9b4ace9cc1e2dc5536731d774c0a2b3c402ace4bb824abbca1215974c80d6"
+    },
+    "interactions": {
+      "path": "results/week2/a_thermal_handoff/70S_by_draw.csv",
+      "sha256": "ced19925c389d62aab6388d398080ccb3ce6b2b4aa73b5a7daed70cd2b11ae61"
+    },
+    "direct_spectrum": {
+      "path": "results/week2/a_thermal_handoff/70S_direct.csv",
+      "sha256": "83bf46498373f2de2d915f754ae535781f16ca3677762cad39cc16becba067df"
+    },
+    "geometry": {
+      "path": "configs/machine/aod_bench_geometry.json",
+      "sha256": "249d8fbf6e0b66b032e80eead9b609487903faa29dcc524f2afb71c619b9127b"
+    },
+    "reference_arrival": {
+      "path": "examples/foundation/arrival.json",
+      "sha256": "df6865528e97e8c4e95a1f9e5d4cddbf943475a0ac393a1fde9313e923cc025f"
+    },
+    "arc": {
+      "path": "results/week1/l2_preparation/arc_assessment.json",
+      "sha256": "10a39be3a58773b525bc1df3f8e3012193ba760ec45cd75e6482ed5b47698fed"
+    },
+    "preparation": {
+      "path": "configs/machine/l2_preparation.json",
+      "sha256": "5ac66d00112f9d801476b6d4a9b931afa1c7593f67f908d6d5c4be9db079a66f"
+    },
+    "reference": {
+      "path": "configs/machine/global_rydberg.json",
+      "sha256": "ce8dc1de982fcb75250496206bb0ab5e0eac13ae3a34431b3908a4db39c76290"
+    }
+  },
+  "outputs": {
+    "fit.json": "082ffbbdb689838fd6facdb0a640533b0ec910cf13eae34a7d43c3389274eb10",
+    "rydberg_gate.json": "2709efbe6572d1cc6f62b8c490ef5578fa6b877439cb848d2b184212f3f45ce2",
+    "gate_channel.json": "25463afce1044912b9839172b1a65eed7bf4c0d5367b51cf4d9640e39c534a36",
+    "error_budget.json": "c592b30b37e9e097f82a6342d1e92886f001a12e5255b5cba8caa50ebac17607",
+    "thermal_gate.json": "0ac6e7211a6ccbffc065acd2ebfc5ebb4dda683242251146884fcf38b5b2e382",
+    "thermal_by_draw.csv": "514ecce6d27f827e0acca9fc367824fd247fbe9bf222264392362588cd10c067",
+    "thermal_channels.npz": "8749c0de26ea92cd5e1d7d08f031c2126713a955438feb68d1a6127b3f8202c0"
+  },
+  "counts": {
+    "thermal_pairs": 512,
+    "initially_bound_pairs": 487,
+    "retained_pairs": 482
+  }
+}

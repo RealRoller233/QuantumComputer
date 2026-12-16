@@ -1,0 +1,85 @@
+{
+  "schema": "neutral_atom/b-w2-70s-thermal-gate-v1",
+  "event_ref": "cz-70s-candidate",
+  "status": "modelled",
+  "validation": "physical_validation_pending",
+  "atom_ids": [
+    "p04_t0000_A0000",
+    "p04_t0000_A0004"
+  ],
+  "thermal_pairs": 512,
+  "initially_bound_pairs": 487,
+  "retained_pairs": 482,
+  "initially_unbound_pairs": 25,
+  "transport_loss_pairs": 5,
+  "seed": 20261211,
+  "sample_time_s": 0.00087,
+  "temperature_k": 0.0002019830017413331,
+  "metrics": {
+    "mean_logical_survival": 0.9977914276328455,
+    "mean_leakage_probability": 0.0022085723671546923,
+    "cz_process_overlap_including_leakage": 0.9885506389572453,
+    "cz_average_state_fidelity_including_leakage": 0.9903987966923653,
+    "cz_average_state_infidelity_including_leakage": 0.009601203307634724,
+    "closest_unitary_cz_process_fidelity": 0.9907446676262416,
+    "coherent_phase_rotation_infidelity": 0.009255332373758422
+  },
+  "average_state_infidelity_std": 0.009652436462060258,
+  "average_state_infidelity_range": [
+    4.423468337344527e-05,
+    0.05836148148213316
+  ],
+  "mean_leakage_probability_range": [
+    2.007026453254568e-06,
+    0.016402181192178622
+  ],
+  "channel_completeness_max_error": 6.106226635438361e-15,
+  "nominal_regression_max_error": 2.076633224694131e-14,
+  "distance_range_m": [
+    2.722368516980763e-06,
+    4.672000809845159e-06
+  ],
+  "distance_std_m": 3.6438695088908654e-07,
+  "doppler_std_hz": [
+    171545.02452630716,
+    160749.58310463268
+  ],
+  "rabi_relative_to_nominal_range": [
+    [
+      0.9927582325478721,
+      0.9999999775690764
+    ],
+    [
+      0.9865110673980328,
+      1.000002768984728
+    ]
+  ],
+  "method": "fixed nominal pulse; coherent nine-state propagation per retained draw, then uniform incoherent averages of per-draw metrics",
+  "metrics_condition": "retained pairs only; excluded transport losses remain in the thermal denominator and must be restored for full-process success",
+  "interaction_model": "rank-1 signed ARC energy shift interpolated by A; no branch sum or weighted average",
+  "local_intensity_model": "paraxial Gaussian irradiance relative to each atom's aligned trap center; each center is calibrated to the fitted nominal Rabi frequency",
+  "reference_alignment": "translate the D trap-pair midpoint to the B reference-pair midpoint",
+  "reference_position_offset_m": [
+    1.7e-06,
+    -2.8199999999999998e-05,
+    0.0
+  ],
+  "nominal_center_irradiance_w_m2": [
+    [
+      22104853.01667851,
+      84882634.57237417
+    ],
+    [
+      22104619.811432943,
+      84880500.82278071
+    ]
+  ],
+  "residual_phase_consumed": false,
+  "limitations": [
+    "scalar rank-1 potential only; no multichannel coupling, Zeeman shift or polarization validation",
+    "two-dimensional thermal samples with zero axial velocity; positions and velocities frozen during CZ",
+    "local intensity uses the conceptual B beam geometry and is not an experimental calibration",
+    "residual transport phase remains unknown and is not set to zero",
+    "no intermediate-state scattering, Rydberg decay, laser noise or experimental validation"
+  ]
+}

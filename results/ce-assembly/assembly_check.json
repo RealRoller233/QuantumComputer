@@ -1,0 +1,119 @@
+{
+  "scenes": {
+    "01 Optical bench": 1185,
+    "02 Gate replay": 86
+  },
+  "collections": {
+    "Collection": 10,
+    "A1  Vacuum and source": 45,
+    "C1  Laser supply and distribution": 166,
+    "C3  Trap optics": 12,
+    "E1  Fluorescence collection": 13,
+    "C2  Timing and drive electronics": 51,
+    "00  Table": 726,
+    "A0  Vacuum train": 79,
+    "E0  Camera": 12,
+    "C0  Beam paths and optics": 71
+  },
+  "components": {
+    "Glass vacuum cell / atoms": "Science cell and mount",
+    "Imaging objective": "Imaging objective",
+    "CMOS camera": "CMOS camera",
+    "Trapping objective": "Trapping objective",
+    "Dichroic": "Dichroic",
+    "Trap PBS": "Trap PBS",
+    "SLM": "SLM",
+    "Crossed moving AODs (X/Y)": "Crossed moving AODs (X/Y)",
+    "Local Raman AOD": "Local Raman AOD",
+    "Side dichroic": "Side dichroic",
+    "Side PBS": "Side PBS",
+    "blue420 collimator": "blue420 collimator",
+    "infrared1013 collimator": "infrared1013 collimator",
+    "global_raman collimator": "global_raman collimator",
+    "local_imaging collimator": "local_imaging collimator",
+    "AOD relay lens": "AOD relay lens",
+    "Raman fiber": "Raman fiber",
+    "Raman collimating lens": "Raman collimating lens",
+    "Raman L1": "Raman L1",
+    "Raman L2": "Raman L2"
+  },
+  "systems": {
+    "source": [
+      "Push collimator",
+      "Push beam",
+      "Rb dispenser sidearm",
+      "Laser repump",
+      "Cooling and repump combiner",
+      "Source MOT X+",
+      "Source MOT X-",
+      "Source MOT Z+",
+      "Source MOT Z-"
+    ],
+    "vacuum": [
+      "Vacuum gauge",
+      "Vacuum isolation valve",
+      "Ion pump",
+      "Differential pumping tube",
+      "Science axial window",
+      "Science end window",
+      "Source end window"
+    ],
+    "traps": [
+      "SLM active face",
+      "SLM relay doublet",
+      "RF transducer X",
+      "RF transducer Y"
+    ],
+    "readout": [
+      "Emission filter",
+      "Tube lens",
+      "Sensor window",
+      "CMOS sensor",
+      "Collection axis"
+    ],
+    "electronics": [
+      "Sequence FPGA",
+      "RF synthesizer",
+      "AOD amplifier",
+      "Laser lock",
+      "Camera acquisition",
+      "Coil current supply",
+      "Vacuum controller"
+    ]
+  },
+  "frames": {
+    "1": [
+      "mot_x_m",
+      "mot_x_p",
+      "mot_y_m",
+      "mot_y_p",
+      "mot_z_m",
+      "mot_z_p"
+    ],
+    "25": [
+      "moving_aod",
+      "static_slm"
+    ],
+    "86": [
+      "global_raman",
+      "local_raman"
+    ],
+    "110": [
+      "global_raman",
+      "local_raman"
+    ],
+    "134": [
+      "blue420",
+      "infrared1013"
+    ],
+    "158": [
+      "global_raman",
+      "local_raman"
+    ],
+    "182": [
+      "local_imaging"
+    ]
+  },
+  "supply_channels": 13,
+  "scope": "Object presence, selected centers, channel metadata and event visibility. No full collision test."
+}

@@ -1,0 +1,796 @@
+{
+  "source": "Paper-inspired optical routing in nominal bench envelope. Table, posts, dimensions and powers are conceptual; not derived from the paper. Mirror centers resolve from bench component coordinates. Collimator envelopes are placeholders.",
+  "halfspan_m": 0.012,
+  "samples": 61,
+  "segments": 256,
+  "beams": [
+    {
+      "id": "mot_x_m",
+      "role": "mot",
+      "launch_m": [
+        0.04,
+        -0.0,
+        -0.0
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "waist_distance_m": 0.04,
+      "waist_m": 0.004,
+      "power_w": 0.015,
+      "wavelength_m": 7.8024e-07,
+      "mirrors": []
+    },
+    {
+      "id": "mot_x_p",
+      "role": "mot",
+      "launch_m": [
+        -0.04,
+        -0.0,
+        -0.0
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "waist_distance_m": 0.04,
+      "waist_m": 0.004,
+      "power_w": 0.015,
+      "wavelength_m": 7.8024e-07,
+      "mirrors": []
+    },
+    {
+      "id": "mot_y_m",
+      "role": "mot",
+      "launch_m": [
+        -0.0,
+        0.04,
+        -0.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "waist_distance_m": 0.04,
+      "waist_m": 0.004,
+      "power_w": 0.015,
+      "wavelength_m": 7.8024e-07,
+      "mirrors": []
+    },
+    {
+      "id": "mot_y_p",
+      "role": "mot",
+      "launch_m": [
+        -0.0,
+        -0.04,
+        -0.0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "waist_distance_m": 0.04,
+      "waist_m": 0.004,
+      "power_w": 0.015,
+      "wavelength_m": 7.8024e-07,
+      "mirrors": []
+    },
+    {
+      "id": "mot_z_m",
+      "role": "mot",
+      "launch_m": [
+        -0.0,
+        -0.0,
+        0.04
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "waist_distance_m": 0.04,
+      "waist_m": 0.004,
+      "power_w": 0.015,
+      "wavelength_m": 7.8024e-07,
+      "mirrors": []
+    },
+    {
+      "id": "mot_z_p",
+      "role": "mot",
+      "launch_m": [
+        -0.0,
+        -0.0,
+        -0.04
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "waist_distance_m": 0.04,
+      "waist_m": 0.004,
+      "power_w": 0.015,
+      "wavelength_m": 7.8024e-07,
+      "mirrors": []
+    },
+    {
+      "id": "blue420",
+      "role": "rydberg_demo",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "waist_distance_m": 0.06,
+      "waist_m": 1.2e-05,
+      "power_w": 0.005,
+      "wavelength_m": 4.2e-07,
+      "mirrors": [],
+      "launch_component": "blue420 collimator",
+      "launch_m": [
+        -0.06,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "infrared1013",
+      "role": "rydberg_demo",
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "waist_distance_m": 0.04,
+      "waist_m": 1.4999999999999999e-05,
+      "power_w": 0.03,
+      "wavelength_m": 1.013e-06,
+      "mirrors": [
+        {
+          "normal": [
+            1,
+            1,
+            0
+          ],
+          "radius_m": 0.005,
+          "component": "Side dichroic",
+          "center_m": [
+            0.04,
+            0,
+            0
+          ]
+        }
+      ],
+      "launch_component": "infrared1013 collimator",
+      "launch_m": [
+        0.04,
+        -0.03,
+        0
+      ]
+    },
+    {
+      "id": "global_raman",
+      "role": "raman",
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "waist_distance_m": 0.085,
+      "waist_m": 0.001,
+      "power_w": 0.003,
+      "wavelength_m": 7.95e-07,
+      "mirrors": [],
+      "launch_component": "global_raman collimator",
+      "launch_m": [
+        0.085,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "local_imaging",
+      "role": "imaging",
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "waist_distance_m": 0.065,
+      "waist_m": 9.999999999999999e-05,
+      "power_w": 2e-06,
+      "wavelength_m": 7.80241380183961e-07,
+      "mirrors": [
+        {
+          "normal": [
+            1,
+            1,
+            0
+          ],
+          "radius_m": 0.005,
+          "component": "Side PBS",
+          "center_m": [
+            0.065,
+            0,
+            0
+          ]
+        }
+      ],
+      "launch_component": "local_imaging collimator",
+      "launch_m": [
+        0.065,
+        -0.035,
+        0
+      ]
+    },
+    {
+      "id": "local_raman",
+      "role": "raman",
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "waist_distance_m": 0.0,
+      "waist_m": 2.0114285714285715e-06,
+      "power_w": 0.00025,
+      "wavelength_m": 7.95e-07,
+      "mirrors": [
+        {
+          "normal": [
+            1,
+            0,
+            -1
+          ],
+          "radius_m": 0.005,
+          "component": "Dichroic",
+          "center_m": [
+            0,
+            0,
+            -0.044
+          ]
+        }
+      ],
+      "launch_component": "Raman fiber",
+      "launch_m": [
+        -0.225,
+        0,
+        -0.044
+      ]
+    },
+    {
+      "id": "static_slm",
+      "role": "tweezer_demo",
+      "launch_m": [
+        0.04,
+        0,
+        -0.06
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "waist_distance_m": 0.06,
+      "waist_m": 9e-07,
+      "power_w": 0.002,
+      "wavelength_m": 8.520000000000001e-07,
+      "mirrors": [
+        {
+          "normal": [
+            -1,
+            0,
+            -1
+          ],
+          "radius_m": 0.005,
+          "component": "Trap PBS",
+          "center_m": [
+            0,
+            0,
+            -0.06
+          ]
+        }
+      ],
+      "launch_component": "SLM"
+    },
+    {
+      "id": "moving_aod",
+      "role": "tweezer_demo",
+      "launch_m": [
+        3.4e-06,
+        0,
+        -0.085
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "waist_distance_m": 0.085,
+      "waist_m": 9e-07,
+      "power_w": 0.002,
+      "wavelength_m": 8.5e-07,
+      "mirrors": []
+    }
+  ],
+  "coils": [
+    {
+      "center_m": [
+        0,
+        0,
+        -0.018
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "radius_m": 0.035,
+      "ampere_turns": -80
+    },
+    {
+      "center_m": [
+        0,
+        0,
+        0.018
+      ],
+      "normal": [
+        0,
+        0,
+        1
+      ],
+      "radius_m": 0.035,
+      "ampere_turns": 80
+    }
+  ],
+  "components": [
+    {
+      "label": "Glass vacuum cell / atoms",
+      "xyz_m": [
+        0,
+        0,
+        0
+      ],
+      "envelope_m": [
+        0.032,
+        0.034,
+        0.016
+      ]
+    },
+    {
+      "label": "Imaging objective",
+      "clear_radius_m": 0.006,
+      "xyz_m": [
+        0,
+        0,
+        0.025
+      ],
+      "envelope_m": [
+        0.012,
+        0.012,
+        0.016
+      ]
+    },
+    {
+      "label": "CMOS camera",
+      "xyz_m": [
+        0,
+        0,
+        0.074
+      ],
+      "envelope_m": [
+        0.021,
+        0.024,
+        0.017
+      ]
+    },
+    {
+      "label": "Trapping objective",
+      "xyz_m": [
+        0,
+        0,
+        -0.025
+      ],
+      "envelope_m": [
+        0.014,
+        0.014,
+        0.017
+      ],
+      "effective_focal_length_m": 0.025,
+      "clear_radius_m": 0.006
+    },
+    {
+      "label": "Dichroic",
+      "xyz_m": [
+        0,
+        0,
+        -0.044
+      ],
+      "envelope_m": [
+        0.01,
+        0.009,
+        0.003
+      ]
+    },
+    {
+      "label": "Trap PBS",
+      "xyz_m": [
+        0,
+        0,
+        -0.06
+      ],
+      "envelope_m": [
+        0.012,
+        0.012,
+        0.012
+      ]
+    },
+    {
+      "label": "SLM",
+      "xyz_m": [
+        0.04,
+        0,
+        -0.06
+      ],
+      "envelope_m": [
+        0.018,
+        0.022,
+        0.011
+      ]
+    },
+    {
+      "label": "Crossed moving AODs (X/Y)",
+      "xyz_m": [
+        0,
+        0,
+        -0.085
+      ],
+      "envelope_m": [
+        0.025,
+        0.02,
+        0.014
+      ]
+    },
+    {
+      "label": "Local Raman AOD",
+      "xyz_m": [
+        -0.161,
+        0,
+        -0.044
+      ],
+      "envelope_m": [
+        0.021,
+        0.017,
+        0.014
+      ]
+    },
+    {
+      "label": "Side dichroic",
+      "xyz_m": [
+        0.04,
+        0,
+        0
+      ],
+      "envelope_m": [
+        0.004,
+        0.014,
+        0.012
+      ]
+    },
+    {
+      "label": "Side PBS",
+      "xyz_m": [
+        0.065,
+        0,
+        0
+      ],
+      "envelope_m": [
+        0.011,
+        0.011,
+        0.011
+      ]
+    },
+    {
+      "label": "blue420 collimator",
+      "xyz_m": [
+        -0.06,
+        0,
+        0
+      ],
+      "envelope_m": [
+        0.017,
+        0.023,
+        0.015
+      ]
+    },
+    {
+      "label": "infrared1013 collimator",
+      "xyz_m": [
+        0.04,
+        -0.03,
+        0
+      ],
+      "envelope_m": [
+        0.017,
+        0.023,
+        0.015
+      ]
+    },
+    {
+      "label": "global_raman collimator",
+      "xyz_m": [
+        0.085,
+        0,
+        0
+      ],
+      "envelope_m": [
+        0.017,
+        0.023,
+        0.015
+      ]
+    },
+    {
+      "label": "local_imaging collimator",
+      "xyz_m": [
+        0.065,
+        -0.035,
+        0
+      ],
+      "envelope_m": [
+        0.017,
+        0.023,
+        0.015
+      ]
+    },
+    {
+      "label": "AOD relay lens",
+      "xyz_m": [
+        0,
+        0,
+        -0.075
+      ],
+      "envelope_m": [
+        0.014,
+        0.014,
+        0.004
+      ],
+      "effective_focal_length_m": 0.02
+    },
+    {
+      "label": "Raman fiber",
+      "xyz_m": [
+        -0.225,
+        0,
+        -0.044
+      ],
+      "envelope_m": [
+        0.004,
+        0.014,
+        0.014
+      ]
+    },
+    {
+      "label": "Raman collimating lens",
+      "xyz_m": [
+        -0.209,
+        0,
+        -0.044
+      ],
+      "envelope_m": [
+        0.004,
+        0.014,
+        0.014
+      ],
+      "effective_focal_length_m": 0.016,
+      "clear_radius_m": 0.006
+    },
+    {
+      "label": "Raman L1",
+      "xyz_m": [
+        -0.126,
+        0,
+        -0.044
+      ],
+      "envelope_m": [
+        0.004,
+        0.014,
+        0.014
+      ],
+      "effective_focal_length_m": 0.035,
+      "clear_radius_m": 0.006
+    },
+    {
+      "label": "Raman L2",
+      "xyz_m": [
+        -0.036,
+        0,
+        -0.044
+      ],
+      "envelope_m": [
+        0.004,
+        0.014,
+        0.014
+      ],
+      "effective_focal_length_m": 0.055,
+      "clear_radius_m": 0.006
+    }
+  ],
+  "table": {
+    "center_m": [
+      0,
+      -0.16,
+      -0.148
+    ],
+    "size_m": [
+      0.75,
+      0.77,
+      0.05
+    ],
+    "hole_pitch_m": 0.025
+  },
+  "raman_reference": {
+    "surfaces": [
+      {
+        "label": "Raman fiber",
+        "xyz_m": [
+          -0.225,
+          0.0,
+          -0.044
+        ],
+        "radius_m": 2.0114285714285715e-06,
+        "axis_out": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "q_m": [
+          -0.0,
+          1.598792026288342e-05
+        ]
+      },
+      {
+        "label": "Raman collimating lens",
+        "xyz_m": [
+          -0.209,
+          0.0,
+          -0.044
+        ],
+        "radius_m": 0.002012949319287461,
+        "axis_out": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "q_m": [
+          -0.016000000014552405,
+          16.012088864010288
+        ],
+        "clearance_m": 0.006,
+        "margin_m": 0.003987050680712539
+      },
+      {
+        "label": "Local Raman AOD",
+        "xyz_m": [
+          -0.161,
+          0.0,
+          -0.044
+        ],
+        "radius_m": 0.0020129523341486564,
+        "axis_out": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "q_m": [
+          0.031999999985447586,
+          16.012088864010288
+        ],
+        "clearance_m": 0.007,
+        "margin_m": 0.004987047665851344
+      },
+      {
+        "label": "Raman L1",
+        "xyz_m": [
+          -0.126,
+          0.0,
+          -0.044
+        ],
+        "radius_m": 0.002012965936298318,
+        "axis_out": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "q_m": [
+          -0.035000152893262845,
+          7.65043910147765e-05
+        ],
+        "clearance_m": 0.006,
+        "margin_m": 0.0039870340637016815
+      },
+      {
+        "label": "Raman L2",
+        "xyz_m": [
+          -0.036000000000000004,
+          0.0,
+          -0.044
+        ],
+        "radius_m": 0.0031632050776430063,
+        "axis_out": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "q_m": [
+          0.024020408126735296,
+          39.54005617439274
+        ],
+        "clearance_m": 0.005999999999999993,
+        "margin_m": 0.002836794922356987
+      },
+      {
+        "label": "Dichroic",
+        "xyz_m": [
+          0.0,
+          0.0,
+          -0.044
+        ],
+        "radius_m": 0.0031632081383036687,
+        "axis_out": [
+          2.220446049250313e-16,
+          0.0,
+          0.9999999999999998
+        ],
+        "q_m": [
+          0.0600204081267353,
+          39.54005617439274
+        ],
+        "clearance_m": 0.0035355339059327372,
+        "margin_m": 0.00037232576762906856
+      },
+      {
+        "label": "Trapping objective",
+        "xyz_m": [
+          4.218847493575595e-18,
+          0.0,
+          -0.025
+        ],
+        "radius_m": 0.0031632108108050304,
+        "axis_out": [
+          5.3290705182007586e-17,
+          0.0,
+          1.0
+        ],
+        "q_m": [
+          -0.02500002159546221,
+          1.5806725985611645e-05
+        ],
+        "clearance_m": 0.005999999999999994,
+        "margin_m": 0.0028367891891949637
+      }
+    ],
+    "offsets_hz": [
+      0.0,
+      0.0
+    ],
+    "final_direction": [
+      5.3290705182007586e-17,
+      0.0,
+      1.0
+    ],
+    "waist_xyz_m": [
+      5.5511162739631944e-18,
+      0.0,
+      2.159546221014441e-08
+    ],
+    "waist_distance_m": 0.02500002159546221,
+    "power_w": 0.0002,
+    "waist_m": 1.9999981334460376e-06,
+    "wavelength_m": 7.95e-07
+  }
+}

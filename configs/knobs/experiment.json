@@ -1,0 +1,27 @@
+{
+  "lasers": {
+    "mot_each":      {"power_mw": 20,   "transmission": 0.75, "waist_um": 4000},
+    "blue420":       {"power_mw": 10,   "transmission": 0.50, "waist_um": 12},
+    "infrared1013":  {"power_mw": 50,   "transmission": 0.60, "waist_um": 15},
+    "global_raman":  {"power_mw": 4,    "transmission": 0.75, "waist_um": 1000},
+    "local_raman":   {"power_mw": 0.40, "transmission": 0.625, "waist_um": 2.0114285714285716},
+    "static_slm":    {"power_mw": 8,    "transmission": 0.25, "waist_um": 0.90},
+    "moving_aod":    {"power_mw": 8,    "transmission": 0.25, "waist_um": 0.90},
+    "local_imaging": {"power_mw": 0.004,"transmission": 0.50, "waist_um": 100}
+  },
+  "coil": {"turns": 40, "current_a": 2},
+  "traps": {"static_nm": 852, "moving_nm": 850, "capture_temperature_uk": 150, "after_cooling_uk": 5},
+  "control": {
+    "thermal_raman": true, "raman_efficiency": 0.8, "raman_pulse_ns": 100,
+    "raman_a1_khz": -1129.0566037735848, "move_a1_khz": -642.3529411764706,
+    "move_us": 100, "relay_f1_mm": 35, "relay_f2_mm": 55
+  },
+  "camera": {
+    "exposure_us": 150, "detuning_mhz": -6, "objective_radius_mm": 6,
+    "magnification": 12, "pixel_um": 4.6, "defocus_um": 0,
+    "transmission": 0.72, "qe": 0.78, "background_photons_px_s": 150,
+    "dark_e_px_s": 0.032, "read_noise_e": 0.43, "adu_per_e": 8,
+    "bias_adu": 100, "full_well_e": 7000, "threshold_e": 7, "auto_threshold": true,
+    "survival_lifetime_s": 0.05
+  }
+}

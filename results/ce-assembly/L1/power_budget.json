@@ -1,0 +1,100 @@
+{
+  "lasers": {
+    "mot_x_m": {
+      "source_mw": 20,
+      "delivered_mw": 15.0,
+      "wavelength_nm": 780.24,
+      "waist_input_um": 4000
+    },
+    "mot_x_p": {
+      "source_mw": 20,
+      "delivered_mw": 15.0,
+      "wavelength_nm": 780.24,
+      "waist_input_um": 4000
+    },
+    "mot_y_m": {
+      "source_mw": 20,
+      "delivered_mw": 15.0,
+      "wavelength_nm": 780.24,
+      "waist_input_um": 4000
+    },
+    "mot_y_p": {
+      "source_mw": 20,
+      "delivered_mw": 15.0,
+      "wavelength_nm": 780.24,
+      "waist_input_um": 4000
+    },
+    "mot_z_m": {
+      "source_mw": 20,
+      "delivered_mw": 15.0,
+      "wavelength_nm": 780.24,
+      "waist_input_um": 4000
+    },
+    "mot_z_p": {
+      "source_mw": 20,
+      "delivered_mw": 15.0,
+      "wavelength_nm": 780.24,
+      "waist_input_um": 4000
+    },
+    "blue420": {
+      "source_mw": 10,
+      "delivered_mw": 5.0,
+      "wavelength_nm": 420.0,
+      "waist_input_um": 12
+    },
+    "infrared1013": {
+      "source_mw": 50,
+      "delivered_mw": 30.0,
+      "wavelength_nm": 1013.0000000000001,
+      "waist_input_um": 15
+    },
+    "global_raman": {
+      "source_mw": 4,
+      "delivered_mw": 3.0,
+      "wavelength_nm": 795.0,
+      "waist_input_um": 1000
+    },
+    "local_imaging": {
+      "source_mw": 0.004,
+      "delivered_mw": 0.002,
+      "wavelength_nm": 780.2413801839609,
+      "waist_input_um": 100
+    },
+    "local_raman": {
+      "source_mw": 0.4,
+      "delivered_mw": 0.2,
+      "wavelength_nm": 795.0,
+      "waist_input_um": 2.0114285714285716
+    },
+    "static_slm": {
+      "source_mw": 8,
+      "delivered_mw": 2.0,
+      "wavelength_nm": 852.0000000000001,
+      "waist_input_um": 0.9
+    },
+    "moving_aod": {
+      "source_mw": 8,
+      "delivered_mw": 2.0,
+      "wavelength_nm": 850.0,
+      "waist_input_um": 0.9
+    }
+  },
+  "traps": {
+    "static_slm": {
+      "depth_k": 0.0007033778153053432,
+      "peak_w_m2": 1571900672.5125468,
+      "scattering_s": 18.71089904047901,
+      "radial_hz": 91745.80506003438,
+      "axial_hz": 19548.724705502635
+    },
+    "moving_aod": {
+      "depth_k": 0.0007239529461482169,
+      "peak_w_m2": 1571900672.5125468,
+      "scattering_s": 19.83574526672633,
+      "radial_hz": 93078.00208396438,
+      "axial_hz": 19786.027044103757
+    }
+  },
+  "duration_s": 0.12025074170205412,
+  "model": "scalar D1/D2 trap, effective optical throughput; physical validation pending"
+}

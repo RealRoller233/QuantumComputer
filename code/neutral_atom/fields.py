@@ -88,7 +88,13 @@ def evaluate(root, geometry, arrival, gate):
     for beam in geometry["beams"]:
         if beam["id"] in beams:
             raise ValueError("duplicate beam id")
-        vertices,direction = ray(beam)
+        if beam["id"] == "local_raman" and "raman_reference" in geometry:
+            path = geometry["raman_reference"]
+            vertices = np.array([s["xyz_m"] for s in path["surfaces"]])
+            direction = np.asarray(path["final_direction"])
+            beam = dict(beam, **path)
+        else:
+            vertices,direction = ray(beam)
         beams[beam["id"]] = irradiance(points,vertices[-1],direction,beam)
         if beam["role"] == "tweezer_demo":
             focal_beams[beam["id"]] = irradiance(focus,vertices[-1],direction,beam)

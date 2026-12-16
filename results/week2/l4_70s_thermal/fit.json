@@ -1,0 +1,49 @@
+{
+  "schema": "neutral_atom/rydberg-70s-candidate-fit-v1",
+  "validation": "physical_validation_pending",
+  "states": {
+    "zero": "5S1/2 F=1 mF=0",
+    "one": "5S1/2 F=2 mF=0",
+    "intermediate": "6P3/2 effective eliminated manifold",
+    "rydberg": "70S1/2"
+  },
+  "distance_m": 3.6e-06,
+  "omega_rabi_Hz": 4510000.0,
+  "interaction": {
+    "detuning_GHz": 0.3359082737844409,
+    "v_over_omega": 74.48077024045253,
+    "pair_state_weight": 0.36230396928885733,
+    "sign_assumption": "positive effective interaction in the nine-state Hamiltonian"
+  },
+  "pulse": {
+    "area_rad": 4.284829306456599,
+    "detuning_over_omega": 0.38113284507628803,
+    "detuning_rad_s": 10800224.598123658,
+    "duration_s": 1.5120881694624952e-07,
+    "total_duration_s": 3.0241763389249905e-07,
+    "phase_jump_rad": 2.3728783898292303,
+    "local_phase_correction_rad": [
+      0.0,
+      -2.4017972803265564,
+      -2.4017972803265564,
+      -4.803594560653113
+    ]
+  },
+  "optimizer": {
+    "method": "scipy least_squares on the phase-corrected 4x4 logical block",
+    "initial": [
+      4.162943784784712,
+      0.4656276212642855,
+      2.2508109058103183
+    ],
+    "cost": 8.374602204446685e-19,
+    "optimality": 5.310618851102629e-13,
+    "nfev": 62
+  },
+  "limitations": [
+    "nominal direct ARC point only; no thermal ensemble or multichannel potential",
+    "pair-state weight is not a loss probability or gate error",
+    "no intermediate-state scattering, spontaneous decay or laser noise",
+    "numerical candidate only; experimental and independent physical validation remain pending"
+  ]
+}

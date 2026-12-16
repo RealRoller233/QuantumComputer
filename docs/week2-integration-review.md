@@ -1,5 +1,7 @@
 # 12 月 18 日联调与验收
 
+**更新**　B 的 PR #10 已合并。[D 的参数对齐及对照实验](D-alignment.md) 补充了 70S 标称通道、A 批量几何交接和 53S 误差分析。下面保留最初的 53S 联调记录。
+
 核对基线为 [main c08dc45](https://github.com/RealRoller233/QuantumComputer/tree/c08dc457bc574b2eb97248c2271549f842795662)、[A 的草稿 PR #9](https://github.com/RealRoller233/QuantumComputer/pull/9) 的 3b5f4f0 和 D 本地第二周代码。下列结果属于模型，均标为 `physical_validation_pending`。本地新增联调未推送。评估依据是可检查的交付物，未提交的个人工作无法判断。
 
 ## D 上台要讲什么

@@ -49,16 +49,30 @@ def make_channels(root, handoff, reference, handoff_sha256):
     write_json(root / "L3" / "gate_arrival.json", arrival)
     arrival = read(root / "L3" / "gate_arrival.json")
     fields = evaluate(root, geometry, arrival, gate)
-    _, nominal, record = model_gate(reference["rydberg"], fields, gate, arrival)
-    states = {}
-    for index, atom_id in enumerate(ids):
-        atoms = [draw["atoms"][index] for draw in draws]
-        states[atom_id] = (np.asarray([a["xyz_m"] for a in atoms]) + offset,
-                           np.asarray([a["velocity_m_s"] for a in atoms]),
-                           np.asarray([a["retained"] for a in atoms]),
-                           np.asarray([a["initially_bound"] for a in atoms]))
-    _, channels, thermal = thermal_gate(reference["rydberg"], geometry, fields, gate, states)
+    candidate = reference.get("candidate")
+    if candidate:
+        nominal, record = candidate["operator"], candidate["gate"]
+        centers = np.array([a["trap_center_xyz_m"] for a in nominal_atoms])
+        if not np.isclose(np.linalg.norm(centers[0] - centers[1]), record["distance_m"], atol=1e-15, rtol=0):
+            raise ValueError("70S nominal gate requires the fitted trap separation")
+        channels = np.broadcast_to(nominal, (len(retained_ids), 9, 4))
+        thermal = dict(event_ref=gate["event_ref"], status="not_modelled", metrics=None,
+                       retained_pairs=len(retained_ids), thermal_pairs=len(draws),
+                       method="Nominal 70S control. Arrival affects eligibility only, not the operator.")
+    else:
+        _, nominal, record = model_gate(reference["rydberg"], fields, gate, arrival)
+        states = {}
+        for index, atom_id in enumerate(ids):
+            atoms = [draw["atoms"][index] for draw in draws]
+            states[atom_id] = (np.asarray([a["xyz_m"] for a in atoms]) + offset,
+                               np.asarray([a["velocity_m_s"] for a in atoms]),
+                               np.asarray([a["retained"] for a in atoms]),
+                               np.asarray([a["initially_bound"] for a in atoms]))
+        _, channels, thermal = thermal_gate(reference["rydberg"], geometry, fields, gate, states)
     channel_record = gate_channel_record(gate["event_ref"], nominal, channels, retained_ids)
+    if candidate:
+        channel_record["thermal"].update(status="nominal_repeated_for_draw_index_only",
+                                          weights="same 70S operator on every retained draw")
     channel_record.update(atom_ids=ids, handoff_sha256=handoff_sha256,
                           reference_position_offset_m=offset.tolist(),
                           reference_alignment="translate D trap midpoint to the B reference pair midpoint",

@@ -1,0 +1,66 @@
+{
+  "schema_version": "neutral_atom/l3-l4-geometry-v1",
+  "source": {
+    "schema_version": "neutral_atom/rearrangement-v1",
+    "run_id": "d-rearrangement",
+    "input_sha256": "ad6c93c1f036bea25b110cafe7ce0da1809e449ca561184cafd6ed8231acc62c"
+  },
+  "status": "geometry_ready_physics_pending",
+  "geometry_success": true,
+  "failure_reason": null,
+  "gate": {
+    "atom_ids": [
+      "p04_t0000_A0000",
+      "p04_t0000_A0004"
+    ],
+    "basis_order": [
+      "00",
+      "01",
+      "10",
+      "11"
+    ],
+    "qubit_order": "first atom is q0, second atom is q1",
+    "distance_m": 3.6e-06,
+    "atoms": [
+      {
+        "atom_id": "p04_t0000_A0000",
+        "site_id": "gate:r0c0",
+        "xyz_m": [
+          -1.8e-06,
+          2.8199999999999998e-05,
+          0.0
+        ]
+      },
+      {
+        "atom_id": "p04_t0000_A0004",
+        "site_id": "gate:r0c1",
+        "xyz_m": [
+          1.8e-06,
+          2.8199999999999998e-05,
+          0.0
+        ]
+      }
+    ]
+  },
+  "ready_for_physical_gate": false,
+  "foundation_arrival_compatible": false,
+  "unresolved": [
+    "arrival.velocity_m_s",
+    "arrival.residual_phase_rad",
+    "gate.event_ref",
+    "gate.duration_s"
+  ],
+  "missing_sources": [
+    "transport_dynamics",
+    "transport_loss",
+    "arrival_velocity",
+    "residual_phase"
+  ],
+  "pending_integration": [
+    "per-move timing and shared control event IDs",
+    "transport dynamics, velocities, phase and loss",
+    "E runner multi-move and selected-pair contract",
+    "C/B geometry and actual gate distance agreement"
+  ],
+  "validation": "physical_validation_pending"
+}

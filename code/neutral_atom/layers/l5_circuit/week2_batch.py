@@ -63,12 +63,13 @@ def single(args):
         write(path / "transport.json", transport)
         write(path / "precision.json", dict(shots=shots, seed=int(seeds[1])))
         write(path / "reference.json", dict(bundle, precision="precision.json"))
-        if "devices" in options:
-            options["devices"] = str((config.parent / options["devices"]).resolve())
+        for key in ("devices", "nominal_70s"):
+            if key in options:
+                options[key] = str((config.parent / options[key]).resolve())
         write(path / "config.json", dict(d_bell=dict(options, occupancy="occupancy.json",
               reference="reference.json", transport="transport.json", loading_mode="preloaded")))
         report = execute(path / "config.json", destination, validate=True)
-    result = dict(trial_id=row["trial_id"], status=report["status"], n_atoms=int(row["n_atoms"]),
+    result = dict(trial_id=row["trial_id"], status=report["status"], gate_mode=report["gate_mode"], n_atoms=int(row["n_atoms"]),
                   occupancy_sha256=row["occupancy_sha256"], geometry_success=report["geometry_success"])
     for name in ("bell", "grover"):
         stats = report[name]
@@ -115,7 +116,7 @@ def main():
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         rows = list(pool.map(single, jobs))
     write(args.out / "layouts.json", rows)
-    result = dict(validation="physical_validation_pending", scope="A loading index subset",
+    result = dict(validation="physical_validation_pending", scope="A loading index subset", gate_mode=rows[0]["gate_mode"],
                   p_load=float(trials[0]["p_load"]), layouts=len(rows), shots_per_layout=args.shots,
                   thermal_samples_per_layout=args.samples, geometry_successes=sum(r["geometry_success"] for r in rows),
                   bell=aggregate(rows, "bell"), grover=aggregate(rows, "grover"),

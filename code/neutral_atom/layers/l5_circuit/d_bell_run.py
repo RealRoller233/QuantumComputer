@@ -13,9 +13,10 @@ from ...qec import compare
 from ...qec_mapping import build_mapping
 from ...rydberg import error_budget_record
 from .grover import control_sequence, ideal_report
+from .d_candidate import bind_candidate, snapshot_candidate
 from ..l3_rearrangement.a_demo import plan_input
 from ..l3_rearrangement.a_adapter import FIELDS
-from ..l3_rearrangement.bell_handoff import build_handoff
+from ..l3_rearrangement.d_to_b import export
 from ..l3_rearrangement.demo import save_report
 from ..l3_rearrangement.json_interface import build_output_json, create_input_json
 from ..l3_rearrangement.transport import evaluate_transport
@@ -24,8 +25,15 @@ from .bell_replay import LOGICAL_ROWS, make_channels, read_channels
 
 def map_and_decode(root, reference, channels, event):
     directory = root / "L4"
-    budget = error_budget_record(read(directory / "rydberg_gate.json"), read(directory / "thermal_gate.json"))
-    mapping = build_mapping(event, None, np.stack(list(channels.values())), budget)
+    physics = read(directory / "rydberg_gate.json")
+    if "candidate" in reference:
+        budget = error_budget_record(physics)
+        mapping = build_mapping(event, reference["candidate"]["operator"], None, budget)
+        mapping["assumptions"] = [s for s in mapping["assumptions"] if "thermal" not in s]
+        mapping["excluded"].append("motion dependence of the nominal 70S gate")
+    else:
+        budget = error_budget_record(physics, read(directory / "thermal_gate.json"))
+        mapping = build_mapping(event, None, np.stack(list(channels.values())), budget)
     if not mapping["validated"]:
         raise ValueError("Pauli mapping self-check failed")
     budget["channel_mapping"] = dict(target="stim", status=mapping["status"], validated=True,
@@ -100,7 +108,8 @@ def save_inputs(root, config):
     if set(wrapper) != {"d_bell"}:
         raise ValueError("D Bell bundle must contain only the d_bell block")
     options = wrapper["d_bell"]
-    if set(options) - {"allow_detours", "strategy", "device", "frames", "loading_mode", "devices"} != {"reference", "occupancy", "transport", "move_duration_s"}:
+    optional = {"allow_detours", "strategy", "device", "frames", "loading_mode", "devices", "nominal_70s"}
+    if set(options) - optional != {"reference", "occupancy", "transport", "move_duration_s"}:
         raise ValueError("D Bell requires reference, occupancy, transport and move_duration_s")
     allow_detours = options.get("allow_detours", False)
     if type(allow_detours) is not bool:
@@ -121,6 +130,9 @@ def save_inputs(root, config):
     else:
         occupancy.write_bytes(source.read_bytes())
     transport = read(config.parent / options["transport"])
+    if "nominal_70s" in options:
+        snapshot_candidate(config.parent / options["nominal_70s"], inputs / "nominal_70s")
+        options["nominal_70s"] = "nominal_70s"
     if "devices" in options:
         settings = read(config.parent / options.pop("devices"))
         name = options.get("device")
@@ -170,6 +182,9 @@ def run(root, config, validate):
     preparation = upstream["preparation"]
     check_selection(upstream)
     apply_preparation(transport_config, preparation)
+    nominal = "nominal_70s" in options
+    if nominal:
+        bind_candidate(root / "inputs" / "nominal_70s", upstream, reference)
     mode = options.get("loading_mode", "fixture")
     if mode not in ("fixture", "preloaded"):
         raise ValueError("unknown loading mode")
@@ -195,17 +210,24 @@ def run(root, config, validate):
 
     geometry_report, metadata, _ = plan_input(None, input_json=occupancy,
         allow_detours=options.get("allow_detours", False), strategy=options.get("strategy"))
+    if not geometry_report["success"] and geometry_report["moves"]:
+        # A failed greedy search can retain candidate moves. No partial plan is executed.
+        geometry_report["discarded_moves"] = geometry_report["moves"]
+        geometry_report.update(moves=[], occupancy_final=geometry_report["occupancy_initial"])
+        geometry_report["metrics"].update(move_count=0, total_distance_um=0., filled_target_count=0,
+                                          target_filling_fraction=0.)
     geometry_report["run_id"] = "d-rearrangement"
     geometry_report["provenance"]["json_input"]["path"] = "../inputs/occupancy.json"
     directory = root / "L3"
     save_report(geometry_report, directory)
     geometry = build_output_json(geometry_report, metadata)
     write(directory / "rearrangement.json", geometry)
+    write(directory / "b_geometry.json", export(directory / "rearrangement.json"))
     transport = evaluate_transport(read(directory / "rearrangement.json"), transport_config, slm_frames_per_move=frames)
     transport_path = directory / "transport.json"
     write(transport_path, transport)
     source_ids = [row["atom_id"] for row in geometry["occupancy_initial"] if row["occupied"]]
-    handoff = build_handoff(transport_path) if geometry["geometry_success"] else None
+    handoff = export(transport_path) if geometry["geometry_success"] else None
     schedule = control_table(reference, source_ids, handoff)
     check("control", schedule)
     write(root / "control_table.json", schedule)
@@ -278,7 +300,11 @@ def run(root, config, validate):
                 device=device, strategy=geometry_report["strategy"], grover=grover,
                 pulse_reference_distance_m=reference["gate"]["distance_m"],
                 gate_model_source=reference["rydberg"]["source"],
-                reference_scope="B optical geometry and 53S pulse only. A candidate state and C6 not substituted.",
+                gate_mode="70S_nominal_control" if nominal else "53S_thermal",
+                reference_scope=("B nominal 70S channel reused after D retention. No motion-dependent gate or V(R)."
+                                 if nominal else "B optical geometry and 53S pulse only. A candidate state and C6 not substituted."),
+                temperature_to_depth_ratio=transport_config["physical_parameters"]["temperature_k"] /
+                                           transport_config["physical_parameters"]["trap_depth_k"],
                 transport_parameters=transport_config["physical_parameters"],
                 load_duration_source="reference control placeholder, excludes A MOT and cooling",
                 qec_status=mapping.get("status", "skipped_no_gate"), comparison=comparison,
@@ -301,6 +327,7 @@ def run(root, config, validate):
                              "Each accepted load draws one saved thermal pair, including initially unbound draws.",
                              "Pre-CZ H operations are ideal and occur during the end of the transport hold."],
                 missing_sources=sorted(set(transport["missing_sources"] + preparation.get("missing_sources", [])
+                                           + (["70S_thermal_gate", "70S_interaction_vs_distance"] if nominal else [])
                                            + ["unknown_gate_dissipation", "experimental_calibration"])))
 
 

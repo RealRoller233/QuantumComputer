@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "file": "acceptance.json",
+      "sha256": "0c46112b161068244451754caebd8f100f6cd1a6938940690f693f14fa33ac25"
+    },
+    {
+      "file": "baseline/attempts.csv",
+      "sha256": "418f1ddfb68d13e0a8712858b862bcb8de0d6b4656525e8dfd069db2a74b98a0"
+    },
+    {
+      "file": "baseline/bell.json",
+      "sha256": "c2161e471664b846baf16d6c4e52bb26c16ce343d058ae233c77944a5bfdf48b"
+    },
+    {
+      "file": "baseline/report.json",
+      "sha256": "5876637ad43c57b80de980ea32fb99cddaf20e4cf715d913ad1e480583f8dff5"
+    },
+    {
+      "file": "failed_arrival/attempts.csv",
+      "sha256": "6c5ad61ccd66516493e67919e6fa013f02af16daa79cc7e311b8382e3cdeca3d"
+    },
+    {
+      "file": "failed_arrival/bell.json",
+      "sha256": "0f6c86cea653a8b130afed163f452c7b2ece7cce5143a50aa6db868094804ef7"
+    },
+    {
+      "file": "failed_arrival/report.json",
+      "sha256": "7b2ec7a13b8f167fc0dcfb836b3c522260856dc6ae10f3cb250aef4b5bab6961"
+    }
+  ]
+}

@@ -71,6 +71,7 @@ function buildBench(model,shapes){
       const rotation=new T.Quaternion().setFromEuler(new T.Euler(...o.rotation,'ZYX'))
       part.setMatrixAt(i,new T.Matrix4().compose(V(...o.position),rotation,V(...o.scale)))
     })
+    part.userData.names=list.map(o=>o.name)
     group.add(part)
     if(timed)lights.push({part,name,material})
   }
@@ -177,7 +178,7 @@ function makeGate(data,events,atomShape,texture){
   }
   return {group,update}
 }
-export async function createViewer(canvas){
+export async function createViewer(canvas,onPick){
   const response=await fetch('/bench.json')
   if(!response.ok)throw Error('无法读取 Blender 模型')
   const model=await response.json()
@@ -237,5 +238,21 @@ export async function createViewer(canvas){
   }
   controls.addEventListener('change',paint)
   new ResizeObserver(resize).observe(canvas)
-  return {load,update,setView,home,resize}
+  let down
+  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]})
+  canvas.addEventListener('click',e=>{
+    if(mode!=='bench'||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return
+    const rect=canvas.getBoundingClientRect(), ray=new T.Raycaster()
+    ray.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),eye)
+    const hit=ray.intersectObjects(bench.group.children.filter(o=>o.visible),false)[0]
+    if(hit)onPick?.(hit.object.userData.names[hit.instanceId])
+  })
+  function highlight(matches){
+    for(const part of bench.group.children){
+      part.userData.names.forEach((name,i)=>part.setColorAt(i,new T.Color(matches(name)?0x33ffff:0xffffff)))
+      part.instanceColor.needsUpdate=true
+    }
+    paint()
+  }
+  return {load,update,setView,home,resize,highlight}
 }

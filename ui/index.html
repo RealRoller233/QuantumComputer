@@ -125,29 +125,55 @@ body:has(.big){overflow:hidden}
   #shortcuts{gap:4px}.stage .flex{gap:6px}
 }
 </style>
+<link rel="stylesheet" href="/studio.css">
 <header><nav class="wrap">
 <div class="flex logo"><svg width="36" height="36" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="1.65"><ellipse rx="17" ry="6.5"/><ellipse rx="17" ry="6.5" transform="rotate(60)"/><ellipse rx="17" ry="6.5" transform="rotate(120)"/><circle r="2" fill="white"/></svg>AtomLab<span class="divider">⁸⁷Rb 中性原子仿真</span></div>
 <span id="online">正在连接</span></nav></header>
 <main class="wrap">
 <div id="connection" role="alert" hidden><span id="problem"></span><button id="retry">重新连接</button></div>
-<div class="row heading"><h1>实验工作台</h1><div class="flex"><label for="history" class="muted">查看记录</label><select aria-label="查看记录" id="history"></select></div></div>
+<div class="row heading">
+<div class="flex"><label for="history">实验记录</label><select id="history"></select><button id="pin">设为对照</button></div>
+<div class="flex"><details class="hint" id="shotInfo"><summary id="runInfo">重复次数说明</summary><div><p id="attemptExample"></p><p id="attemptAdvice"></p><button data-jump="section">找到求解设置</button></div></details><button id="cancel" disabled>■ 停止</button><button id="run">▶ <span>运行仿真</span></button></div></div>
+<details class="hint" id="walkthrough">
+<summary>第一次用？从这里开始 <span>看参考结果 → 改一个参数 → 运行 → 对比</span></summary>
+<div class="steps">
+<div><b>01　先看一次实验</b><p>在「实验记录」选 201.98 μK · 相机。点播放，看原子怎样被搬运、执行量子门、最后被相机读出。参考数据已算好，无需运行。</p><button data-jump="play">找到播放键</button></div>
+<div><b>02　试试降低温度</b><p>点「设为对照」，再从「实验记录」选 5 μK · 相机。在「实验对比」看给定布局成功率从 51.62% 提高到约 74.5%。</p><button data-jump="pin">找到对照按钮</button></div>
+<div><b>03　自己算一遍</b><p>在「场景与搬运」把搬运时间从 205 改成 200 μs，保留其他设置。点击顶部「运行仿真」。出现「本地运行」后再看结果。</p><button data-jump="moveN">找到搬运时间</button></div>
+<div><b>04　读懂结果</b><p>先看成功率，再看「尝试结果」里哪一类损失最多。想单独研究搬运时间？运行前把同温度的报告设为对照。</p><button data-jump="metrics">查看结果说明</button></div>
+</div><small>以上练习使用 70S。想调光镊或重复次数，可改选 53S。切换场景或记录会替换未运行的设置，指引按钮只定位。</small>
+</details>
 <div class="layout">
-<aside class="card">
-<fieldset id="params"><div class="row"><h2>实验参数</h2><button id="reset">恢复默认</button></div>
+<aside class="card tree"><fieldset id="params">
+<h2>实验模型</h2>
 <label class="caption" for="mode">仿真场景</label>
 <select id="mode"><option value="70S">70S · 阵列重排</option><option value="53S">53S · 双原子光学台</option></select>
 <p class="muted" id="scope"></p>
+<details class="hint"><summary>两个场景怎么选？</summary>
+<p><b>70S</b> 从已装好的阵列开始，适合比较温度和搬运时间。Bell 用来研究两原子纠缠，Grover 用来寻找目标状态 11。</p>
+<p><b>53S</b> 从装载开始，只运行 Bell。可以调激光、光镊、相机和重复次数。两种场景的成功率起点不同。</p>
+<p>灰色模块仍可点开查看限制。单击模块后，在属性面板改数值，按 Tab 或点击空白处确认。</p></details>
+<div id="tree"></div>
+<hr><button id="reset">↺ 重置场景参数</button>
+</fieldset></aside>
+<aside class="card inspector"><fieldset id="editor">
+<div class="row"><h2 id="section"></h2><button id="revert">复位</button></div>
+<small id="path"></small>
+<details class="hint" id="moduleHint"><summary>这一步做什么？</summary><p></p></details>
 <div id="options">
 <div class="caption">输运初温</div><div class="segment" id="temp"><button>201.98 μK</button><button>5 μK</button></div>
 <div class="caption">门与读出模型</div><div class="segment" id="model"><button>拉曼 + 相机</button><button>理想 H + 独立</button></div>
 </div>
-<label for="move" class="caption">单次搬运时间<output id="mv"></output></label>
-<input id="move" type="range" min="50" max="300" step="5" value="205"><div class="row muted"><span>50 μs</span><span>300 μs</span></div>
-<div id="exposureBox"><label for="exposure" class="caption">相机曝光时间<output id="ex"></output></label>
-<input id="exposure" type="range" min="50" max="500" step="10" value="150"><div class="row muted"><span>50 μs</span><span>500 μs</span></div></div>
-<hr><div class="row" style="margin-bottom:16px"><span class="muted">每条线路尝试次数</span><b>20,000</b></div>
-<button id="run"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 1L15 8 3 15Z" fill="currentColor"/></svg><span>运行仿真</span></button>
-</fieldset><div id="notice" role="status"></div></aside>
+<div id="moveBox"><label class="caption" for="move">单次搬运时间 <span><input id="moveN" type="number" min="50" max="300"> μs</span></label>
+<input id="move" aria-label="搬运时间" type="range" min="50" max="300" value="205"></div>
+<div id="exposureBox"><label class="caption" for="exposure">曝光时间 <span><input id="exposureN" type="number" min="50" max="500"> μs</span></label>
+<input id="exposure" aria-label="曝光时间" type="range" min="50" max="500" value="150"></div>
+<details class="hint" id="timeHint"><summary>时间怎么调？</summary>
+<p id="moveTip">搬运时间是光镊移动一次所用的时间。太快时原子可能跟不上。先在默认值附近微调，观察输运损失。</p>
+<p id="exposureTip">曝光时间是相机收集光子的时长。延长曝光能多收光，也会增加背景和原子损失的机会。可比较读出损失和判错次数。</p>
+<p>1 μs 是百万分之一秒。拖动滑块只改设置，播放速度不代表实验速度。</p></details>
+<div id="fields"></div><div id="derived"></div>
+</fieldset><div id="changes"></div><div id="notice" role="status"></div></aside>
 <div class="right">
 <section class="stage">
 <div class="top row"><div class="flex"><h2 id="scene">原子搬运</h2><span class="badge" id="badge">参考数据</span></div><span id="source"></span></div>
@@ -164,8 +190,10 @@ body:has(.big){overflow:hidden}
 <div id="shortcuts"></div>
 <div class="flex" id="playback"><button id="prev" aria-label="上一步">‹</button><button id="play" aria-label="播放">▶</button><button id="next" aria-label="下一步">›</button><input id="step" type="range" min="0" value="0" aria-label="控制事件"><span id="stepLabel"></span></div>
 </section>
+<div class="flex tabs" id="tabs"><button class="on">结果分析</button><button>实验对比</button><button>参数扫描</button><button>控制时序</button></div>
 <section class="card" id="metrics">
 <div class="row"><h2>仿真结果</h2><div class="segment" id="alg"><button>Bell</button><button>Grover</button></div></div>
+<details class="hint" id="readResults"><summary>为什么保真度高，成功率却可能很低？</summary><div id="explainResults"></div></details>
 <div class="metrics" id="numbers"></div>
 <div class="statsGrid">
 <div class="chart"><div class="row"><b>测量分布</b><small id="valid"></small></div><div id="bars"></div></div>
@@ -173,6 +201,18 @@ body:has(.big){overflow:hidden}
 </div>
 <div class="foot"><small id="definition"></small><div class="flex"><a id="camera" target="_blank" hidden>查看相机帧 ↗</a><a id="download" download="report.json">下载报告 ↓</a></div></div>
 </section>
+<section class="card panel" id="comparison" hidden>
+<details class="hint"><summary>怎么做公平的对比？</summary><p>先选一份报告，点「设为对照」，再选同场景的另一份报告或运行一次。尽量只改一个设置。差值按当前减对照计算，例如从 50% 到 55% 就是增加 5 个百分点。</p></details><div id="compareData"></div></section>
+<section class="card panel" id="sweep" hidden>
+<details class="hint"><summary>怎样一次试多个数值？</summary>
+<p>先选要改变的参数。例如选搬运时间，起点 100、终点 120、步长 10，就会按 100、110、120 μs 各跑一组。其他参数沿用当前设置。</p>
+<p>点「运行扫描」后按顺序计算。停止会保留已完成的组。曲线展示 Bell 成功率，样本少时最高点可能只是随机波动。请及时导出 CSV。</p></details>
+<fieldset id="scan"><div class="flex scanrow"><select id="axis" aria-label="扫描变量"></select>
+<label>起点 <input type="number" id="lo"></label><label>终点 <input type="number" id="hi"></label>
+<label>步长 <input type="number" id="inc"></label><button id="launch">运行扫描</button></div>
+<small id="count"></small></fieldset><div id="curve"></div></section>
+<section class="card panel" id="sequence" hidden>
+<details class="hint"><summary>怎么读控制时序？</summary><p>每行是一条控制指令。开始时间从实验起点计，持续时间是这一步占用的时长。点击一行可让回放跳到该步。</p><p>H 门能把确定的量子态变成叠加态，X 门交换 0 和 1，CZ 门给 11 分量加上负号。最后读出两位测量结果。</p></details><div id="eventTable"></div></section>
 </div></div>
 <div class="foot"><small>整机为 Blender 53S 装置参考，门区按当前场景回放。光束、原子半径及播放时长为示意，仿真结果待标定。</small><small>运行目录 · runs/ui/</small></div>
 </main>
@@ -190,23 +230,24 @@ function select(id,index){
 }
 function note(text,error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error)}
 function params(){
-  return {mode:$('mode').value,cold,camera,move:+$('move').value,exposure:camera?+$('exposure').value:150}
+  return {mode:$('mode').value,cold,camera,move:+$('move').value,values:{...values},exposure:camera?+$('exposure').value:150}
 }
 function sync(p){
   $('mode').value=p.mode;cold=p.cold;camera=p.camera
   $('move').value=p.move;$('exposure').value=p.exposure
-  const array=p.mode==='70S'
-  $('options').hidden=!array;$('exposureBox').hidden=!camera
-  $('scope').textContent=array?'固定装载布局 p04_t0000 · 5 个原子':'模拟装载 · 5 μK · 像素相机'
+  values={...p.values}
   select('temp',+cold);select('model',+!camera)
-  $('mv').value=p.move+' μs';$('ex').value=p.exposure+' μs'
+  refresh()
 }
-const equal=(p,q)=>Object.keys(p).every(k=>p[k]===q[k])
+function equal(p,q){
+  return ['mode','cold','camera','move','exposure'].every(k=>p[k]===q[k]) &&
+    Object.keys(fields).every(k=>p.values?.[k]===q.values?.[k])
+}
 function change(){
   lastRequest++
   const p=params();sync(p)
   const ref=Object.keys(presets).find(k=>equal(p,presets[k]))
-  if(ref && key!==ref)return show(ref)
+  if(ref && key!==ref && !watching)return show(ref)
   if(!current||!equal(p,current.params)){
     note('参数已调整。运行后更新图表，当前仍显示上一份报告。')
     $('badge').textContent='上次结果'
@@ -215,7 +256,7 @@ function change(){
 function label(){
   const p=current.params
   $('badge').textContent=presets[key]?'参考数据':'本地运行'
-  $('source').textContent=p.mode+'  ·  '+(p.cold?'5':'201.98')+' μK  ·  搬运 '+p.move+' μs  ·  '+(p.camera?'曝光 '+p.exposure+' μs':'独立读出')
+  $('source').textContent=p.mode+'  ·  '+(p.values?.['traps.after_cooling_uk']??(p.cold?'5':'201.98'))+' μK  ·  搬运 '+p.move+' μs  ·  '+(p.camera?'曝光 '+p.exposure+' μs':'独立读出')
   note(presets[key]?'正在查看仓库参考数据。切换温度或读出可快速对照，也可以重新运行。':'结果已保存到 runs/ui/'+key+'/output/')
 }
 async function show(id){
@@ -243,6 +284,7 @@ function stats(){
     [grover?'标记态概率':'Bell 保真度',grover?a.marked_probability:a.fidelity,'读出前 · 条件于存活且未泄漏'],
     [grover?'可读样本命中率':'可读样本偶宇称',cond?.rate,fmt(cond?.successes||0)+' / '+fmt(cond?.total||0)+' 可读'],
     [a.given_layout_success?'给定布局成功率':'全过程成功率',all?.rate,fmt(all?.successes||0)+' / '+fmt(a.attempts)+' 尝试']]
+  explainReport(a,cond,all)
   $('numbers').innerHTML=values.map(([label,v,d])=>'<div class="stat"><small>'+label+'</small><b>'+pct(v)+'</b><small class="info">'+d+'</small></div>').join('')
   $('valid').textContent=fmt(cond?.total||0)+' 次可读'
   $('total').textContent=fmt(a.attempts)+' 次'
@@ -264,6 +306,7 @@ function stats(){
 const events=()=>grover?current.groverEvents:current.events
 function render(){
   stop();select('alg',+grover);stats()
+  analysis()
   viewer?.load(current,events())
   configureSteps()
   $('step').max=events().length-1
@@ -361,7 +404,7 @@ $('alg').children[1].onclick=()=>{grover=true;render()}
 $('temp').children[0].onclick=()=>{cold=false;change()}
 $('temp').children[1].onclick=()=>{cold=true;change()}
 $('model').children[0].onclick=()=>{camera=true;change()}
-$('model').children[1].onclick=()=>{camera=false;change()}
+$('model').children[1].onclick=()=>{camera=false;values={};change()}
 $('move').oninput=$('exposure').oninput=change
 $('mode').onchange=()=>{
   const lab=$('mode').value==='53S'
@@ -371,15 +414,16 @@ $('mode').onchange=()=>{
 $('reset').onclick=()=>{$('mode').onchange()}
 $('history').onchange=()=>show($('history').value)
 function busy(on){
-  $('params').disabled=$('history').disabled=on
+  $('pin').disabled=$('run').disabled=$('scan').disabled=$('editor').disabled=$('params').disabled=$('history').disabled=on
   $('run').querySelector('span').textContent=on?'仿真中…':'运行仿真'
 }
 function historyOptions(status){
+  fields=status.fields
   presets=status.presets
   const sel=$('history')
   sel.replaceChildren()
   for(const k of Object.keys(presets))sel.add(new Option('参考 · '+names[k],k))
-  for(const k of status.runs)sel.add(new Option('本地 · '+k.slice(4,6)+'/'+k.slice(6,8)+' '+k.slice(9,11)+':'+k.slice(11,13)+':'+k.slice(13,15),k))
+  for(const k of status.runs)sel.add(new Option('本地 · '+k.slice(4,6)+'/'+k.slice(6,8)+' '+k.slice(9,11)+':'+k.slice(11,13)+':'+k.slice(13,15)+(k.length>22?' · #'+(Number(k.slice(-2))+1):''),k))
   if(key)sel.value=key
 }
 let viewer,view='bench',progress=1,retryTimer,connecting=false
@@ -435,7 +479,8 @@ async function start3d(){
   if(viewer||!current)return
   try{
     const {createViewer}=await import('/viewer.js')
-    viewer=await createViewer($('world'))
+    viewer=await createViewer($('world'),pickPart)
+    highlight()
     if(current)viewer.load(current,events())
     choose(view)
     if(current)draw()
@@ -466,8 +511,8 @@ function offline(){
   busy(true);$('online').classList.add('off');$('online').textContent='连接中断'
   if(!current)document.querySelector('.right').hidden=true
   $('connection').hidden=false
-  $('problem').textContent=isFile?'直接打开 HTML 无法连接仿真。请双击 AtomLab.cmd，或打开已启动的本地服务。':
-    '暂时无法连接 '+location.host+'。请确认 AtomLab.cmd 已启动并保持运行。页面将自动重连，未确认的任务不会重复提交。'
+  $('problem').textContent=isFile?'直接打开 HTML 无法连接仿真。请运行 python ui/lab.py --open，或打开已启动的本地服务。':
+    '暂时无法连接 '+location.host+'。请确认 python ui/lab.py 服务正在运行。页面将自动重连，未确认的任务不会重复提交。'
   clearTimeout(retryTimer)
   if(!isFile)retryTimer=setTimeout(connect,4000)
 }
@@ -482,21 +527,27 @@ async function poll(){
     const s=await api('/status')
     online()
     if(s.job.state==='running'){
-      busy(true);sync(s.job.params)
-      note('正在运行 '+s.job.params.mode+' 仿真，图表保留上一份结果。')
+      if(!watching){watching=true;sync(s.job.params);$('badge').textContent='上次结果'}
+      busy(true);$('cancel').disabled=false
+      const j=s.job
+      note(j.phase+' · '+Math.min(j.total,j.completed.length+1)+' / '+j.total+' · '+Math.floor(Date.now()/1000-j.started)+' s · 保留上次结果')
       setTimeout(poll,1300);return
     }
+    $('cancel').disabled=true
     watching=false;busy(false);historyOptions(s)
     if(s.job.state==='done')await show(s.job.key)
+    else if(s.job.state==='cancelled')note('已停止，已完成的记录仍可查看。')
     else if(s.job.state==='error')note('仿真失败。'+s.job.message+'  日志在 runs/ui/'+s.job.key+'/run.log',true)
+    await plotBatch(s.job)
   }catch(e){offline()}
 }
-$('run').onclick=async()=>{
+$('run').onclick=()=>submitRun(params())
+async function submitRun(points){
   busy(true);stop();lastRequest++;watching=true
   try{
-    await api('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params())})
+    await api('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(points)})
     await poll()
-  }catch(e){busy(false);handleError(e)}
+  }catch(e){if(e.name==='Error')watching=false;busy(false);handleError(e)}
 }
 async function connect(){
   if(connecting)return
@@ -509,12 +560,12 @@ async function connect(){
     if(!current){offline();return}
     if(!viewer)start3d()
     if(status.job.state==='running'||watching)await poll()
-    else busy(false)
+    else {busy(false);await plotBatch(status.job)}
   }catch(e){offline()}
   finally{connecting=false}
 }
 $('retry').onclick=()=>isFile?location.assign('http://127.0.0.1:8766/'):connect()
 if(isFile)$('retry').textContent='打开本地实验台'
-connect()
 </script>
+<script src="studio.js"></script>
 </html>

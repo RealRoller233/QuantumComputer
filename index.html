@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AtomLab · 中性原子实验台</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--blue:#315be8;--ink:#192640;--sub:#61718a;--edge:#dfe5ef;--wash:#eff4ff}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;accent-color:var(--blue);cursor:pointer}
+button,select,.link{background:white;border:1px solid var(--edge);border-radius:8px;padding:8px 13px;transition:.16s}
+button:hover,select:hover,.link:hover{border-color:#91a8ef;color:var(--blue)}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #83adff;outline-offset:3px}
+header{background:white;border-bottom:1px solid var(--edge)}
+.wrap{width:min(1280px,94%);margin:auto}
+.flex,.row,nav{display:flex;align-items:center;gap:12px}
+.row,nav{justify-content:space-between}
+nav{height:68px}
+.logo{font-size:22px;font-weight:720;letter-spacing:-.7px;gap:9px}
+.logo svg{background:var(--blue);color:#fff;border-radius:11px;padding:5px}
+.divider{border-left:1px solid var(--edge);margin-left:8px;padding-left:18px;letter-spacing:.5px;font-size:14px;font-weight:500;color:var(--sub)}
+small,.muted{color:var(--sub);font-size:12px}
+#online{font-size:13px;color:#216b58}
+#online:before{content:"";display:inline-block;width:8px;height:8px;background:#1db583;border-radius:50%;margin-right:8px}
+#online.off{color:#b43a39}#online.off:before{background:#db5844}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:1px}h2{font-size:16px}
+main{padding:23px 0}
+.heading{margin-bottom:18px;flex-wrap:wrap}
+#history{max-width:260px;font-size:13px}
+.layout{display:grid;grid-template-columns:304px minmax(0,1fr);gap:20px;align-items:start}
+.card{border:1px solid var(--edge);border-radius:16px;background:white;box-shadow:0 3px 6px #14306404}
+aside{padding:21px}
+fieldset{border:none;padding:0;margin:0;min-width:0}
+.caption{margin:21px 0 9px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+output{color:var(--blue);font-weight:650;font-size:14px}
+#reset{border:none;padding:2px;font-size:13px;color:var(--blue)}
+#mode{width:100%;padding:10px;font-weight:600}
+.segment{display:flex;border-radius:9px;background:#f0f3f8;padding:4px;gap:3px}
+.segment button{flex:1;white-space:nowrap;font-size:13px;background:none;border:none;color:var(--sub);padding:7px 10px;font-weight:550;border-radius:6px}
+.segment .on{background:white;color:var(--blue);box-shadow:0 1px 4px #19264020}
+input[type=range]{width:100%;margin:7px 0;height:5px;display:block}
+#params p{margin-top:6px}#params small{display:block}
+hr{border:0;border-top:1px solid var(--edge);margin:20px 0 16px}
+#run{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--blue);color:white;font-size:15px;border:0;padding:13px;border-radius:9px;font-weight:600}
+#run:hover{background:#264bd2}
+#notice{font-size:12px;margin-top:11px;color:var(--sub);overflow-wrap:anywhere}
+#notice.error{color:#b4362e}
+.right{display:grid;gap:17px;min-width:0}
+.stage{position:relative;background:#0e1930;color:#f2f6ff;border-radius:16px;overflow:hidden;box-shadow:0 4px 10px #19386b12}
+.top{padding:17px 22px 0;position:relative;z-index:1}
+.stage small,.stage .muted{color:#a8bad3}
+.badge{display:inline-block;font-size:12px;color:#a6ceff;background:#1d355a;border-radius:6px;padding:3px 9px}
+#diagram{display:block;width:100%;height:clamp(222px,29vh,315px);background:radial-gradient(ellipse at 50% 52%,#182f5299,transparent 74%)}
+#diagram text{font-family:inherit;letter-spacing:1px}
+#playback{padding:12px 22px 16px;border-top:1px solid #243752;background:#13213a}
+#playback button{border:0;width:34px;height:34px;flex:none;padding:0;border-radius:50%;background:#2f4466;color:#ecf6ff}
+#playback button:hover{background:#416396}
+#playback #play{background:#f6faff;color:#172544}
+#playback input{accent-color:#88c4ff}
+#stepLabel{min-width:138px;text-align:right;font-size:13px}
+#source{max-width:78%;font-size:12px;color:#afc3e3}
+#metrics{padding:18px 22px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:17px 0}
+.stat{padding:0 20px;border-left:1px solid var(--edge)}
+.stat:first-child{border:0;padding:0}
+.stat b{font:650 26px/1.4 "Segoe UI",sans-serif;display:block;letter-spacing:-.6px}
+.stat:last-child b{color:var(--blue)}
+.statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:35px;border-top:1px solid var(--edge);padding-top:15px}
+.chart b{font-size:13px}
+.bar{display:grid;grid-template-columns:29px 1fr 53px;gap:8px;align-items:center;margin-top:8px;font-size:12px}
+.bar div{height:9px;background:#edf1f7;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:#5178ef}
+.bar span:last-child{text-align:right}
+.loss{display:flex;height:10px;border-radius:4px;overflow:hidden;margin:12px 0}
+.legend{display:grid;grid-template-columns:auto auto;gap:6px 15px;color:var(--sub);font-size:12px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+.legend span{float:right;color:var(--ink)}
+a{color:var(--blue);text-decoration:none;font-size:13px}
+.foot{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:17px}
+.foot a:hover{text-decoration:underline}
+#alg button{padding:5px 14px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.layout{grid-template-columns:268px minmax(0,1fr);gap:13px}.statsGrid{gap:18px}.legend{grid-template-columns:auto}.stat{padding:0 10px}.stat b{font-size:22px}.top{gap:5px;flex-wrap:wrap}#source{max-width:100%}#metrics{padding:15px}.logo{font-size:20px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.heading h1{font-size:20px}#history{max-width:185px}nav{height:57px}.divider,.heading label{display:none}.wrap{width:94%}main{padding-top:16px}aside{padding:15px}.caption{margin-top:12px}#diagram{height:auto;min-height:151px}#playback{padding:12px;gap:7px}#stepLabel{min-width:103px;font-size:11px}#playback button{width:26px;height:26px}.stat small{font-size:11px}.stat b{font-size:19px}.stat{padding:0 5px}.info{display:none}.statsGrid{grid-template-columns:1fr}.legend{grid-template-columns:1fr 1fr}.top{padding:14px 14px 0}#source{font-size:11px}.right{gap:13px}}
+@media(max-width:760px){
+  .right{display:contents}.stage{grid-row:1}.layout{grid-template-columns:minmax(0,1fr)}
+  .heading{margin:0 0 12px;gap:5px}.heading h1{font-size:18px}.heading select{font-size:12px;max-width:155px;padding:7px 4px}
+  #diagram text{font-size:23px}#diagram{min-height:122px}
+  #playback{gap:5px;padding:8px}#playback input{min-width:25px}
+  .metrics{align-items:end}.stat b{font-size:18px}
+  #params .caption{margin-top:9px}#params hr{margin:12px 0}
+  #metrics h2{font-size:15px}
+}
+@media(max-width:380px){
+  #alg button{padding:5px 9px}.stat small{font-size:12px}
+  .stat small:first-child{display:block;min-height:36px}
+}
+.stage{background:radial-gradient(ellipse at 50% 47%,#23395b,#0d192e 78%)}
+.viewtools{padding:12px 20px 0;flex-wrap:wrap;gap:8px}
+.stage .segment{background:#091629;padding:3px}
+.stage .segment button,.tool{color:#b7cde6;font-size:12px}
+.stage .segment .on,.tool:hover{background:#304969;color:white}
+.tool{border:1px solid #405570;background:#192e48;padding:5px 9px;border-radius:6px}
+#world{width:100%;height:clamp(320px,46vh,580px);display:block;touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+#frame{position:relative}
+#guide{position:absolute;top:10px;left:22px;color:#aec7e2;pointer-events:none;font-size:12px}
+#caption{padding:0 22px 10px;color:#dceaff;font-size:13px}
+#population{display:block;color:#a4dfe4;margin-top:4px}
+#shortcuts{padding:0 22px 12px;display:flex;gap:6px;flex-wrap:wrap}
+#shortcuts button{flex:auto}
+#shortcuts .active{border-color:#72d7ff;color:#9fe5ff}
+.stage.big{position:fixed;inset:0;border-radius:0;z-index:10;display:flex;flex-direction:column;overflow:auto}
+.big #frame{flex:1;min-height:225px}
+.big #world,.big #diagram{position:absolute;width:100%;height:100%}
+body:has(.big){overflow:hidden}
+#connection{background:#fff6dc;padding:12px;border:1px solid #e0c579;border-radius:10px;margin-bottom:14px}
+#connection button{margin-left:10px}
+@media(max-width:760px){
+  .viewtools{padding:10px 12px 0}.stage .segment button{padding:5px 8px}
+  #world{height:clamp(255px,42vh,400px)}#guide{left:13px;font-size:11px}
+  #shortcuts,#caption{padding:0 12px 8px;font-size:12px}.tool{padding:5px 7px}
+  #shortcuts{gap:4px}.stage .flex{gap:6px}
+}
+</style>
+<header><nav class="wrap">
+<div class="flex logo"><svg width="36" height="36" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="1.65"><ellipse rx="17" ry="6.5"/><ellipse rx="17" ry="6.5" transform="rotate(60)"/><ellipse rx="17" ry="6.5" transform="rotate(120)"/><circle r="2" fill="white"/></svg>AtomLab<span class="divider">⁸⁷Rb 中性原子仿真</span></div>
+<span id="online">正在连接</span></nav></header>
+<main class="wrap">
+<div id="connection" role="alert" hidden><span id="problem"></span><button id="retry">重新连接</button></div>
+<div class="row heading"><h1>实验工作台</h1><div class="flex"><label for="history" class="muted">查看记录</label><select aria-label="查看记录" id="history"></select></div></div>
+<div class="layout">
+<aside class="card">
+<fieldset id="params"><div class="row"><h2>实验参数</h2><button id="reset">恢复默认</button></div>
+<label class="caption" for="mode">仿真场景</label>
+<select id="mode"><option value="70S">70S · 阵列重排</option><option value="53S">53S · 双原子光学台</option></select>
+<p class="muted" id="scope"></p>
+<div id="options">
+<div class="caption">输运初温</div><div class="segment" id="temp"><button>201.98 μK</button><button>5 μK</button></div>
+<div class="caption">门与读出模型</div><div class="segment" id="model"><button>拉曼 + 相机</button><button>理想 H + 独立</button></div>
+</div>
+<label for="move" class="caption">单次搬运时间<output id="mv"></output></label>
+<input id="move" type="range" min="50" max="300" step="5" value="205"><div class="row muted"><span>50 μs</span><span>300 μs</span></div>
+<div id="exposureBox"><label for="exposure" class="caption">相机曝光时间<output id="ex"></output></label>
+<input id="exposure" type="range" min="50" max="500" step="10" value="150"><div class="row muted"><span>50 μs</span><span>500 μs</span></div></div>
+<hr><div class="row" style="margin-bottom:16px"><span class="muted">每条线路尝试次数</span><b>20,000</b></div>
+<button id="run"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 1L15 8 3 15Z" fill="currentColor"/></svg><span>运行仿真</span></button>
+</fieldset><div id="notice" role="status"></div></aside>
+<div class="right">
+<section class="stage">
+<div class="top row"><div class="flex"><h2 id="scene">原子搬运</h2><span class="badge" id="badge">参考数据</span></div><span id="source"></span></div>
+<div class="row viewtools">
+<div class="segment" id="views"><button>整机 3D</button><button>门区 3D</button><button>二维图</button></div>
+<div class="flex"><button class="tool" id="focusGate">科学腔</button><button class="tool" id="home">复位</button><button class="tool" id="expand">放大</button></div>
+</div>
+<div id="frame">
+<canvas id="world" aria-label="三维实验台，拖动旋转，滚轮缩放，右键平移"></canvas>
+<div id="guide">加载本地三维模型…</div>
+<svg hidden id="diagram" viewBox="0 0 800 250" role="img" aria-label="原子站点和门区转移示意图"></svg>
+</div>
+<div id="caption"><span id="eventText"></span><small id="population"></small></div>
+<div id="shortcuts"></div>
+<div class="flex" id="playback"><button id="prev" aria-label="上一步">‹</button><button id="play" aria-label="播放">▶</button><button id="next" aria-label="下一步">›</button><input id="step" type="range" min="0" value="0" aria-label="控制事件"><span id="stepLabel"></span></div>
+</section>
+<section class="card" id="metrics">
+<div class="row"><h2>仿真结果</h2><div class="segment" id="alg"><button>Bell</button><button>Grover</button></div></div>
+<div class="metrics" id="numbers"></div>
+<div class="statsGrid">
+<div class="chart"><div class="row"><b>测量分布</b><small id="valid"></small></div><div id="bars"></div></div>
+<div class="chart"><div class="row"><b>尝试结果</b><small id="total"></small></div><div id="loss" class="loss"></div><div id="legend" class="legend"></div></div>
+</div>
+<div class="foot"><small id="definition"></small><div class="flex"><a id="camera" target="_blank" hidden>查看相机帧 ↗</a><a id="download" download="report.json">下载报告 ↓</a></div></div>
+</section>
+</div></div>
+<div class="foot"><small>整机为 Blender 53S 装置参考，门区按当前场景回放。光束、原子半径及播放时长为示意，仿真结果待标定。</small><small>运行目录 · runs/ui/</small></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US')
+const names={ce:'201.98 μK · 相机',ce_cold:'5 μK · 相机',thermal:'201.98 μK · 独立',cold:'5 μK · 独立'}
+let presets, current, key, cold=false, camera=true, grover=false, timer, lastRequest=0
+async function api(path,options){
+  const r=await fetch(path,{...options,signal:AbortSignal.timeout(12000)})
+  if(!r.ok)throw Error(({409:'已有仿真正在运行，请稍后重试。',403:'请从本机地址 http://127.0.0.1:8766/ 重新打开。',422:'报告不完整，请换一条记录或重新运行。'})[r.status]||'请求失败 '+r.status)
+  return r.json()
+}
+function select(id,index){
+  Array.from($(id).children).forEach((b,i)=>{b.classList.toggle('on',i===index);b.setAttribute('aria-pressed',i===index)})
+}
+function note(text,error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error)}
+function params(){
+  return {mode:$('mode').value,cold,camera,move:+$('move').value,exposure:camera?+$('exposure').value:150}
+}
+function sync(p){
+  $('mode').value=p.mode;cold=p.cold;camera=p.camera
+  $('move').value=p.move;$('exposure').value=p.exposure
+  const array=p.mode==='70S'
+  $('options').hidden=!array;$('exposureBox').hidden=!camera
+  $('scope').textContent=array?'固定装载布局 p04_t0000 · 5 个原子':'模拟装载 · 5 μK · 像素相机'
+  select('temp',+cold);select('model',+!camera)
+  $('mv').value=p.move+' μs';$('ex').value=p.exposure+' μs'
+}
+const equal=(p,q)=>Object.keys(p).every(k=>p[k]===q[k])
+function change(){
+  lastRequest++
+  const p=params();sync(p)
+  const ref=Object.keys(presets).find(k=>equal(p,presets[k]))
+  if(ref && key!==ref)return show(ref)
+  if(!current||!equal(p,current.params)){
+    note('参数已调整。运行后更新图表，当前仍显示上一份报告。')
+    $('badge').textContent='上次结果'
+  }else label()
+}
+function label(){
+  const p=current.params
+  $('badge').textContent=presets[key]?'参考数据':'本地运行'
+  $('source').textContent=p.mode+'  ·  '+(p.cold?'5':'201.98')+' μK  ·  搬运 '+p.move+' μs  ·  '+(p.camera?'曝光 '+p.exposure+' μs':'独立读出')
+  note(presets[key]?'正在查看仓库参考数据。切换温度或读出可快速对照，也可以重新运行。':'结果已保存到 runs/ui/'+key+'/output/')
+}
+async function show(id){
+  stop()
+  const request=++lastRequest
+  try{
+    const data=await api('/result/'+id)
+    if(request!==lastRequest)return
+    current=data;key=id;sync(data.params);label()
+    $('history').value=id
+    if(!data.grover)grover=false
+    $('alg').hidden=!data.grover
+    $('camera').hidden=!data.camera;$('camera').href='/camera/'+id
+    $('download').href='/report/'+id
+    $('download').download='report-'+id+'.json'
+    $('scene').textContent=data.sites?'阵列搬运':'双原子搬运'
+    render()
+  }catch(e){handleError(e)}
+}
+function stats(){
+  const a=grover?current.grover:current.bell
+  const cond=a.conditional_success, all=a.given_layout_success||a.full_success
+  const pct=n=>n==null?'—':(100*n).toFixed(2)+'%'
+  const values=[
+    [grover?'标记态概率':'Bell 保真度',grover?a.marked_probability:a.fidelity,'读出前 · 条件于存活且未泄漏'],
+    [grover?'可读样本命中率':'可读样本偶宇称',cond?.rate,fmt(cond?.successes||0)+' / '+fmt(cond?.total||0)+' 可读'],
+    [a.given_layout_success?'给定布局成功率':'全过程成功率',all?.rate,fmt(all?.successes||0)+' / '+fmt(a.attempts)+' 尝试']]
+  $('numbers').innerHTML=values.map(([label,v,d])=>'<div class="stat"><small>'+label+'</small><b>'+pct(v)+'</b><small class="info">'+d+'</small></div>').join('')
+  $('valid').textContent=fmt(cond?.total||0)+' 次可读'
+  $('total').textContent=fmt(a.attempts)+' 次'
+  $('bars').innerHTML=['00','01','10','11'].map(k=>{
+    const n=a.observed_z[k]||0
+    return '<div class="bar"><span>'+k+'</span><div><i style="width:'+100*n/(cond?.total||1)+'%"></i></div><span>'+fmt(n)+'</span></div>'
+  }).join('')
+  const t=a.terminal_counts
+  const groups=[
+    ['成功','#325fe9',t.correct_parity??t.marked],['判错','#8c9dfa',t.wrong_parity??t.unmarked],
+    ['装载失败','#78889f',t.load_failed],['读出损失','#f4ab5c',t.readout_loss],
+    ['输运损失','#26b9aa',(t.transport_loss||0)+(t.transport_initially_unbound||0)],
+    ['门泄漏','#cb83e7',t.gate_leakage],['重排失败','#d26975',(t.rearrangement_failed||0)+(t.insufficient_atoms||0)]
+  ].filter(g=>g[2])
+  $('loss').innerHTML=groups.map(([s,c,n])=>'<div title="'+s+' '+n+'" style="background:'+c+';width:'+100*n/a.attempts+'%"></div>').join('')
+  $('legend').innerHTML=groups.map(([s,c,n])=>'<div><i style="background:'+c+'"></i>'+s+'<span>'+fmt(n)+'</span></div>').join('')
+  $('definition').textContent=(grover?'成功指读到 11。':'成功指读到 00 或 11。')+(current.sites?'固定初始布局，未计装载失败。':'已计入装载失败。')
+}
+const events=()=>grover?current.groverEvents:current.events
+function render(){
+  stop();select('alg',+grover);stats()
+  viewer?.load(current,events())
+  configureSteps()
+  $('step').max=events().length-1
+  $('step').value=0;draw()
+}
+function duration(s){
+  const [unit,scale]=s>=.001?['ms',1e3]:s>=1e-6?['μs',1e6]:['ns',1e9]
+  return +(s*scale).toFixed(2)+' '+unit
+}
+function draw(){
+  const i=+$('step').value, list=events(), event=list[i]
+  describe(i)
+  viewer?.update(i,progress,i===0&&!timer)
+  const title={move:'搬运',hold:'静置',load:'装载',cz:'CZ 门',readout:'读出',h:'H 门',x:'X 门'}[event.kind]||event.kind
+  $('stepLabel').textContent=(i+1)+'/'+list.length+'  '+title+' · '+duration(event.duration_s)
+  const sky='#60dfff',violet='#ac9cff',faint='#849bbd'
+  let svg=`<defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".82" fill="#5477aa" opacity=".42"/></pattern>
+    <radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".16" stop-color="#98f4ff"/><stop offset=".32" stop-color="#2bd0ff" stop-opacity=".86"/><stop offset="1" stop-color="#2594ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="line"><stop stop-color="#4dd8fd"/><stop offset="1" stop-color="#ad8bff"/></linearGradient>
+    </defs><rect width="800" height="250" fill="url(#dots)"/>`
+  const text=(x,y,s,c=faint,size=13)=>svg+=`<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${size}">${s}</text>`
+  const circle=(x,y,r,stroke,fill='none',width=1)=>svg+=`<circle cx="${x}" cy="${y}" r="${r}" stroke="${stroke}" stroke-width="${width}" fill="${fill}"/>`
+  const atom=([x,y],id)=>{
+    svg+='<g><title>'+id+'</title>'
+    if(i&&event.atom_ids.includes(id))circle(x,y,17,'#ffd899','none',1.7)
+    circle(x,y,22,'none','url(#glow)');circle(x,y,5,'#d3fcff','#d9fcff')
+    svg+='</g>'
+  }
+  if(current.sites){
+    const from=(x,y)=>[165+Number(x)*6.5,125-Number(y)*6.5]
+    const to=([x,y])=>[634+x*1e6*21,125-(y*1e6-30)*21]
+    const coords=new Map()
+    text(165,27,'储备区  ·  4 × 4',sky,14);text(634,27,'门区  ·  2 × 2',violet,14)
+    svg+='<rect x="550" y="53" width="168" height="144" rx="18" stroke="#8778e380" fill="#6758cd14" stroke-dasharray="5 5"/>'
+    for(const s of current.sites){
+      const xy=from(s.x_um,s.y_um);circle(...xy,10,'#476185','#152841',1.5)
+      if(s.atom_id)coords.set(s.atom_id,xy)
+    }
+    list.forEach((m,j)=>{
+      if(m.kind!=='move')return
+      const [x,y]=from(m.start_xyz_m[0]*1e6,m.start_xyz_m[1]*1e6),[a,b]=to(m.end_xyz_m)
+      const hot=j===i
+      svg+=`<path d="M${x} ${y} C340 ${y} 441 ${b} ${a} ${b}" stroke="${hot?'#ffd899':'url(#line)'}" fill="none" opacity="${hot?1:j<i?.33:.68}" stroke-width="${hot?2.6:1.5}" stroke-dasharray="${hot?'none':'5 6'}"/>`
+      circle(a,b,13,'#9e8def','#292950',1.5)
+      if(j<=i)coords.set(m.atom_ids[0],[a,b])
+    })
+    for(const [id,xy] of coords)atom(xy,id)
+    text(165,231,'间距 6 μm');text(634,231,'间距 3.6 μm')
+  }else{
+    const moved=i>=list.findIndex(m=>m.kind==='move')
+    const x=m=>170+Number(m[0])*1e6*77
+    const positions=current.moves.map(m=>[x(JSON.parse(m.start_xyz_m)),x(JSON.parse(m.end_xyz_m)),m.atom_id])
+    const spacing=Math.abs(positions[1][+moved]-positions[0][+moved])/77
+    text(400,54,'双光镊  ·  '+Number(spacing.toFixed(3))+' μm',sky,16)
+    for(const [a,b,id] of positions){
+      svg+=`<path d="M${a} 125H${b}" stroke="#a28bfa" stroke-dasharray="5 5" stroke-width="2"/>`
+      circle(a,125,14,faint);circle(b,125,15,violet);atom([moved?b:a,125],id)
+      text(moved?b:a,172,id,sky,16)
+    }
+  }
+  $('diagram').innerHTML=svg
+}
+function stop(){
+  cancelAnimationFrame(timer);timer=null;$('play').textContent='▶';$('play').setAttribute('aria-label','播放')
+}
+function advance(n){progress=1;$('step').value=+$('step').value+n;draw()}
+$('play').onclick=()=>{
+  if(timer)return stop()
+  if(!current)return
+  if(+$('step').value===events().length-1&&progress===1)$('step').value=0
+  if(progress===1)progress=0
+  $('play').textContent='Ⅱ';$('play').setAttribute('aria-label','暂停')
+  let then=performance.now()
+  function tick(t){
+    const i=+$('step').value
+    progress=Math.min(1,progress+Math.min(100,t-then)/(events()[i].kind==='move'?2200:1450))
+    then=t
+    if(view==='gate'||!progress)viewer?.update(i,progress)
+    if(progress>=1){
+      if(i===events().length-1){stop();draw();return}
+      progress=0;$('step').value=i+1
+      if(i===0&&view==='bench'&&viewer&&events()[i+1].kind==='move')choose('gate')
+      draw()
+    }
+    timer=requestAnimationFrame(tick)
+  }
+  timer=requestAnimationFrame(tick);draw()
+}
+$('prev').onclick=()=>{stop();advance(-1)}
+$('next').onclick=()=>{stop();advance(1)}
+$('step').oninput=()=>{stop();advance(0)}
+$('alg').children[0].onclick=()=>{grover=false;render()}
+$('alg').children[1].onclick=()=>{grover=true;render()}
+$('temp').children[0].onclick=()=>{cold=false;change()}
+$('temp').children[1].onclick=()=>{cold=true;change()}
+$('model').children[0].onclick=()=>{camera=true;change()}
+$('model').children[1].onclick=()=>{camera=false;change()}
+$('move').oninput=$('exposure').oninput=change
+$('mode').onchange=()=>{
+  const lab=$('mode').value==='53S'
+  sync(lab?{mode:'53S',cold:true,camera:true,move:100,exposure:150}:presets.ce)
+  change()
+}
+$('reset').onclick=()=>{$('mode').onchange()}
+$('history').onchange=()=>show($('history').value)
+function busy(on){
+  $('params').disabled=$('history').disabled=on
+  $('run').querySelector('span').textContent=on?'仿真中…':'运行仿真'
+}
+function historyOptions(status){
+  presets=status.presets
+  const sel=$('history')
+  sel.replaceChildren()
+  for(const k of Object.keys(presets))sel.add(new Option('参考 · '+names[k],k))
+  for(const k of status.runs)sel.add(new Option('本地 · '+k.slice(4,6)+'/'+k.slice(6,8)+' '+k.slice(9,11)+':'+k.slice(11,13)+':'+k.slice(13,15),k))
+  if(key)sel.value=key
+}
+let viewer,view='bench',progress=1,retryTimer,connecting=false
+const isFile=location.protocol==='file:'
+const help='拖动旋转 · 滚轮或双指缩放 · 右键平移'
+const captions={load:'装载原子',move:'光镊搬运',hold:'等待与稳定',h:'H 门 · 单比特操作',x:'X 门 · 翻转',cz:'CZ 门 · 双比特受控相位',readout:'读出'}
+function choose(which,close=false){
+  view=which
+  const flat=view==='flat'
+  select('views',['bench','gate','flat'].indexOf(view))
+  $('world').hidden=flat;$('diagram').toggleAttribute('hidden',!flat)
+  $('focusGate').hidden=$('home').hidden=flat
+  $('focusGate').textContent=view==='bench'?'科学腔':'门区特写'
+  $('guide').hidden=flat&&!!viewer
+  if(viewer){
+    $('guide').textContent=help
+    if(!flat)viewer.setView(view,close)
+  }
+  if(current)describe(+$('step').value)
+}
+function describe(i){
+  const e=events()[i]
+  const ids=e.atom_ids.map(id=>id.replace(/^.*_A0*/,'A').replace(/^A$/,'A0')).join('、')
+  const which=e.kind==='move'?(current.sites?' · 起终点插值':' · 仿真轨迹'):''
+  $('eventText').textContent=(captions[e.kind]||e.kind)+'  ·  '+
+    (e.kind==='move'&&current.moves?'a1（a0 保持）':ids)+which
+  const pops=!grover&&current.populations?.[e.event_id]
+  $('population').textContent=pops?'门后逻辑态占比（归一化）  '+pops.map((p,n)=>'|'+n.toString(2).padStart(2,'0')+'⟩ '+(100*p).toFixed(1)+'%').join('   '):
+    view==='bench'?'53S 装置参考 · '+(i===0&&!timer?'全光路总览，播放后跟随原子进入门区':'按操作类型点亮光路'):''
+  for(const b of $('shortcuts').children)b.classList.toggle('active',e.kind===b.dataset.kind)
+}
+function configureSteps(){
+  progress=1
+  $('shortcuts').replaceChildren()
+  for(const [kind,title] of Object.entries({load:'装载',move:'搬运',h:'H 门',x:'X 门',cz:'CZ 门',readout:'读出'})){
+    const first=events().findIndex(e=>e.kind===kind)
+    if(first<0)continue
+    const b=document.createElement('button')
+    b.textContent=title;b.className='tool';b.dataset.kind=kind
+    b.onclick=()=>{
+      stop()
+      const index=+$('step').value
+      const next=events().findIndex((e,j)=>j>index&&e.kind===kind)
+      $('step').value=next<0?first:next
+      if(viewer&&view!=='flat'&&kind!=='load')choose('gate',kind!=='move')
+      progress=kind==='move'?.5:1
+      draw()
+    }
+    $('shortcuts').append(b)
+  }
+}
+async function start3d(){
+  if(viewer||!current)return
+  try{
+    const {createViewer}=await import('/viewer.js')
+    viewer=await createViewer($('world'))
+    if(current)viewer.load(current,events())
+    choose(view)
+    if(current)draw()
+  }catch(e){
+    console.error(e)
+    choose('flat')
+    $('guide').textContent='三维加载失败，请检查服务和浏览器 WebGL 2 支持。'
+  }
+}
+Array.from($('views').children).forEach((b,i)=>b.onclick=()=>{
+  choose(['bench','gate','flat'][i])
+  if(!viewer&&i<2)start3d()
+})
+$('home').onclick=()=>viewer?.home()
+$('focusGate').onclick=()=>viewer?.home(true)
+$('expand').onclick=()=>{
+  const big=document.querySelector('.stage').classList.toggle('big')
+  $('expand').textContent=big?'收起':'放大'
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.querySelector('.stage.big'))$('expand').click()
+})
+function handleError(e){
+  if(e instanceof TypeError||e.name==='TimeoutError')offline()
+  else note(e.message,true)
+}
+function offline(){
+  busy(true);$('online').classList.add('off');$('online').textContent='连接中断'
+  if(!current)document.querySelector('.right').hidden=true
+  $('connection').hidden=false
+  $('problem').textContent=isFile?'直接打开 HTML 无法连接仿真。请双击 AtomLab.cmd，或打开已启动的本地服务。':
+    '暂时无法连接 '+location.host+'。请确认 AtomLab.cmd 已启动并保持运行。页面将自动重连，未确认的任务不会重复提交。'
+  clearTimeout(retryTimer)
+  if(!isFile)retryTimer=setTimeout(connect,4000)
+}
+function online(){
+  $('connection').hidden=true;$('online').classList.remove('off')
+  document.querySelector('.right').hidden=false
+  $('online').textContent='本地仿真服务'
+}
+let watching=false
+async function poll(){
+  try{
+    const s=await api('/status')
+    online()
+    if(s.job.state==='running'){
+      busy(true);sync(s.job.params)
+      note('正在运行 '+s.job.params.mode+' 仿真，图表保留上一份结果。')
+      setTimeout(poll,1300);return
+    }
+    watching=false;busy(false);historyOptions(s)
+    if(s.job.state==='done')await show(s.job.key)
+    else if(s.job.state==='error')note('仿真失败。'+s.job.message+'  日志在 runs/ui/'+s.job.key+'/run.log',true)
+  }catch(e){offline()}
+}
+$('run').onclick=async()=>{
+  busy(true);stop();lastRequest++;watching=true
+  try{
+    await api('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(params())})
+    await poll()
+  }catch(e){busy(false);handleError(e)}
+}
+async function connect(){
+  if(connecting)return
+  if(isFile){offline();return}
+  connecting=true;clearTimeout(retryTimer);busy(true)
+  try{
+    const status=await api('/status')
+    online();historyOptions(status)
+    if(!current)await show('ce')
+    if(!current){offline();return}
+    if(!viewer)start3d()
+    if(status.job.state==='running'||watching)await poll()
+    else busy(false)
+  }catch(e){offline()}
+  finally{connecting=false}
+}
+$('retry').onclick=()=>isFile?location.assign('http://127.0.0.1:8766/'):connect()
+if(isFile)$('retry').textContent='打开本地实验台'
+connect()
+</script>
+</html>

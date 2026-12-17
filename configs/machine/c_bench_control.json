@@ -1,0 +1,34 @@
+{
+  "global_ref_w_m2": 1909.8593171027442,
+  "local_ref_w_m2": 31830988.61837907,
+  "pi_half_time_s": 1e-07,
+  "mot_response": {
+    "reference_w_m2": 596.8310365946076,
+    "reference_gradient_t_m": 0.07041152303952992,
+    "sat_w_m2": 180.0
+  },
+  "detection": {
+    "sat_w_m2": 30000.0,
+    "max_rate_hz": 14000000,
+    "transmission": 0.72,
+    "qe": 0.78,
+    "background_hz": 4000,
+    "threshold": 3
+  },
+  "traps": {"a0": "static_slm", "a1": "moving_aod"},
+  "relay": {
+    "acoustic_velocity_m_s": 4200.0,
+    "max_offset_hz": 2000000.0,
+    "efficiency": 0.8,
+    "offsets_hz": {
+      "a0": [
+        0,
+        0
+      ],
+      "a1": [
+        -1129056.6037735848,
+        0
+      ]
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "model": "coherent 70S direct-detuning numerical candidate",
+  "source": "ARC direct detuning at 3.6 um; symmetric global square pulses",
+  "validation": "physical_validation_pending",
+  "states": {
+    "zero": "5S1/2 F=1 mF=0",
+    "one": "5S1/2 F=2 mF=0",
+    "intermediate": "6P3/2 effective eliminated manifold",
+    "rydberg": "70S1/2"
+  },
+  "event_ref": "cz-70s-candidate",
+  "distance_m": 3.6e-06,
+  "rabi_rad_s": [
+    28337165.735379934,
+    28337165.735379934
+  ],
+  "effective_detuning_rad_s": [
+    10800224.598123658,
+    10800224.598123658
+  ],
+  "interaction_rad_s": 2110573930.402457,
+  "pulse_durations_s": [
+    1.5120881694624952e-07,
+    1.5120881694624952e-07
+  ],
+  "metrics": {
+    "mean_logical_survival": 0.9999999993346287,
+    "mean_leakage_probability": 6.653713136017814e-10,
+    "cz_process_overlap_including_leakage": 0.9999999993346287,
+    "cz_average_state_fidelity_including_leakage": 0.9999999993346286,
+    "cz_average_state_infidelity_including_leakage": 6.653714246240838e-10,
+    "closest_unitary_cz_process_fidelity": 1.0,
+    "coherent_phase_rotation_infidelity": 0.0
+  },
+  "leakage_by_logical_input": [
+    0.0,
+    3.681721594261944e-11,
+    3.6817437987224366e-11,
+    2.5878506004772817e-09
+  ],
+  "channel_completeness_max_error": 2.220446049250313e-15,
+  "finite_blockade_counterfactual": {
+    "method": "same candidate pulse with interaction multiplied by 1e6; not reoptimized",
+    "metrics": {
+      "mean_logical_survival": 0.9999982531619608,
+      "mean_leakage_probability": 1.746838039218268e-06,
+      "cz_process_overlap_including_leakage": 0.9998615781754586,
+      "cz_average_state_fidelity_including_leakage": 0.9998889131727591,
+      "cz_average_state_infidelity_including_leakage": 0.00011108682724092489,
+      "closest_unitary_cz_process_fidelity": 0.9998633245382894,
+      "coherent_phase_rotation_infidelity": 0.0001366754617105892
+    }
+  },
+  "logical_block_real": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9999999999815914,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.9999999999815913,
+      3.708666318918854e-17
+    ],
+    [
+      0.0,
+      0.0,
+      -4.7046923218436076e-17,
+      -0.9999999987060747
+    ]
+  ],
+  "logical_block_imag": [
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -8.741560561010705e-17,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -4.0363749586112953e-16,
+      1.1858768190554757e-16
+    ],
+    [
+      0.0,
+      0.0,
+      -4.311237009030304e-17,
+      -2.2562425358569346e-14
+    ]
+  ],
+  "addressing": {
+    "model": "simultaneous global drive",
+    "area_rad": 4.284829306456599,
+    "detuning_over_omega": 0.38113284507628803,
+    "detuning_rad_s": 10800224.598123658,
+    "duration_s": 1.5120881694624952e-07,
+    "total_duration_s": 3.0241763389249905e-07,
+    "phase_jump_rad": 2.3728783898292303,
+    "local_phase_correction_rad": [
+      0.0,
+      -2.4017972803265564,
+      -2.4017972803265564,
+      -4.803594560653113
+    ]
+  }
+}

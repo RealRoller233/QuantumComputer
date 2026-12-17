@@ -407,6 +407,285 @@
         "additionalProperties": false
       }
     },
+    "optics": {
+      "type": "object",
+      "properties": {
+        "global_ref_w_m2": {"type": "number", "exclusiveMinimum": 0},
+        "local_ref_w_m2": {"type": "number", "exclusiveMinimum": 0},
+        "pi_half_time_s": {"type": "number", "exclusiveMinimum": 0},
+        "detection": {
+          "type":"object", "additionalProperties":false,
+          "required":["sat_w_m2","max_rate_hz","transmission","qe","background_hz","threshold"],
+          "properties":{
+            "sat_w_m2":{"type":"number","exclusiveMinimum":0},
+            "max_rate_hz":{"type":"number","exclusiveMinimum":0},
+            "transmission":{"type":"number","minimum":0,"maximum":1},
+            "qe":{"type":"number","minimum":0,"maximum":1},
+            "background_hz":{"type":"number","minimum":0},
+            "threshold":{"type":"integer","minimum":1}
+          }
+        },
+        "mot_response": {
+          "type":"object", "additionalProperties":false,
+          "required":["reference_w_m2","reference_gradient_t_m","sat_w_m2"],
+          "properties":{
+            "reference_w_m2":{"type":"number","exclusiveMinimum":0},
+            "reference_gradient_t_m":{"type":"number","exclusiveMinimum":0},
+            "sat_w_m2":{"type":"number","exclusiveMinimum":0}
+          }
+        },
+        "traps": {"type":"object","minProperties":2,"additionalProperties":{"type":"string"}},
+        "relay": {
+          "type": "object", "additionalProperties": false,
+          "required": ["acoustic_velocity_m_s", "max_offset_hz", "efficiency", "offsets_hz"],
+          "properties": {
+            "acoustic_velocity_m_s": {"type":"number","exclusiveMinimum":0},
+            "max_offset_hz": {"type":"number","exclusiveMinimum":0},
+            "efficiency": {"type":"number","minimum":0,"maximum":1},
+            "offsets_hz": {"type":"object","additionalProperties":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}}
+          }
+        },
+        "address_origin_m": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+      },
+      "required": ["global_ref_w_m2", "local_ref_w_m2", "pi_half_time_s"],
+      "oneOf": [{"required":["address_origin_m"]},{"required":["relay"]}],
+      "additionalProperties": false
+    },
+    "laser": {"type": "object", "required": ["power_mw", "transmission", "waist_um"], "additionalProperties": false, "properties": {"power_mw": {"type": "number", "exclusiveMinimum": 0}, "transmission": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}, "waist_um": {"type": "number", "exclusiveMinimum": 0}}},
+    "experiment": {
+      "type": "object",
+      "required": [
+        "lasers",
+        "coil",
+        "traps",
+        "control",
+        "camera"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lasers": {
+          "type": "object",
+          "required": [
+            "mot_each",
+            "blue420",
+            "infrared1013",
+            "global_raman",
+            "local_raman",
+            "static_slm",
+            "moving_aod",
+            "local_imaging"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "mot_each": {
+              "$ref": "#/$defs/laser"
+            },
+            "blue420": {
+              "$ref": "#/$defs/laser"
+            },
+            "infrared1013": {
+              "$ref": "#/$defs/laser"
+            },
+            "global_raman": {
+              "$ref": "#/$defs/laser"
+            },
+            "local_raman": {
+              "$ref": "#/$defs/laser"
+            },
+            "static_slm": {
+              "$ref": "#/$defs/laser"
+            },
+            "moving_aod": {
+              "$ref": "#/$defs/laser"
+            },
+            "local_imaging": {
+              "$ref": "#/$defs/laser"
+            }
+          }
+        },
+        "coil": {
+          "type": "object",
+          "required": [
+            "turns",
+            "current_a"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "turns": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "current_a": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "traps": {
+          "type": "object",
+          "required": [
+            "static_nm",
+            "moving_nm",
+            "capture_temperature_uk",
+            "after_cooling_uk"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "static_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "moving_nm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "capture_temperature_uk": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "after_cooling_uk": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "control": {
+          "type": "object",
+          "required": [
+            "raman_efficiency",
+            "raman_pulse_ns",
+            "raman_a1_khz",
+            "move_a1_khz",
+            "move_us",
+            "relay_f1_mm",
+            "relay_f2_mm"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "thermal_raman": {"type": "boolean"},
+            "raman_efficiency": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "raman_pulse_ns": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "raman_a1_khz": {
+              "type": "number"
+            },
+            "move_a1_khz": {
+              "type": "number"
+            },
+            "move_us": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "relay_f1_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "relay_f2_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "camera": {
+          "type": "object",
+          "required": [
+            "exposure_us",
+            "detuning_mhz",
+            "objective_radius_mm",
+            "magnification",
+            "pixel_um",
+            "defocus_um",
+            "transmission",
+            "qe",
+            "background_photons_px_s",
+            "dark_e_px_s",
+            "read_noise_e",
+            "adu_per_e",
+            "bias_adu",
+            "full_well_e",
+            "threshold_e",
+            "survival_lifetime_s"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "exposure_us": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "detuning_mhz": {
+              "type": "number",
+              "minimum": -500,
+              "maximum": 500
+            },
+            "objective_radius_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 6
+            },
+            "magnification": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "pixel_um": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "defocus_um": {
+              "type": "number"
+            },
+            "transmission": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "qe": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            },
+            "background_photons_px_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "dark_e_px_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "read_noise_e": {
+              "type": "number",
+              "minimum": 0
+            },
+            "adu_per_e": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "bias_adu": {
+              "type": "number",
+              "minimum": 0
+            },
+            "full_well_e": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "auto_threshold": {"type": "boolean"},
+            "threshold_e": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "survival_lifetime_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
     "bundle": {
       "type": "object",
       "properties": {
@@ -454,6 +733,8 @@
           "type": "string",
           "minLength": 1
         },
+        "experiment": {"type":"string","minLength":1},
+        "optics": {"type": "string", "minLength": 1},
         "geometry": {
           "type": "string",
           "minLength": 1
@@ -635,7 +916,7 @@
               },
               "waist_distance_m": {
                 "type": "number",
-                "exclusiveMinimum": 0
+                "minimum": 0
               },
               "power_w": {
                 "type": "number",
@@ -742,6 +1023,7 @@
                   "exclusiveMinimum": 0
                 }
               },
+              "clear_radius_m": {"type":"number","exclusiveMinimum":0},
               "effective_focal_length_m": {
                 "type": "number",
                 "exclusiveMinimum": 0

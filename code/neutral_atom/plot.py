@@ -16,6 +16,8 @@ def render(out):
         plot_fields(out, report, plt)
     if "bell" in report:
         bell_summary(out, report)
+    if "camera" in report:
+        plot_camera(out, report["camera"], plt)
     comparison = report.get("comparison")
     if report.get("qec_status") and comparison is None:
         return
@@ -65,6 +67,60 @@ def bell_summary(out, report):
     for e in read(out/"control_table.json"):
         lines.append(f'|{e["event_id"]}|{e["kind"]}|{", ".join(e["atom_ids"])}|'
                      f'{e["start_s"]*1e6:.3f}|{e["duration_s"]*1e6:.3f}|')
+    if "optics" in report:
+        from math import degrees
+        positions = ("各 H 脉冲开始时采样，CZ 开始后冻结位置。" if
+                     "pulse_positions_m" in report.get("transport",{}) else "共用 CZ 门位。")
+        lines += ["", "## 拉曼寻址与串扰", "",
+                  positions+"目标原子另施加理想虚拟 Z。角度来自同一事件的局部光强。", "",
+                  "|控制事件|目标|原子|局部光强（W/m²）|转角（°）|", "|---|---|---|---:|---:|"]
+        for e in report["optics"]["events"]:
+            for atom, site in e.get("sites", {}).items():
+                lines.append(f'|{e["event_id"]}|{e["atom_ids"][0]}|{atom}|'
+                             f'{site["local_w_m2"]:.4g}|{degrees(site["angle_rad"]):.4f}|')
+        lines += ["", "[分事件光束与门位](L1/optical_schedule.json)"]
+        if report["optics"].get("thermal_pairs"):
+            lines += ["", f'以下转角来自 {report["optics"]["thermal_pairs"]} 对保留样本，上表为冷中心参考。'
+                      "[逐样本位置和转角](L4/raman_thermal.npz)", "",
+                      "|事件|原子|平均转角（°）|标准差（°）|", "|---|---|---:|---:|"]
+            for event in report["optics"]["events"]:
+                for atom, site in event.get("sites", {}).items():
+                    lines.append(f'|{event["event_id"]}|{atom}|{degrees(site["mean_angle_rad"]):.5f}|'
+                                 f'{degrees(site["std_angle_rad"]):.5f}|')
+    if "mot_response" in report:
+        loads = report["source_loading"]["applied_load_per_atom"]
+        load_text = " / ".join(f"{v:.4%}" for v in loads) if isinstance(loads,list) else f"{loads:.4%}"
+        lines += ["", "## 装载与成像", "",
+                  f'有效捕获速度 {report["mot_response"]["capture_speed_m_s"]:.3f} m/s，'
+                  f'单原子装载概率 {load_text}。'
+                  "采用最弱束和轴向磁场梯度的经验模型。"]
+    if "detector" in report:
+        detector = report["detector"]
+        lines += ["", f'曝光 {detector["exposure_s"]*1e6:.2f} µs，'
+                  f'信号达到 {detector["threshold"]} 个电子判亮。表中亮态均值包含背景。', "",
+                  "|原子|有效 NA|亮态平均电子数|暗判亮|亮判暗|","|---|---:|---:|---:|---:|"]
+        for atom, site in detector["sites"].items():
+            fp,fn = site["error_given_bit"]
+            lines.append(f'|{atom}|{site["na"]:.4f}|{site["bright_electrons"]:.3f}|{fp:.3%}|{fn:.3%}|')
+    if "camera" in report:
+        cam = report["camera"]
+        lines += ["", "## 像素读出", "",
+                  f'曝光 {cam["exposure_s"]*1e6:.1f} µs，判亮阈值 {cam["threshold_e"]} 个拟合信号电子。'
+                  f'本次有 {cam["frame_count"]} 帧可读，按尝试编号与逐次记录关联。', "",
+                  f'四种已知态各独立抽样 {cam["calibration_per_state"]} 帧，'
+                  f'双比特整对判对率 {cam["balanced_pair_accuracy"]:.2%}，不含装载和原子损失。', "",
+                  f'计入留存模型后，等权四态中两原子均留存且判对的预计比例为 {cam["balanced_retained_correct"]:.2%}。', "",
+                  "观测偶校验不能单独证明纠缠。亮态与暗态的留存率不同，可读样本存在选择偏差。", "",
+                  "![相机结果](camera.png)", "", "[原始帧](L5/camera.npz) · [相机参数与计数](L5/camera.json)"]
+        if cam.get("threshold_mode") == "auto":
+            lines += ["", f'每态另用 {cam["training_per_state"]} 帧模拟图像选阈值。'
+                      f'在同一批留出帧上，固定 {cam["manual_threshold_e"]} e⁻ 的整对判对率为 '
+                      f'{cam["manual_pair_accuracy"]:.2%}，自动阈值为 {cam["balanced_pair_accuracy"]:.2%}。']
+        if cam["frame_count"]:
+            lines += ["",f'可读帧中两位完全判对 {cam["exact_pair_agreement"]:.2%}，'
+                      f'测得奇偶与真实奇偶一致 {cam["parity_agreement"]:.2%}。']
+        if cam["calibration_unresolved_states"]:
+            lines += ["","**注意：校准中无法可靠区分的输入态为 "+", ".join(cam["calibration_unresolved_states"])+"。**"]
     lines += ["","## 每次尝试停在哪里","","|终点|次数|","|---|---:|"]
     labels = {"load_failed":"装载不足","rearrangement_failed":"重排失败",
               "transport_loss":"搬运丢失","readout_loss":"读出丢失",
@@ -254,4 +310,49 @@ def plot_envelopes(out, geom, paths, plt):
     ax.view_init(elev=23,azim=-55)
     ax.legend(loc="upper left",fontsize=8)
     fig.savefig(out/"apparatus_3d.png",dpi=150)
+    plt.close(fig)
+
+
+def plot_camera(out, cam, plt):
+    """Four calibration singles, experimental stack and independent confusion counts."""
+    import numpy as np
+    with np.load(out/"L5"/"camera.npz") as data:
+        frames, examples = data["raw_adu"], data["examples_adu"]
+    fig = plt.figure(figsize=(12,7.8),facecolor="#f6f8fa")
+    grid = fig.add_gridspec(2,4,left=.05,right=.95,bottom=.09,top=.82,hspace=.38,
+                           wspace=.1,height_ratios=[.78,1.25])
+    fig.text(.05,.935,"Fluorescence readout",fontsize=22,weight="bold",color="#152941")
+    fig.text(.05,.89,f'87Rb    /    {cam["exposure_s"]*1e6:g} µs exposure    /    '
+             f'{cam["object_pitch_um"]:.3f} µm per pixel    /    {cam["threshold_e"]} e− threshold',
+             fontsize=12,color="#45647e")
+    lo,hi = np.percentile(examples,[1,99.95])
+    for i,frame in enumerate(examples):
+        ax = fig.add_subplot(grid[0,i])
+        ax.imshow(frame,cmap="magma",interpolation="nearest",origin="lower",vmin=lo,vmax=hi)
+        ax.set_title(f'Calibration    |{cam["basis"][i]}⟩',loc="left",color="#152941")
+        ax.set_axis_off()
+    ax = fig.add_subplot(grid[1,:2])
+    ax.set_title(f'Bell shots    /    {len(frames)} readable frames averaged',loc="left",pad=10)
+    if len(frames):
+        im = ax.imshow(frames.mean(axis=0),cmap="magma",origin="lower",interpolation="nearest")
+        fig.colorbar(im,ax=ax,shrink=.78,label="Mean ADU")
+        for atom,site in cam["sites"].items():
+            x,y = site["xy_px"]
+            ax.annotate(atom,(x,y),xytext=(x,y+7),ha="center",color="white",
+                        arrowprops=dict(arrowstyle="-",color="white",shrinkB=20))
+        ax.set_xlabel("Sensor column")
+        ax.set_ylabel("Sensor row")
+    else:
+        ax.text(.5,.5,"No readable frames",ha="center")
+        ax.set_axis_off()
+    ax = fig.add_subplot(grid[1,2:])
+    p = np.array(cam["calibration_counts"])/cam["calibration_per_state"]
+    ax.imshow(p,cmap="Blues",vmin=0,vmax=1)
+    ax.set_xticks(range(4),cam["basis"])
+    ax.set_yticks(range(4),cam["basis"])
+    ax.set(xlabel="Predicted",ylabel="Prepared")
+    ax.set_title(f'Balanced calibration    /    {cam["balanced_pair_accuracy"]:.2%} correct',pad=10)
+    for (i,j),v in np.ndenumerate(p):
+        ax.text(j,i,f"{v:.1%}",ha="center",va="center",color="white" if v>.55 else "#152941")
+    fig.savefig(out/"camera.png",dpi=125)
     plt.close(fig)

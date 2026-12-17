@@ -113,8 +113,25 @@ src_y=source["source_xyz_m"][1]
 science_y=source["science_xyz_m"][1]
 inlet,outlet=source["tube_faces_y_m"]
 hardware=source["hardware"]
-box("Rb vapor / 2D MOT body",(0,src_y,0),hardware["source_cell_m"],steel,.008)
-box("Science cell and mount",(0,science_y,0),hardware["science_cell_m"],steel,.005)
+expanded = (run/"L1"/"power_budget.json").exists()
+cell_mat = steel
+if expanded:
+    cell_mat = material("Vacuum shell / cutaway",(.19,.44,.61),.15,.22)
+    node = cell_mat.node_tree.nodes.get("Principled BSDF")
+    node.inputs["Alpha"].default_value = .16
+    glass.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = .45
+box("Rb vapor / 2D MOT body",(0,src_y,0),hardware["source_cell_m"],cell_mat,.008)
+box("Science cell and mount",(0,science_y,0),hardware["science_cell_m"],cell_mat,.005)
+relay = geometry.get("raman_reference")
+supports = []
+def post(name, x, y, bottom, upper, radius):
+    supports.append((name,x,y,bottom,upper,radius))
+    cylinder(name,(x,y,bottom),(x,y,upper),radius,steel)
+
+
+controls = run/"L1"/"optical_schedule.json"
+mirrors = {m["component"]:m for b in geometry["beams"] for m in b["mirrors"]
+           if "component" in m} if controls.exists() else {}
 for y,name,diameter in [(src_y,"2D MOT",hardware["viewport_outer_radius_m"]),(science_y,"Science",.016)]:
     for sign in (-1,1):
         x=sign*hardware["source_cell_m" if y==src_y else "science_cell_m"][0]/2
@@ -122,7 +139,15 @@ for y,name,diameter in [(src_y,"2D MOT",hardware["viewport_outer_radius_m"]),(sc
         cylinder(name+" viewport",(x+sign*.006,y,0),(x+sign*.0068,y,0),diameter*.76,glass)
     box(name+" baseplate",(0,y,top+.004),(.10,.083,.008),black)
     for x in (-.037,.037):
-        cylinder(name+" support",(x,y,top+.008),(x,y,-.025 if y==src_y else -.01),.0065,steel)
+        support_y = .019 if relay and name=="Science" else y
+        post(name+" support",x,support_y,top+.008,-.025 if y==src_y else -.01,.0065)
+        if relay and name=="Science":
+            box("Cell bracket",(x*.80,support_y,-.010),(.020,.012,.003),steel,.0004)
+    if controls.exists() and name == "Science":
+        for coil in geometry["coils"]:
+            obj = ring("Science coil",coil["center_m"],coil["normal"],coil["radius_m"],.0034,copper)
+            obj["ampere_turns"] = coil["ampere_turns"]
+        continue
     for z in ((-.042,.042) if y==src_y else (-.018,.018)):
         ring(name+" coil",(0,y,z),(0,0,1),.031 if y==src_y else .035,.0034,copper)
 
@@ -160,7 +185,32 @@ for c in geometry["components"]:
         continue
     x,y,z=c["xyz_m"]
     dx,dy,dz=c["envelope_m"]
-    if "objective" in name or "relay lens" in name:
+    if relay and name in {"Raman L1","Raman L2","Raman collimating lens"}:
+        radius = c["clear_radius_m"]
+        ring(name+" holder",(x,y,z),(1,0,0),radius+.0006,.0007,black)
+        lens = cylinder(name,(x-.0008,y,z),(x+.0008,y,z),radius,glass)
+        lens["focal_length_m"] = c["effective_focal_length_m"]
+        foot = top+.008 if expanded and name=="Raman L2" else top
+        post(name+" post",x,y,foot,z-radius-.0006,.002)
+        cylinder(name+" foot",(x,y,foot),(x,y,foot+.003),.007,steel)
+    elif relay and name=="Raman fiber":
+        cylinder(name,(x-.022,y,z),(x,y,z),.004,steel)
+        cylinder("Fiber ferrule",(x-.005,y,z),(x,y,z),.002,copper)
+        box("795 nm laser module",(x-.049,y,z),(.054,.034,.025),black)
+        for j in range(6):
+            box("Laser fin",(x-.069+.007*j,y,z+.014),(.003,.033,.004),steel,.0003)
+        for u in (-.062,-.036):
+            post("Laser foot",x+u,y,top,z-.0125,.005)
+    elif name in mirrors:
+        mirror = mirrors[name]
+        axis = Vector(mirror["normal"]).normalized()
+        center = Vector(mirror["center_m"])
+        radius = mirror["radius_m"]
+        ring(name+" mount",center,axis,radius+.00065,.00065,steel)
+        disk = cylinder(name,center-axis*.0003,center+axis*.0003,radius,glass)
+        disk["clear_radius_m"] = radius
+        disk["surface_normal"] = list(axis)
+    elif "objective" in name or "relay lens" in name:
         for j,r in enumerate((1,.85,.65)):
             bottom=z-dz/2+j*dz/3
             cylinder(name,(x,y,bottom),(x,y,bottom+dz/3),dx*r/2,black if j!=1 else steel)
@@ -175,7 +225,11 @@ for c in geometry["components"]:
     else:
         box(name,(x,y,z),(dx,dy,dz),steel if "camera" in name else black)
     if name.endswith("collimator") or name in {"SLM","Local Raman AOD","Crossed moving AODs (X/Y)","Side PBS","Side dichroic"}:
-        cylinder(name+" post",(x,y,top),(x,y,z-dz/2),.003,steel)
+        if relay and name=="blue420 collimator":
+            post(name+" post",x,.016,top,z-dz/2,.003)
+            box("Offset bracket",(x,.008,z-dz/2),(.008,.023,.003),steel,.0005)
+        else:
+            post(name+" post",x,y,top,z-dz/2,.003)
 
 # The auxiliary line below the metal housing identifies the source-to-science axis in the render.
 z_indicator=.028
@@ -183,32 +237,50 @@ cylinder("40 cm atomic-beam dimension indicator",(0,src_y,z_indicator),(0,scienc
 for y in (src_y,science_y):
     cylinder("Dimension witness",(0,y,.008),(0,y,z_indicator+.005),.0006,edge)
 role_material = dict(rydberg_demo=purple,tweezer_demo=teal,raman=raman,imaging=imaging,mot=mot)
+timed = []
 for name,path in rays.items():
+    if relay and name=="local_raman":
+        continue
     mat = blue if name=="blue420" else role_material.get(path["role"])
     if mat is None:
         continue
     points=path["vertices_m"]+[path["waist_xyz_m"]]
     for a,b in zip(points,points[1:]):
         if (Vector(a)-Vector(b)).length>.00001:
-            cylinder(name,a,b,.0008,mat)
+            beam_obj = cylinder(name,a,b,.0008,mat)
+            timed.append((name,beam_obj))
+            if controls.exists():
+                beam_obj["power_w"] = path["power_w"]
+                beam_obj["waist_m"] = path["waist_m"]
+                beam_obj["wavelength_m"] = path["wavelength_m"]
 
 # Camera collection is a geometric axis; it is distinct from the illumination beam.
 parts = {c["label"]:c["xyz_m"] for c in geometry["components"]}
 collection = [source["science_xyz_m"],parts["Imaging objective"],parts["CMOS camera"]]
 for a,b in zip(collection,collection[1:]):
-    cylinder("Collection axis",a,b,.00045,imaging)
+    axis_obj = cylinder("Collection axis",a,b,.00045,imaging)
+    if expanded:
+        timed.append(("local_imaging",axis_obj))
 # Two rear posts keep the collection axis and lower relay face accessible.
 for x in (-.032,.031):
-    cylinder("Science frame upright",(x,.038,top),(x,.038,.080),.0042,steel)
+    post("Science frame upright",x,.038,top,.080,.0042)
 box("Camera mounting crossbar",(0,.024,.074),(.082,.042,.005),black)
 
 scene=bpy.context.scene
-target=Vector((0,-.16,-.040))
+if relay:
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    if expanded:
+        from assembly import build
+        build(run, geometry, source, rays, timed, box, cylinder, ring,
+              (steel,black,copper,glass,edge,blue,purple,teal,raman,imaging,mot),top)
+    from relay_display import add_relay
+    add_relay(scene,run,json.loads(controls.read_text())["events"],supports,timed,raman)
+target=Vector((0,-.16,-.089 if expanded else -.040))
 bpy.ops.object.camera_add(location=(.83,-.76,.63))
 cam=bpy.context.object
 cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
 cam.data.type="ORTHO"
-cam.data.ortho_scale=1.02
+cam.data.ortho_scale=1.30 if expanded else 1.02
 scene.camera=cam
 for location,power,size in [((.45,-.48,.65),70, .55),((-.50,-.1,.38),45,.45),((.1,.34,.44),60,.35)]:
     bpy.ops.object.light_add(type="AREA",location=location)
@@ -230,6 +302,14 @@ for caption,location in [("Rb source  /  2D MOT",(.045,src_y-.075,.010)),
     label.data.size=.016
     label.data.align_x="CENTER"
     assign(label,caption,labels)
+if expanded:
+    for obj in scene.objects:
+        if obj.type=="FONT":
+            obj.hide_render=True
+            obj.hide_viewport=True
+    cam.location=(.76,-.98,.90)
+    cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.ortho_scale=1.31
 scene.render.engine="CYCLES"
 scene.cycles.samples=12
 scene.cycles.use_denoising=True
@@ -246,9 +326,49 @@ if (run/"L1"/"resolved_geometry.json").exists():
     for obj in scene.objects:
         if obj.type=="FONT":
             obj.hide_render=True
-    camera_target=Vector((0,0,-.018))
-    cam.location=(.27,.39,.21)
+    if expanded:
+        # Additional orthographic views, preserving the exact same coordinates.
+        for name,loc,focus,scale,h in [
+                ("top_view",(0,-.16,1),(0,-.16,0),.86,1440),
+                ("side_view",(1,-.16,-.035),(0,-.16,-.035),.86,550)]:
+            cam.location=loc
+            cam.rotation_euler=(Vector(focus)-cam.location).to_track_quat("-Z","Y").to_euler()
+            cam.data.ortho_scale=scale
+            scene.render.resolution_y=h
+            scene.render.filepath=str(run/(name+".png"))
+            bpy.ops.render.render(write_still=True)
+        scene.render.resolution_y=950
+    camera_target=Vector((-.084,0,-.025) if relay else (0,0,-.018))
+    cam.location=(-.205,-.51,.19) if relay else (.27,.39,.21)
     cam.rotation_euler=(camera_target-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.ortho_scale=.34
+    cam.data.ortho_scale=.43 if relay else .34
     scene.render.filepath=str(run/"science_optics.png")
     bpy.ops.render.render(write_still=True)
+
+if controls.exists() and (run/"L5"/"bell_state.json").exists() and (run/"L3"/"trajectory.csv").exists():
+    # Restore the overview camera before saving the two-scene project.
+    cam.location=(.76,-.98,.90) if expanded else (.83,-.76,.63)
+    cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.ortho_scale=1.31 if expanded else 1.02
+    scene.render.filepath=str(run/"vacuum_bench.png")
+    for obj in scene.objects:
+        if obj.type=="FONT":
+            obj.hide_render=expanded
+    scene.name = "01 Optical bench"
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from gate_replay import replay
+    replay(run, rays)
+    if expanded:
+        scene.render.filepath="//vacuum_bench.png"
+        bpy.context.scene.render.filepath="//gate_replay.png"
+        bpy.context.window.scene=scene
+        scene.frame_set(0)
+        for area in bpy.context.screen.areas:
+            if area.type=="VIEW_3D":
+                view=area.spaces.active
+                view.region_3d.view_perspective="CAMERA"
+                view.region_3d.view_camera_zoom=0
+                view.shading.light="STUDIO"
+                view.shading.color_type="MATERIAL"
+        bpy.ops.object.select_all(action="DESELECT")
+    bpy.ops.wm.save_as_mainfile(filepath=str(run/"vacuum_bench.blend"), compress=True)

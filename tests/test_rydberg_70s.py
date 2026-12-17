@@ -1,15 +1,23 @@
+import copy
+import hashlib
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from neutral_atom.io import read
-from neutral_atom.rydberg import LOGICAL
-from neutral_atom.rydberg_70s import candidate_records, fit_candidate
+from neutral_atom.rydberg import LOGICAL, expand_logical_correction
+from neutral_atom.rydberg_70s import (candidate_records, fit_candidate, propagate_candidate,
+                                      read_rows, thermal_candidate, thermal_candidate_from_paths,
+                                      write_draws)
 from test_rydberg import independent_global_propagator
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULT = ROOT/"results/week2/l4_70s_candidate"
+THERMAL_PACKET = ROOT/"results/week2/a_thermal_handoff"
+THERMAL_RESULT = ROOT/"results/week2/l4_70s_thermal"
+GEOMETRY = ROOT/"configs/machine/aod_bench_geometry.json"
+REFERENCE_ARRIVAL = ROOT/"examples/foundation/arrival.json"
 
 
 def inputs():
@@ -70,3 +78,79 @@ def test_regenerated_records_match_saved_candidate():
     fit = read(RESULT/"fit.json")
     for name, record in zip(("rydberg_gate", "gate_channel", "error_budget"), candidate_records(fit)):
         assert record == read(RESULT/(name+".json"))
+
+
+def thermal_from_packet(fit):
+    return thermal_candidate_from_paths(fit, THERMAL_PACKET,
+                                        read(ROOT/"configs/machine/global_rydberg.json"),
+                                        GEOMETRY, REFERENCE_ARRIVAL)
+
+
+def test_thermal_nominal_center_zero_velocity_regression():
+    fit = read(RESULT/"fit.json")
+    handoff = read(THERMAL_PACKET/"inputs/bell_handoff.json")
+    representative = {atom["atom_id"]: atom for atom in handoff["representative_atoms"]}
+    draw = copy.deepcopy(handoff["draws"][0])
+    for atom in draw["atoms"]:
+        center = representative[atom["atom_id"]]["trap_center_xyz_m"]
+        atom.update(xyz_m=center, velocity_m_s=[0., 0., 0.],
+                    initially_bound=True, retained=True)
+    handoff["draws"] = [draw]
+    handoff["counts"] = dict(draws=1, initially_bound_pairs=1, retained_pairs=1)
+    row = copy.deepcopy(read_rows(THERMAL_PACKET/"70S_by_draw.csv")[0])
+    interaction = 2*np.pi*fit["interaction"]["detuning_GHz"]*1e9
+    row.update(R_um="3.6", V1_over_hbar_rad_s=repr(interaction),
+               V1_over_h_MHz=repr(interaction/(2*np.pi*1e6)))
+    result = thermal_candidate(fit, handoff, [row], read_rows(THERMAL_PACKET/"70S_direct.csv"),
+                               read(ROOT/"configs/machine/global_rydberg.json"),
+                               read(GEOMETRY), read(REFERENCE_ARRIVAL))
+    expected = propagate_candidate(fit)[:, LOGICAL]
+    assert result["channels"].shape == (1, 9, 4)
+    assert result["channels"][0] == pytest.approx(expected, abs=1e-12)
+    assert result["summary"]["nominal_regression_max_error"] < 1e-12
+    assert result["summary"]["rabi_relative_to_nominal_range"] == [[1., 1.], [1., 1.]]
+    assert result["summary"]["residual_phase_consumed"] is False
+
+
+def test_thermal_handoff_matches_saved_results(tmp_path):
+    fit = read(RESULT/"fit.json")
+    result = thermal_from_packet(fit)
+    summary = result["summary"]
+    assert summary == read(THERMAL_RESULT/"thermal_gate.json")
+    assert result["physics"] == read(THERMAL_RESULT/"rydberg_gate.json")
+    assert result["channel"] == read(THERMAL_RESULT/"gate_channel.json")
+    assert result["budget"] == read(THERMAL_RESULT/"error_budget.json")
+    assert (summary["thermal_pairs"], summary["initially_bound_pairs"], summary["retained_pairs"],
+            summary["initially_unbound_pairs"], summary["transport_loss_pairs"]) == (512, 487, 482, 25, 5)
+    assert summary["channel_completeness_max_error"] < 1e-12
+    assert summary["nominal_regression_max_error"] < 1e-12
+
+    with np.load(THERMAL_RESULT/"thermal_channels.npz", allow_pickle=False) as saved:
+        assert np.array_equal(result["channels"], saved["kraus"])
+        assert np.array_equal(result["draw_indices"], saved["draw_indices"])
+    completeness = result["channels"].conj().transpose(0, 2, 1)@result["channels"]
+    assert completeness == pytest.approx(np.broadcast_to(np.eye(4), (482, 4, 4)), abs=1e-12)
+    handoff = read(THERMAL_PACKET/"inputs/bell_handoff.json")
+    retained = [draw["draw_id"] for draw in handoff["draws"]
+                if all(atom["retained"] for atom in draw["atoms"])]
+    assert result["draw_indices"].tolist() == retained
+
+    write_draws(tmp_path/"thermal_by_draw.csv", result["rows"])
+    assert (tmp_path/"thermal_by_draw.csv").read_bytes() == (THERMAL_RESULT/"thermal_by_draw.csv").read_bytes()
+    saved_rows = read_rows(THERMAL_RESULT/"thermal_by_draw.csv")
+    for key, value in summary["metrics"].items():
+        assert np.mean([float(row[key]) for row in saved_rows]) == pytest.approx(value, abs=1e-15)
+
+    first = result["rows"][0]
+    pulse = fit["pulse"]
+    full = independent_global_propagator(
+        np.array([first["rabi_0_rad_s"], first["rabi_1_rad_s"]]), first["interaction_rad_s"],
+        np.array([first["effective_detuning_0_rad_s"], first["effective_detuning_1_rad_s"]]),
+        pulse["duration_s"], pulse["phase_jump_rad"])
+    correction = np.diag(np.exp(1j*np.asarray(pulse["local_phase_correction_rad"])))
+    expected = (expand_logical_correction(correction)@full)[:, LOGICAL]
+    assert result["channels"][0] == pytest.approx(expected, abs=1e-12)
+
+    manifest = read(THERMAL_RESULT/"manifest.json")
+    for name, digest in manifest["outputs"].items():
+        assert hashlib.sha256((THERMAL_RESULT/name).read_bytes()).hexdigest() == digest

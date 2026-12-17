@@ -2,7 +2,7 @@
 
 光学讨论班的五人协作项目。我们用 Python 追踪 ⁸⁷Rb 原子从装载、光镊搬运、里德伯 CZ 门到相机读出的全过程，用 Blender 展示光路和门区时序。Bell 态和两比特 Grover 线路用于检查各阶段的损失，距离为 3 的表面码用于研究门误差对纠错的影响。
 
-[整机装配与回放](docs/整机装配说明.md) · [Blender 工程](results/ce-assembly/vacuum_bench.blend) · [双原子实验台](docs/experiment.md) · [阵列重排与线路结果](docs/D-week2-handoff.md)
+[AtomLab 图形工作台](ui/README.md) · [整机装配与回放](docs/整机装配说明.md) · [Blender 工程](results/ce-assembly/vacuum_bench.blend) · [双原子实验台](docs/experiment.md) · [阵列重排与线路结果](docs/D-week2-handoff.md)
 
 ![双原子虚拟实验台总装，展示铷源、真空传输、科学腔和控制光路](results/ce-assembly/vacuum_bench.png)
 
@@ -43,17 +43,36 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-激活环境后，安装项目和测试依赖。先跑 **53S 双原子实验台**，它会模拟装载过程，并生成可供逐帧查看的相机数据。
+激活环境后，安装项目和测试依赖。
 
 ```bash
 python -m pip install -c requirements-lock.txt -e ".[test]"
+```
+
+### 用 AtomLab 交互仿真
+
+在仓库根目录运行以下命令，浏览器会打开[本地工作台](http://127.0.0.1:8766/)。使用期间请保持终端开启。
+
+```bash
+python ui/lab.py --open
+```
+
+第一次使用时，可以先对比两份 70S 参考报告，无需重新计算。将 201.98 μK 的相机报告「设为对照」，从「实验记录」选择 5 μK 的相机报告，再打开「实验对比」。在相同初始布局下，给定布局的 Bell 成功率从 51.62% 升至 74.54%。5 μK 是额外冷却假设。
+
+工作台支持在模型树或三维装置中选择器件、修改参数、按控制时序回放操作，以及扫描单个参数并导出 CSV。53S 可调整尝试次数，70S 的 Bell 和 Grover 线路各固定为 20,000 次。本地运行保存在 `runs/ui/`。详见 [AtomLab 使用说明](ui/README.md)。
+
+### 用命令行运行 53S 双原子实验台
+
+以下命令会模拟装载过程，并生成可供逐帧查看的相机数据。
+
+```bash
 python -m neutral_atom validate --config configs/experiment.json --out runs/lab-01
 python scripts/camera_viewer.py runs/lab-01
 ```
 
 打开 `runs/lab-01/Bell运行报告.md` 查看各阶段的损失统计，再用浏览器打开 `runs/lab-01/camera.html`。相机页面只显示可读帧，帧数通常少于尝试次数。可以在页面上调整亮暗阈值，观察两位读数如何变化。
 
-要改变曝光时间或激光功率，修改[实验参数](configs/knobs/experiment.json)后重新运行。**每次运行都要为 `--out` 指定新目录。**
+使用命令行时，要改变曝光时间或激光功率，可修改[实验参数](configs/knobs/experiment.json)后重新运行。**每次运行都要为 `--out` 指定新目录。**
 
 ### 追踪一次运行
 

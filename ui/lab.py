@@ -1,5 +1,13 @@
 """Local experiment console. Run with python ui/lab.py from the project root."""
 import argparse
+import time
+from threading import Event
+if __package__:
+    from . import controls
+else:
+    import controls
+
+CANCEL = Event()
 import gzip
 import http.client
 import webbrowser
@@ -35,12 +43,13 @@ def save(path, data):
 
 
 def check(p):
-    if not isinstance(p, dict) or set(p) != set(PRESETS["ce"]):
+    if not isinstance(p, dict) or set(p) - {"values"} != set(PRESETS["ce"]):
         raise ValueError("缺少实验参数")
     if p["mode"] not in ("53S", "70S") or any(type(p[k]) is not bool for k in ("cold", "camera")):
         raise ValueError("场景选项无效")
     if p["mode"] == "53S" and (not p["cold"] or not p["camera"]):
         raise ValueError("53S 需要使用 5 μK 和像素读出")
+    controls.validate(p)
     for key, low, high in (("move", 50, 300), ("exposure", 50, 500)):
         if type(p[key]) is not int or not low <= p[key] <= high:
             raise ValueError("参数超出范围")
@@ -53,6 +62,9 @@ def prepare(work, p):
     if p["camera"]:
         refs = {k: str((configs / v).resolve()) for k, v in read(configs / "experiment.json").items()}
         knobs = read(Path(refs["experiment"]))
+        precision = read(Path(refs["precision"]))
+        controls.apply(p, knobs, precision)
+        refs["precision"] = save(work / "precision.json", precision)
         knobs["camera"]["exposure_us"] = p["exposure"]
         if p["mode"] == "53S":
             knobs["control"]["move_us"] = p["move"]
@@ -74,35 +86,57 @@ def prepare(work, p):
     return save(work / "scene.json", data)
 
 
-def simulate(key, p):
-    work = RUNS / key
+def batch(items):
+    finished = []
     try:
-        work.mkdir(parents=True)
-        config = prepare(work, p)
-        save(work / "params.json", p)
-        out = work / "output"
-        env = dict(os.environ, MPLBACKEND="Agg", PYTHONUTF8="1", OPENBLAS_NUM_THREADS="1")
-        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT / "code"), env.get("PYTHONPATH")]))
-        with (work / "run.log").open("w", encoding="utf-8") as log:
-            def run(*args):
-                subprocess.run([sys.executable, *args], cwd=ROOT, env=env, check=True,
-                               stdout=log, stderr=subprocess.STDOUT, timeout=900)
-            run("-m", "neutral_atom", "validate", "--config", config, "--out", str(out))
-            if p["mode"] == "53S" and (out / "L5/camera.npz").exists():
-                run("scripts/camera_viewer.py", str(out))
-        result(out, p)
-        (work / "ready").touch()
-        state = dict(state="done", key=key)
+        for key, p in items:
+            if CANCEL.is_set():
+                break
+            with LOCK:
+                job.update(key=key, params=p, phase="准备配置")
+            simulate(key, p)
+            finished.append(key)
+            with LOCK:
+                job.update(completed=finished.copy())
+        state = dict(state="cancelled" if CANCEL.is_set() else "done")
     except Exception as exc:
         message = str(exc)
-        if isinstance(exc, subprocess.CalledProcessError):
-            lines = (work / "run.log").read_text(encoding="utf-8", errors="replace").strip().splitlines()
+        log = RUNS / key / "run.log"
+        if isinstance(exc, subprocess.CalledProcessError) and log.is_file():
+            lines = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
             if lines:
                 message = lines[-1][:250]
-        state = dict(state="error", key=key, message=message)
+        state = dict(state="cancelled" if CANCEL.is_set() else "error", message=message)
     with LOCK:
         job.update(state)
 
+
+def simulate(key, p):
+    work = RUNS / key
+    work.mkdir(parents=True)
+    config = prepare(work, p)
+    save(work / "params.json", p)
+    out = work / "output"
+    env = dict(os.environ, MPLBACKEND="Agg", PYTHONUTF8="1", OPENBLAS_NUM_THREADS="1")
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT / "code"), env.get("PYTHONPATH")]))
+    with (work / "run.log").open("w", encoding="utf-8") as log:
+        def run(*args):
+            with LOCK:
+                job.update(phase="计算线路" if args[0] == "-m" else "生成相机帧")
+            with subprocess.Popen([sys.executable, *args], cwd=ROOT, env=env,
+                                  stdout=log, stderr=subprocess.STDOUT) as proc:
+                deadline = time.monotonic() + 900
+                while proc.poll() is None:
+                    if CANCEL.wait(.2) or time.monotonic() >= deadline:
+                        proc.kill()
+                        raise RuntimeError("运行中止或超时")
+                if proc.returncode:
+                    raise subprocess.CalledProcessError(proc.returncode, args)
+        run("-m", "neutral_atom", "validate", "--config", config, "--out", str(out))
+        if p["mode"] == "53S" and (out / "L5/camera.npz").exists():
+            run("scripts/camera_viewer.py", str(out))
+    result(out, p)
+    (work / "ready").touch()
 
 def result(out, p):
     report = read(out / "report.json")
@@ -159,16 +193,18 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         if self.path.split("?")[0] in ("/", "/index.html"):
             return self.send((UI / "index.html").read_bytes(), "text/html")
-        if self.path in ("/viewer.js", "/vendor/OrbitControls.js", "/vendor/three.module.min.js",
+        if self.path in ("/viewer.js", "/studio.js", "/vendor/OrbitControls.js", "/vendor/three.module.min.js",
                          "/vendor/three.core.min.js"):
             return self.send((UI / self.path[1:]).read_bytes(), "text/javascript")
+        if self.path == "/studio.css":
+            return self.send((UI / "studio.css").read_bytes(), "text/css")
         if self.path == "/bench.json":
             return self.send((UI / "bench.json.gz").read_bytes(), compressed=True)
         if self.path == "/status":
             runs = sorted((f.parent.name for f in RUNS.glob("*/ready")), reverse=True)
             with LOCK:
                 state = dict(job)
-            return self.send(dict(job=state, runs=runs, presets=PRESETS, version="3d-1"))
+            return self.send(dict(job=state, runs=runs, presets=PRESETS, fields=controls.FIELDS, version="studio-2"))
         match = re.fullmatch(r"/(result|report|camera)/([a-z0-9_-]+)", self.path)
         if match:
             kind, key = match.groups()
@@ -190,24 +226,36 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        if (not self.allowed() or self.path != "/run" or self.headers.get("Origin") !=
+        if (not self.allowed() or self.path not in ("/run", "/cancel") or self.headers.get("Origin") !=
                 "http://" + self.headers["Host"] or self.headers.get_content_type() != "application/json"):
             return self.send_error(403)
+        if self.path == "/cancel":
+            with LOCK:
+                if job["state"] == "running":
+                    CANCEL.set()
+            return self.send({})
         try:
             length = int(self.headers.get("Content-Length", 0))
-            if not 0 < length <= 1024:
+            if not 0 < length <= 131072:
                 raise ValueError()
             p = json.loads(self.rfile.read(length))
-            check(p)
+            points = p if isinstance(p, list) else [p]
+            if not 1 <= len(points) <= 40:
+                raise ValueError()
+            for point in points:
+                check(point)
         except ValueError:
             return self.send_error(400)
         with LOCK:
             if job["state"] == "running":
                 return self.send_error(409)
             key = datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:6]
+            items = [(key if len(points)==1 else f"{key}-{i:02d}", p) for i,p in enumerate(points)]
+            CANCEL.clear()
             job.clear()
-            job.update(state="running", key=key, params=p)
-            Thread(target=simulate, args=(key, p), daemon=True).start()
+            job.update(state="running", key=items[0][0], params=points[0], total=len(items),
+                       completed=[], phase="准备配置", started=time.time())
+            Thread(target=batch, args=(items,), daemon=True).start()
         self.send({"key": key})
 
 
@@ -221,7 +269,7 @@ if __name__ == "__main__":
         conn = http.client.HTTPConnection("127.0.0.1", args.port, timeout=2)
         try:
             conn.request("GET", "/status")
-            if json.loads(conn.getresponse().read()).get("version") == "3d-1":
+            if json.loads(conn.getresponse().read()).get("version") == "studio-2":
                 webbrowser.open(url)
                 sys.exit(0)
             sys.exit("Port in use by another version. Close it or use --port 8767.")

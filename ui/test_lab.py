@@ -80,3 +80,39 @@ class LabTest(unittest.TestCase):
                     if p["mode"] == "53S":
                         self.assertEqual(knobs["control"]["move_us"], 110)
         self.assertEqual(before, original.read_bytes())
+
+    def test_inspector_overrides(self):
+        values = {"precision.shots": 500, "precision.seed": 0,
+                  "camera.qe": .75, "lasers.moving_aod.power_mw": 10}
+        p = dict(lab.PRESETS["ce_cold"], mode="53S", values=values)
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = lab.read(Path(lab.prepare(Path(tmp), p)))
+            knobs = lab.read(Path(scene["experiment"]))
+            self.assertEqual(knobs["lasers"]["moving_aod"]["power_mw"], 10)
+            self.assertEqual(knobs["camera"]["qe"], .75)
+            self.assertEqual(lab.read(Path(scene["precision"])), {"shots": 500, "seed": 0})
+        self.assertEqual(lab.controls.DEFAULT["lasers"]["moving_aod"]["power_mw"], 8)
+
+    def test_inspector_scope_and_bounds(self):
+        for values in ({"camera.qe": 1.1}, {"camera.qe": float("nan")},
+                       {"precision.seed": 3}, {"lasers.static_slm.power_mw": 1},
+                       {"camera.path": 2}, {"camera.qe": True}):
+            with self.assertRaises(ValueError):
+                lab.check(dict(lab.PRESETS["ce"], values=values))
+        with self.assertRaises(ValueError):
+            lab.check(dict(lab.PRESETS["cold"], values={"camera.qe": .5}))
+        valid = dict(lab.PRESETS["ce"], values={"control.raman_pulse_ns": 120})
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = lab.read(Path(lab.prepare(Path(tmp), valid)))
+            refs = lab.read(Path(scene["d_bell"]["ce_experiment"]))
+            self.assertEqual(lab.read(Path(refs["experiment"]))["control"]["raman_pulse_ns"], 120)
+
+    def test_cancel_between_points(self):
+        from unittest.mock import patch
+
+        with patch.object(lab, "job", {}), patch.object(lab, "CANCEL", lab.Event()), \
+                patch.object(lab, "simulate", side_effect=lambda *_: lab.CANCEL.set()) as simulate:
+            lab.batch([("a", {}), ("b", {})])
+            simulate.assert_called_once_with("a", {})
+            self.assertEqual(lab.job["completed"], ["a"])
+            self.assertEqual(lab.job["state"], "cancelled")

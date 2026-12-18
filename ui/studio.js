@@ -156,7 +156,7 @@ $('pin').onclick=()=>{
   analysis()
   tab(1)
 }
-function scores(a){return [a.fidelity??a.marked_probability,a.conditional_success.rate,(a.given_layout_success||a.full_success).rate]}
+function scores(a){return [a.fidelity??a.marked_probability,a.conditional_success?.rate??null,(a.given_layout_success||a.full_success).rate]}
 const percent=v=>v==null?'—':(100*v).toFixed(2)+'%'
 function table(headers,rows){
   return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
@@ -170,7 +170,7 @@ function analysis(){
   if(current.params.mode!==baseline.data.params.mode){panel.textContent='两种场景的成功率统计口径不同，请选择相同场景。';return}
   const a=scores(baseline.data[alg]),b=scores(current[alg])
   const diff=differences(baseline.data.params,current.params)
-  panel.innerHTML='<small>'+alg.toUpperCase()+' · '+baseline.id+' → '+key+'</small>'+table(['指标','对照','当前','差值 / 百分点'],[grover?'标记态概率':'Bell 保真度',grover?'可读命中率':'可读偶宇称',current.sites?'给定布局成功率':'全过程成功率'].map((label,i)=>[label,percent(a[i]),percent(b[i]),a[i]==null||b[i]==null?'—':((b[i]-a[i])*100).toFixed(2)]))+'变化项 · '+(diff.join('，')||'参数相同')
+  panel.innerHTML='<small>'+alg.toUpperCase()+' · '+baseline.id+' → '+key+'</small>'+table(['指标','对照','当前','差值 / 百分点'],[grover?'标记态概率':'Bell 保真度',grover?'可读命中率':'可读偶宇称',grover?'给定布局命中率':(current.sites?'布局内可读偶宇称':'全程可读偶宇称')].map((label,i)=>[label,percent(a[i]),percent(b[i]),a[i]==null||b[i]==null?'—':((b[i]-a[i])*100).toFixed(2)]))+'变化项 · '+(diff.join('，')||'参数相同')
 }
 function axes(){
   axisFields={move:{label:'搬运时间',unit:'μs',min:50,max:300,integer:true}}
@@ -225,7 +225,7 @@ async function plotBatch(job){
   const f=fields[k]
   const title=f?modules[f.group][0]+' '+f.label+' '+f.unit:(k==='move'?'搬运':'曝光')+' μs'
   const rows=reports.map(r=>[r.params[k]??r.params.values?.[k]??f.default,...scores(r.bell)])
-  const headers=[title,'Bell 保真度','可读偶宇称',a.mode==='53S'?'全过程成功率':'给定布局成功率']
+  const headers=[title,'Bell 保真度','可读偶宇称',a.mode==='53S'?'全程可读偶宇称':'布局内可读偶宇称']
   const line=rows.map((r,i)=>(45+530*i/(rows.length-1))+','+(122-110*r[3])).join(' ')
   const best=rows.reduce((x,y)=>x[3]>=y[3]?x:y)
   $('curve').innerHTML='<hr><b>最近扫描 · Bell · '+headers[3]+'最高 '+percent(best[3])+'（'+title+' = '+best[0]+'）</b><svg viewBox="0 0 600 148"><path d="M45 12H575M45 67H575M45 122H575" stroke="#dae1ed"/><g font-size="11" fill="#61718a"><text x="5" y="16">100%</text><text x="10" y="71">50%</text><text x="18" y="125">0%</text><text x="45" y="141">'+rows[0][0]+'</text><text text-anchor="end" x="575" y="141">'+rows.at(-1)[0]+'</text></g><polyline points="'+line+'" stroke="#3166d5" stroke-width="2" fill="none"/></svg>'+table(headers,rows.map(([v,...rates])=>[v,...rates.map(percent)]))+'<button id="csv">导出 CSV</button>'
@@ -250,6 +250,8 @@ const moduleHelp={
   solver:attemptsHelp
 }
 const fieldHelp={
+  load_ms:'从原子源开启到进入搬运的等待时间。延长等待能提高装载概率，但会减少每秒可做的实验次数。',
+  speed_y_m_s:'原子束沿差分管的平均速度。太慢时重力下落显著，太快时可能超过磁光阱捕获速度。',
   power_mw:'激光器输出的功率。经过光路后通常会有损耗，可在下方查看传输后功率。',
   transmission:'光通过这段光路后保留的比例。0.25 表示保留 25%。',
   waist_um:'光束最窄处的特征半径。功率相同时，束腰越小，中心光强越高。',

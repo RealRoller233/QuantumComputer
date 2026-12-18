@@ -5,6 +5,8 @@ from pathlib import Path
 CONFIG = Path(__file__).resolve().parents[1] / "configs/knobs"
 DEFAULT = json.loads((CONFIG / "experiment.json").read_text())
 DEFAULT["precision"] = json.loads((CONFIG / "precision.json").read_text())
+DEFAULT["source"] = json.loads((CONFIG.parent / "machine/source.json").read_text())
+DEFAULT["timing"] = {"load_ms": 120}
 FIELDS = {}
 
 
@@ -23,6 +25,8 @@ for laser in DEFAULT["lasers"]:
     field(laser, prefix+"transmission", "光路透过率", "", .001, 1, scope)
     field(laser, prefix+"waist_um", "输入束腰", "μm", .1, 10000, scope)
 
+field("mot_each", "timing.load_ms", "装载时间", "ms", 50, 1500, "53S", True)
+field("mot_each", "source.speed_y_m_s", "原子束速度", "m/s", 8, 25, "53S")
 field("mot_each", "coil.current_a", "线圈电流", "A", .01, 10, "53S")
 field("mot_each", "traps.capture_temperature_uk", "捕获温度", "μK", 1, 500, "53S")
 field("moving_aod", "traps.after_cooling_uk", "冷却后温度", "μK", .1, 300, "53S")
@@ -52,10 +56,10 @@ def validate(p):
             raise ValueError("参数超出范围")
 
 
-def apply(p, knobs, precision):
+def apply(p, knobs, precision, source, timing):
     for path, value in p.get("values", {}).items():
         parts = path.split(".")
-        target = knobs if parts[0] != "precision" else {"precision": precision}
+        target = dict(knobs, precision=precision, source=source, timing=timing)
         for part in parts[:-1]:
             target = target[part]
         target[parts[-1]] = value

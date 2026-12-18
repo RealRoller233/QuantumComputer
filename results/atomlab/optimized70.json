@@ -1,0 +1,689 @@
+{
+  "params": {
+    "mode": "70S",
+    "cold": true,
+    "camera": true,
+    "move": 80,
+    "exposure": 95,
+    "values": {
+      "camera.magnification": 5,
+      "camera.detuning_mhz": -5
+    }
+  },
+  "bell": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 0,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 885,
+      "correct_parity": 17850,
+      "wrong_parity": 1262,
+      "transport_initially_unbound": 0,
+      "gate_leakage": 3,
+      "insufficient_atoms": 0
+    },
+    "observed_z": {
+      "00": 8975,
+      "01": 595,
+      "10": 667,
+      "11": 8875
+    },
+    "full_process_success_rate": null,
+    "full_success": null,
+    "conditional_success": {
+      "successes": 17850,
+      "total": 19112,
+      "rate": 0.9339681875261616,
+      "wilson95": [
+        0.9303594822680835,
+        0.937402475045375
+      ]
+    },
+    "logical_survival": 0.9999234646267043,
+    "success_definition": "both atoms retained and observed Z parity even",
+    "fidelity": 0.9953383952452888,
+    "xx": 0.9938162912577686,
+    "given_layout_success": {
+      "successes": 17850,
+      "total": 20000,
+      "rate": 0.8925,
+      "wilson95": [
+        0.888131568589954,
+        0.8967176831060037
+      ]
+    }
+  },
+  "grover": {
+    "attempts": 20000,
+    "terminal_counts": {
+      "load_failed": 0,
+      "rearrangement_failed": 0,
+      "transport_loss": 0,
+      "readout_loss": 1652,
+      "marked": 16599,
+      "unmarked": 1744,
+      "transport_initially_unbound": 0,
+      "gate_leakage": 5,
+      "insufficient_atoms": 0
+    },
+    "observed_z": {
+      "00": 28,
+      "01": 869,
+      "10": 847,
+      "11": 16599
+    },
+    "full_process_success_rate": null,
+    "full_success": null,
+    "conditional_success": {
+      "successes": 16599,
+      "total": 18343,
+      "rate": 0.9049228588562395,
+      "wilson95": [
+        0.9005928786501696,
+        0.9090832736914694
+      ]
+    },
+    "logical_survival": 0.9998434154244801,
+    "success_definition": "both atoms retained and observed Z = 11",
+    "marked_probability": 0.9988589880766123,
+    "approximation": "reuse each draw's frozen CZ twice, absorbing leakage, ideal X, C/E Raman H",
+    "given_layout_success": {
+      "successes": 16599,
+      "total": 20000,
+      "rate": 0.82995,
+      "wilson95": [
+        0.8246802340494436,
+        0.8350930413571328
+      ]
+    }
+  },
+  "events": [
+    {
+      "event_id": "load-001",
+      "kind": "load",
+      "start_s": 0.0,
+      "duration_s": 0.12,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0001",
+        "p04_t0000_A0002",
+        "p04_t0000_A0003",
+        "p04_t0000_A0004"
+      ],
+      "source": "demo schedule"
+    },
+    {
+      "event_id": "D-local-move-000",
+      "kind": "move",
+      "start_s": 0.12,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "start_xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "D-local-move-001",
+      "kind": "move",
+      "start_s": 0.12007999999999999,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0003"
+      ],
+      "start_xyz_m": [
+        -3e-06,
+        9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        -1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "D-local-move-002",
+      "kind": "move",
+      "start_s": 0.12015999999999999,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0002"
+      ],
+      "start_xyz_m": [
+        -9e-06,
+        9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "D-local-move-003",
+      "kind": "move",
+      "start_s": 0.12023999999999999,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "start_xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        -1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "d-bell-hold",
+      "kind": "hold",
+      "start_s": 0.12031999999999998,
+      "duration_s": 4.980000000000262e-05,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0004"
+      ],
+      "source": "D gate hold"
+    },
+    {
+      "event_id": "h-1",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.12036979999999999
+    },
+    {
+      "event_id": "h-2",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.12036989999999999
+    },
+    {
+      "event_id": "cz-70s-candidate",
+      "kind": "cz",
+      "start_s": 0.12036999999999999,
+      "duration_s": 3.0241763389249905e-07,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0004"
+      ],
+      "source": "ARC direct detuning at 3.6 um; symmetric global square pulses"
+    },
+    {
+      "event_id": "h-3",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.12037030241763388
+    },
+    {
+      "event_id": "readout-001",
+      "kind": "readout",
+      "start_s": 0.12037040241763389,
+      "duration_s": 9.499999999999999e-05,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0004"
+      ],
+      "source": "C/E experiment"
+    }
+  ],
+  "camera": false,
+  "populations": {
+    "h-1": [
+      0.5018565304027081,
+      0.0006821590379640864,
+      0.4967860281573585,
+      0.0006752824019693665
+    ],
+    "h-2": [
+      0.25119732540548684,
+      0.2146958676627016,
+      0.2879763085059659,
+      0.2461304984258456
+    ],
+    "cz-70s-candidate": [
+      0.2512165523580998,
+      0.2147116644502967,
+      0.2879974368080778,
+      0.24607434638352568
+    ],
+    "h-3": [
+      0.46305199840181294,
+      0.00010951444615762434,
+      0.003131240392491634,
+      0.5337072467595378
+    ]
+  },
+  "sites": [
+    {
+      "site_id": "reservoir:r0c0",
+      "zone": "reservoir",
+      "x_um": "-9.0",
+      "y_um": "-9.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r0c1",
+      "zone": "reservoir",
+      "x_um": "-3.0",
+      "y_um": "-9.0",
+      "z_um": "0.0",
+      "occupied": "1",
+      "atom_id": "p04_t0000_A0000",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r0c2",
+      "zone": "reservoir",
+      "x_um": "3.0",
+      "y_um": "-9.0",
+      "z_um": "0.0",
+      "occupied": "1",
+      "atom_id": "p04_t0000_A0001",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r0c3",
+      "zone": "reservoir",
+      "x_um": "9.0",
+      "y_um": "-9.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r1c0",
+      "zone": "reservoir",
+      "x_um": "-9.0",
+      "y_um": "-3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r1c1",
+      "zone": "reservoir",
+      "x_um": "-3.0",
+      "y_um": "-3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r1c2",
+      "zone": "reservoir",
+      "x_um": "3.0",
+      "y_um": "-3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r1c3",
+      "zone": "reservoir",
+      "x_um": "9.0",
+      "y_um": "-3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r2c0",
+      "zone": "reservoir",
+      "x_um": "-9.0",
+      "y_um": "3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r2c1",
+      "zone": "reservoir",
+      "x_um": "-3.0",
+      "y_um": "3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r2c2",
+      "zone": "reservoir",
+      "x_um": "3.0",
+      "y_um": "3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r2c3",
+      "zone": "reservoir",
+      "x_um": "9.0",
+      "y_um": "3.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r3c0",
+      "zone": "reservoir",
+      "x_um": "-9.0",
+      "y_um": "9.0",
+      "z_um": "0.0",
+      "occupied": "1",
+      "atom_id": "p04_t0000_A0002",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r3c1",
+      "zone": "reservoir",
+      "x_um": "-3.0",
+      "y_um": "9.0",
+      "z_um": "0.0",
+      "occupied": "1",
+      "atom_id": "p04_t0000_A0003",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r3c2",
+      "zone": "reservoir",
+      "x_um": "3.0",
+      "y_um": "9.0",
+      "z_um": "0.0",
+      "occupied": "1",
+      "atom_id": "p04_t0000_A0004",
+      "demo_input": "0"
+    },
+    {
+      "site_id": "reservoir:r3c3",
+      "zone": "reservoir",
+      "x_um": "9.0",
+      "y_um": "9.0",
+      "z_um": "0.0",
+      "occupied": "0",
+      "atom_id": "",
+      "demo_input": "0"
+    }
+  ],
+  "groverEvents": [
+    {
+      "event_id": "load-001",
+      "kind": "load",
+      "start_s": 0.0,
+      "duration_s": 0.12,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0001",
+        "p04_t0000_A0002",
+        "p04_t0000_A0003",
+        "p04_t0000_A0004"
+      ],
+      "source": "demo schedule"
+    },
+    {
+      "event_id": "D-local-move-000",
+      "kind": "move",
+      "start_s": 0.12,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "start_xyz_m": [
+        3e-06,
+        9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "D-local-move-001",
+      "kind": "move",
+      "start_s": 0.12007999999999999,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0003"
+      ],
+      "start_xyz_m": [
+        -3e-06,
+        9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        -1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "D-local-move-002",
+      "kind": "move",
+      "start_s": 0.12015999999999999,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0002"
+      ],
+      "start_xyz_m": [
+        -9e-06,
+        9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        1.8e-06,
+        3.18e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "D-local-move-003",
+      "kind": "move",
+      "start_s": 0.12023999999999999,
+      "duration_s": 8e-05,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "start_xyz_m": [
+        -3e-06,
+        -9e-06,
+        0.0
+      ],
+      "end_xyz_m": [
+        -1.8e-06,
+        2.8199999999999998e-05,
+        0.0
+      ],
+      "source": "D serial transport"
+    },
+    {
+      "event_id": "d-bell-hold",
+      "kind": "hold",
+      "start_s": 0.12031999999999998,
+      "duration_s": 4.980000000000262e-05,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0004"
+      ],
+      "source": "D gate hold"
+    },
+    {
+      "event_id": "h-1",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.12036979999999999
+    },
+    {
+      "event_id": "h-2",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.12036989999999999
+    },
+    {
+      "event_id": "cz-70s-candidate",
+      "kind": "cz",
+      "start_s": 0.12036999999999999,
+      "duration_s": 3.0241763389249905e-07,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0004"
+      ],
+      "source": "ARC direct detuning at 3.6 um; symmetric global square pulses"
+    },
+    {
+      "event_id": "grover-h-0",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.12037030241763388
+    },
+    {
+      "event_id": "grover-h-1",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.12037040241763389
+    },
+    {
+      "event_id": "grover-x-2",
+      "kind": "x",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "source": "ideal X, assumed H duration",
+      "start_s": 0.12037050241763389
+    },
+    {
+      "event_id": "grover-x-3",
+      "kind": "x",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "source": "ideal X, assumed H duration",
+      "start_s": 0.12037060241763389
+    },
+    {
+      "event_id": "grover-cz-002",
+      "kind": "cz",
+      "start_s": 0.1203707024176339,
+      "duration_s": 3.0241763389249905e-07,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0004"
+      ],
+      "source": "frozen reuse of cz-70s-candidate"
+    },
+    {
+      "event_id": "grover-x-5",
+      "kind": "x",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "source": "ideal X, assumed H duration",
+      "start_s": 0.12037100483526779
+    },
+    {
+      "event_id": "grover-x-6",
+      "kind": "x",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "source": "ideal X, assumed H duration",
+      "start_s": 0.12037110483526779
+    },
+    {
+      "event_id": "grover-h-7",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0000"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.1203712048352678
+    },
+    {
+      "event_id": "grover-h-8",
+      "kind": "h",
+      "duration_s": 1.0000000000000001e-07,
+      "atom_ids": [
+        "p04_t0000_A0004"
+      ],
+      "source": "C/E experiment",
+      "start_s": 0.1203713048352678
+    },
+    {
+      "event_id": "readout-001",
+      "kind": "readout",
+      "start_s": 0.1203714048352678,
+      "duration_s": 9.499999999999999e-05,
+      "atom_ids": [
+        "p04_t0000_A0000",
+        "p04_t0000_A0004"
+      ],
+      "source": "C/E experiment"
+    }
+  ]
+}

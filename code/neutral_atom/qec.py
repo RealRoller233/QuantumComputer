@@ -1,4 +1,4 @@
-"""Distance-three memory under an explicitly assumed independent Pauli model."""
+"""Rotated surface-code memory under an explicitly assumed independent Pauli model."""
 import math
 import numpy as np
 import pymatching
@@ -15,9 +15,10 @@ def interval(errors, shots):
                 wilson95=[max(0, center-half), min(1, center+half)])
 
 
-def memory(out, basis, rounds, shots, seed, gate_p, idle_p):
+def memory_circuit(basis, rounds, gate_p, idle_p, distance=3, measurement_p=0.):
     template = stim.Circuit.generated("surface_code:rotated_memory_"+basis,
-                                      distance=3, rounds=rounds,
+                                      distance=distance, rounds=rounds,
+                                      before_measure_flip_probability=measurement_p,
                                       before_round_data_depolarization=idle_p)
     circuit = stim.Circuit()
     for op in template.flattened():
@@ -31,6 +32,11 @@ def memory(out, basis, rounds, shots, seed, gate_p, idle_p):
                     circuit.append("PAULI_CHANNEL_2",op.targets_copy(),probabilities)
             elif gate_p:
                 circuit.append("DEPOLARIZE2",op.targets_copy(),gate_p)
+    return circuit
+
+
+def memory(out, basis, rounds, shots, seed, gate_p, idle_p):
+    circuit = memory_circuit(basis, rounds, gate_p, idle_p)
     (out / f"memory_{basis}.stim").write_text(str(circuit))
     detectors, observables = circuit.compile_detector_sampler(seed=seed).sample(
         shots, separate_observables=True)

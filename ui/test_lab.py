@@ -116,3 +116,28 @@ class LabTest(unittest.TestCase):
             simulate.assert_called_once_with("a", {})
             self.assertEqual(lab.job["completed"], ["a"])
             self.assertEqual(lab.job["state"], "cancelled")
+
+    def test_recommended_profiles(self):
+        report = lab.read(lab.BENCHMARK/"performance.json")
+        for entry in report["profiles"].values():
+            p = entry["params"]
+            with tempfile.TemporaryDirectory() as tmp:
+                scene = lab.read(Path(lab.prepare(Path(tmp),p)))
+                if p["mode"] == "53S":
+                    source = lab.read(Path(scene["source"]))
+                    self.assertEqual(source["speed_y_m_s"],p["values"].get("source.speed_y_m_s",14))
+                    events = lab.read(Path(scene["control"]))
+                    self.assertEqual(events[0]["duration_s"],p["values"].get("timing.load_ms",120)/1000)
+                    for a,b in zip(events,events[1:]):
+                        self.assertAlmostEqual(a["start_s"]+a["duration_s"],b["start_s"])
+        replay = lab.read(lab.BENCHMARK/"optimized70.json")
+        self.assertEqual(replay["params"],report["profiles"]["best70"]["params"])
+        self.assertEqual(replay["bell"]["attempts"],20000)
+
+    def test_array_limits(self):
+        p = dict(side=20,width=10,probability=.41,seed=42)
+        self.assertEqual(lab.array_args(p), ["20","10","0.41","42"])
+        for changes in [dict(side=21),dict(side=4),dict(width=11),dict(probability=1.01),
+                        dict(probability=float("nan")),dict(seed=True),dict(width=2.5)]:
+            with self.assertRaises(ValueError):
+                lab.array_args(dict(p,**changes))

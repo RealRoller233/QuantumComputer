@@ -26,10 +26,12 @@ from uuid import uuid4
 UI = Path(__file__).resolve().parent
 ROOT = UI.parent
 RUNS = ROOT / "runs" / "ui"
+BENCHMARK = ROOT / "results/atomlab"
 REFERENCE = ROOT / "results" / "week2"
 PRESETS = {name: dict(mode="70S", cold="cold" in name, camera=name.startswith("ce"),
                       move=205, exposure=150) for name in ("ce", "ce_cold", "thermal", "cold")}
 LOCK = Lock()
+ARRAY_LOCK = Lock()
 job = {"state": "idle"}
 
 
@@ -48,11 +50,48 @@ def check(p):
     if p["mode"] not in ("53S", "70S") or any(type(p[k]) is not bool for k in ("cold", "camera")):
         raise ValueError("场景选项无效")
     if p["mode"] == "53S" and (not p["cold"] or not p["camera"]):
-        raise ValueError("53S 需要使用 5 μK 和像素读出")
+        raise ValueError("53S 需要启用冷却和像素读出")
     controls.validate(p)
     for key, low, high in (("move", 50, 300), ("exposure", 50, 500)):
         if type(p[key]) is not int or not low <= p[key] <= high:
             raise ValueError("参数超出范围")
+
+
+def qec_args(p):
+    required = {"model", "rounds", "shots", "seed", "measurement"}
+    if not isinstance(p, dict) or not required <= set(p) <= required | {"idle_hz", "round_us", "source"}:
+        raise ValueError("纠错参数不完整")
+    if p["model"] == "active":
+        source = p.get("source")
+        if not isinstance(source, str):
+            raise ValueError("请选择带相机的 70S 记录")
+        if source not in ("ce", "ce_cold", "optimized70"):
+            if (not re.fullmatch(r"\d{8}-\d{6}-[a-f0-9]{6}(-\d{2})?", source)
+                    or not (RUNS/source/"ready").is_file()):
+                raise ValueError("无效实验记录")
+    elif "source" in p:
+        raise ValueError("只允许联动场景指定实验记录")
+    if (p["model"] not in ("cold", "warm", "ideal", "stress", "camera", "optimized", "active")
+            or any(type(p[k]) is not int for k in ("rounds", "shots", "seed"))
+            or not 1 <= p["rounds"] <= 15 or not 1000 <= p["shots"] <= 100000
+            or not 0 <= p["seed"] <= 2147483647):
+        raise ValueError("纠错参数超出范围")
+    for k, lo, hi in (("measurement", 0, .1), ("idle_hz", 0, 1000), ("round_us", 2, 1000)):
+        if k in p and (type(p[k]) not in (int, float) or not lo <= p[k] <= hi):
+            raise ValueError("噪声参数超出范围")
+    return [json.dumps(p, allow_nan=False)]
+
+
+def array_args(p):
+    if not isinstance(p, dict) or set(p) != {"side", "width", "probability", "seed"}:
+        raise ValueError("阵列参数不完整")
+    side, width, probability, seed = (p[k] for k in ("side", "width", "probability", "seed"))
+    if (any(type(v) is not int for v in (side, width, seed))
+            or not 2 <= width <= min(side, 10) or side > 20
+            or type(probability) not in (float, int) or not 0 <= probability <= 1
+            or not 0 <= seed <= 2147483647):
+        raise ValueError("阵列参数超出范围")
+    return list(map(str, (side, width, probability, seed)))
 
 
 def prepare(work, p):
@@ -63,7 +102,19 @@ def prepare(work, p):
         refs = {k: str((configs / v).resolve()) for k, v in read(configs / "experiment.json").items()}
         knobs = read(Path(refs["experiment"]))
         precision = read(Path(refs["precision"]))
-        controls.apply(p, knobs, precision)
+        source = read(Path(refs["source"]))
+        timing = {}
+        controls.apply(p, knobs, precision, source, timing)
+        if p["mode"] == "53S":
+            refs["source"] = save(work / "source.json", source)
+            schedule = read(Path(refs["control"]))
+            if "load_ms" in timing:
+                schedule[0]["duration_s"] = timing["load_ms"] / 1000
+                start = 0.
+                for event in schedule:
+                    event["start_s"] = start
+                    start += event["duration_s"]
+            refs["control"] = save(work / "control.json", schedule)
         refs["precision"] = save(work / "precision.json", precision)
         knobs["camera"]["exposure_us"] = p["exposure"]
         if p["mode"] == "53S":
@@ -160,6 +211,7 @@ def result(out, p):
     else:
         with (out / "L3/moves.csv").open(encoding="utf-8") as f:
             data["moves"] = list(csv.DictReader(f))
+        data["loading"] = report.get("source_loading", {}).get("applied_load_per_atom")
         data["tracks"] = {}
         with (out / "L3/trajectory.csv").open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
@@ -193,21 +245,27 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         if self.path.split("?")[0] in ("/", "/index.html"):
             return self.send((UI / "index.html").read_bytes(), "text/html")
-        if self.path in ("/viewer.js", "/studio.js", "/vendor/OrbitControls.js", "/vendor/three.module.min.js",
+        if self.path in ("/viewer.js", "/studio.js", "/performance.js", "/qec.js", "/vendor/OrbitControls.js", "/vendor/three.module.min.js",
                          "/vendor/three.core.min.js"):
             return self.send((UI / self.path[1:]).read_bytes(), "text/javascript")
         if self.path == "/studio.css":
             return self.send((UI / "studio.css").read_bytes(), "text/css")
         if self.path == "/bench.json":
             return self.send((UI / "bench.json.gz").read_bytes(), compressed=True)
+        if self.path in ("/qec_camera.json", "/qec_optimized.json", "/qec_cold.json", "/qec_warm.json", "/qec_stress.json", "/qec_ideal.json", "/performance.json", "/validation.json", "/search.json"):
+            return self.send(read(BENCHMARK/self.path[1:]))
         if self.path == "/status":
             runs = sorted((f.parent.name for f in RUNS.glob("*/ready")), reverse=True)
             with LOCK:
                 state = dict(job)
-            return self.send(dict(job=state, runs=runs, presets=PRESETS, fields=controls.FIELDS, version="studio-2"))
+            return self.send(dict(job=state, runs=runs, presets=PRESETS, fields=controls.FIELDS, version="studio-5"))
         match = re.fullmatch(r"/(result|report|camera)/([a-z0-9_-]+)", self.path)
         if match:
             kind, key = match.groups()
+            if key == "optimized70":
+                if kind == "camera":
+                    return self.send_error(404)
+                return self.send(read(BENCHMARK/("optimized70.json" if kind=="result" else "report70.json")))
             if key in PRESETS:
                 out, p = REFERENCE / "d_handoff" / key, PRESETS[key]
             elif (RUNS / key / "ready").is_file():
@@ -226,7 +284,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        if (not self.allowed() or self.path not in ("/run", "/cancel") or self.headers.get("Origin") !=
+        if (not self.allowed() or self.path not in ("/run", "/cancel", "/array", "/qec") or self.headers.get("Origin") !=
                 "http://" + self.headers["Host"] or self.headers.get_content_type() != "application/json"):
             return self.send_error(403)
         if self.path == "/cancel":
@@ -239,6 +297,24 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < length <= 131072:
                 raise ValueError()
             p = json.loads(self.rfile.read(length))
+            if self.path in ("/array", "/qec"):
+                is_qec = self.path == "/qec"
+                args = qec_args(p) if is_qec else array_args(p)
+                script = "qec_run.py" if is_qec else "array_run.py"
+                if not ARRAY_LOCK.acquire(blocking=False):
+                    return self.send_error(409)
+                try:
+                    proc = subprocess.run([sys.executable, str(UI/script), *args],
+                                          cwd=ROOT, capture_output=True, timeout=30,
+                                          env=dict(os.environ, PYTHONPATH=str(ROOT/"code"),
+                                                   OPENBLAS_NUM_THREADS="1"))
+                    if proc.returncode:
+                        return self.send_error(422)
+                    return self.send(json.loads(proc.stdout))
+                except subprocess.TimeoutExpired:
+                    return self.send_error(504)
+                finally:
+                    ARRAY_LOCK.release()
             points = p if isinstance(p, list) else [p]
             if not 1 <= len(points) <= 40:
                 raise ValueError()
@@ -269,7 +345,7 @@ if __name__ == "__main__":
         conn = http.client.HTTPConnection("127.0.0.1", args.port, timeout=2)
         try:
             conn.request("GET", "/status")
-            if json.loads(conn.getresponse().read()).get("version") == "studio-2":
+            if json.loads(conn.getresponse().read()).get("version") == "studio-5":
                 webbrowser.open(url)
                 sys.exit(0)
             sys.exit("Port in use by another version. Close it or use --port 8767.")

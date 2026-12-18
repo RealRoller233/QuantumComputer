@@ -1,0 +1,1271 @@
+{
+  "base53": [
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 1103,
+      "attempts": 20000,
+      "hits": 49,
+      "rate": 0.00245,
+      "fidelity": 0.9925602927005455,
+      "counts": {
+        "load_failed": 19920,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 26,
+        "correct_parity": 49,
+        "wrong_parity": 5,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.06553561999035144,
+        0.06573047974978341
+      ],
+      "camera": 0.5985567561321048
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 2309,
+      "attempts": 20000,
+      "hits": 54,
+      "rate": 0.0027,
+      "fidelity": 0.9925416219804404,
+      "counts": {
+        "load_failed": 19911,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 29,
+        "correct_parity": 54,
+        "wrong_parity": 6,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.06735618947595698,
+        0.06755646240966037
+      ],
+      "camera": 0.6013532380474321
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 4127,
+      "attempts": 20000,
+      "hits": 57,
+      "rate": 0.00285,
+      "fidelity": 0.9925225989178473,
+      "counts": {
+        "load_failed": 19912,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 24,
+        "correct_parity": 57,
+        "wrong_parity": 7,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.06450135183834159,
+        0.06469313636565828
+      ],
+      "camera": 0.5972120346679972
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 5279,
+      "attempts": 20000,
+      "hits": 65,
+      "rate": 0.00325,
+      "fidelity": 0.9925321701817758,
+      "counts": {
+        "load_failed": 19908,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 24,
+        "correct_parity": 65,
+        "wrong_parity": 3,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.06684381616932707,
+        0.06704256564236458
+      ],
+      "camera": 0.5899803049517537
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 6311,
+      "attempts": 20000,
+      "hits": 57,
+      "rate": 0.00285,
+      "fidelity": 0.9925215590697496,
+      "counts": {
+        "load_failed": 19910,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 26,
+        "correct_parity": 57,
+        "wrong_parity": 7,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.06634794156505758,
+        0.0665452166337008
+      ],
+      "camera": 0.5923219305229019
+    }
+  ],
+  "best53": [
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 1103,
+      "attempts": 20000,
+      "hits": 3409,
+      "rate": 0.17045,
+      "fidelity": 0.9946500311852808,
+      "counts": {
+        "load_failed": 16426,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 120,
+        "correct_parity": 3409,
+        "wrong_parity": 45,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.41911112675538387,
+        0.4191144956971788
+      ],
+      "camera": 0.9617132089918564
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 2309,
+      "attempts": 20000,
+      "hits": 3362,
+      "rate": 0.1681,
+      "fidelity": 0.994649832417184,
+      "counts": {
+        "load_failed": 16479,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 124,
+        "correct_parity": 3362,
+        "wrong_parity": 35,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.4184385552915798,
+        0.4184419188270422
+      ],
+      "camera": 0.9584934629669032
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 4127,
+      "attempts": 20000,
+      "hits": 3466,
+      "rate": 0.1733,
+      "fidelity": 0.9946483271305353,
+      "counts": {
+        "load_failed": 16414,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 93,
+        "correct_parity": 3466,
+        "wrong_parity": 27,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.418318678746654,
+        0.4183220413185125
+      ],
+      "camera": 0.9589276742957826
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 5279,
+      "attempts": 20000,
+      "hits": 3316,
+      "rate": 0.1658,
+      "fidelity": 0.9946526749175393,
+      "counts": {
+        "load_failed": 16530,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 116,
+        "correct_parity": 3316,
+        "wrong_parity": 37,
+        "gate_leakage": 1
+      },
+      "load": [
+        0.41934425752193083,
+        0.4193476283377013
+      ],
+      "camera": 0.9594325342151462
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 6311,
+      "attempts": 20000,
+      "hits": 3257,
+      "rate": 0.16285,
+      "fidelity": 0.9946465521857661,
+      "counts": {
+        "load_failed": 16586,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 126,
+        "correct_parity": 3257,
+        "wrong_parity": 31,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.41740280829593396,
+        0.4174061635057492
+      ],
+      "camera": 0.9618234240216891
+    }
+  ],
+  "fast53": [
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 400,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 1103,
+      "attempts": 20000,
+      "hits": 1536,
+      "rate": 0.0768,
+      "fidelity": 0.9946500311852793,
+      "counts": {
+        "load_failed": 18380,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 65,
+        "correct_parity": 1536,
+        "wrong_parity": 19,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.2815159398221731,
+        0.28151820273230616
+      ],
+      "camera": 0.9617132089918564
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 400,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 2309,
+      "attempts": 20000,
+      "hits": 1489,
+      "rate": 0.07445,
+      "fidelity": 0.9946498324171844,
+      "counts": {
+        "load_failed": 18456,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 43,
+        "correct_parity": 1489,
+        "wrong_parity": 12,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.2807029215979581,
+        0.2807051779728052
+      ],
+      "camera": 0.9584934629669032
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 400,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 4127,
+      "attempts": 20000,
+      "hits": 1547,
+      "rate": 0.07735,
+      "fidelity": 0.9946483271305357,
+      "counts": {
+        "load_failed": 18409,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 35,
+        "correct_parity": 1547,
+        "wrong_parity": 9,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.2805349676483843,
+        0.2805372226731668
+      ],
+      "camera": 0.9589276742957826
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 400,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 5279,
+      "attempts": 20000,
+      "hits": 1551,
+      "rate": 0.07755,
+      "fidelity": 0.994652674917541,
+      "counts": {
+        "load_failed": 18376,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 56,
+        "correct_parity": 1551,
+        "wrong_parity": 16,
+        "gate_leakage": 1
+      },
+      "load": [
+        0.28180362341510307,
+        0.2818058886377237
+      ],
+      "camera": 0.9594325342151462
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 100,
+        "exposure": 180,
+        "values": {
+          "timing.load_ms": 400,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 5,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.local_imaging.waist_um": 105
+        }
+      },
+      "seed": 6311,
+      "attempts": 20000,
+      "hits": 1501,
+      "rate": 0.07505,
+      "fidelity": 0.9946465521857659,
+      "counts": {
+        "load_failed": 18431,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 51,
+        "correct_parity": 1501,
+        "wrong_parity": 17,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.27944293426141964,
+        0.279445180508108
+      ],
+      "camera": 0.9618234240216891
+    }
+  ],
+  "upgrade53": [
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 100,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 6,
+          "lasers.local_imaging.power_mw": 0.002,
+          "camera.detuning_mhz": -3,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.mot_each.transmission": 0.85,
+          "lasers.local_imaging.transmission": 0.85,
+          "camera.qe": 0.9,
+          "camera.read_noise_e": 0.25,
+          "camera.transmission": 0.85,
+          "camera.background_photons_px_s": 50,
+          "traps.capture_temperature_uk": 100,
+          "lasers.static_slm.transmission": 0.32
+        }
+      },
+      "seed": 1103,
+      "attempts": 20000,
+      "hits": 3575,
+      "rate": 0.17875,
+      "fidelity": 0.9946590394715376,
+      "counts": {
+        "load_failed": 16385,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 19,
+        "correct_parity": 3575,
+        "wrong_parity": 21,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.42207460904111177,
+        0.42207458630529443
+      ],
+      "camera": 0.9914458541317926
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 100,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 6,
+          "lasers.local_imaging.power_mw": 0.002,
+          "camera.detuning_mhz": -3,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.mot_each.transmission": 0.85,
+          "lasers.local_imaging.transmission": 0.85,
+          "camera.qe": 0.9,
+          "camera.read_noise_e": 0.25,
+          "camera.transmission": 0.85,
+          "camera.background_photons_px_s": 50,
+          "traps.capture_temperature_uk": 100,
+          "lasers.static_slm.transmission": 0.32
+        }
+      },
+      "seed": 2309,
+      "attempts": 20000,
+      "hits": 3533,
+      "rate": 0.17665,
+      "fidelity": 0.9946558704731414,
+      "counts": {
+        "load_failed": 16424,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 24,
+        "correct_parity": 3533,
+        "wrong_parity": 19,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.421935410058747,
+        0.42193538733042785
+      ],
+      "camera": 0.989986615256023
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 100,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 6,
+          "lasers.local_imaging.power_mw": 0.002,
+          "camera.detuning_mhz": -3,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.mot_each.transmission": 0.85,
+          "lasers.local_imaging.transmission": 0.85,
+          "camera.qe": 0.9,
+          "camera.read_noise_e": 0.25,
+          "camera.transmission": 0.85,
+          "camera.background_photons_px_s": 50,
+          "traps.capture_temperature_uk": 100,
+          "lasers.static_slm.transmission": 0.32
+        }
+      },
+      "seed": 4127,
+      "attempts": 20000,
+      "hits": 3596,
+      "rate": 0.1798,
+      "fidelity": 0.9946552122296246,
+      "counts": {
+        "load_failed": 16362,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 20,
+        "correct_parity": 3596,
+        "wrong_parity": 22,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.4210550235500693,
+        0.42105500086917375
+      ],
+      "camera": 0.9904719307263538
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 100,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 6,
+          "lasers.local_imaging.power_mw": 0.002,
+          "camera.detuning_mhz": -3,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.mot_each.transmission": 0.85,
+          "lasers.local_imaging.transmission": 0.85,
+          "camera.qe": 0.9,
+          "camera.read_noise_e": 0.25,
+          "camera.transmission": 0.85,
+          "camera.background_photons_px_s": 50,
+          "traps.capture_temperature_uk": 100,
+          "lasers.static_slm.transmission": 0.32
+        }
+      },
+      "seed": 5279,
+      "attempts": 20000,
+      "hits": 3496,
+      "rate": 0.1748,
+      "fidelity": 0.9946515251532885,
+      "counts": {
+        "load_failed": 16475,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 18,
+        "correct_parity": 3496,
+        "wrong_parity": 11,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.42229924186560125,
+        0.4222992191176836
+      ],
+      "camera": 0.9899848259614964
+    },
+    {
+      "params": {
+        "mode": "53S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 100,
+        "values": {
+          "timing.load_ms": 1500,
+          "source.speed_y_m_s": 18,
+          "lasers.mot_each.power_mw": 30,
+          "coil.current_a": 2.5,
+          "lasers.mot_each.waist_um": 3500,
+          "lasers.static_slm.power_mw": 16,
+          "lasers.moving_aod.power_mw": 16,
+          "lasers.static_slm.waist_um": 0.8,
+          "lasers.moving_aod.waist_um": 0.8,
+          "traps.after_cooling_uk": 1,
+          "camera.magnification": 6,
+          "lasers.local_imaging.power_mw": 0.002,
+          "camera.detuning_mhz": -3,
+          "lasers.global_raman.power_mw": 4.16,
+          "lasers.local_raman.waist_um": 1.98,
+          "lasers.mot_each.transmission": 0.85,
+          "lasers.local_imaging.transmission": 0.85,
+          "camera.qe": 0.9,
+          "camera.read_noise_e": 0.25,
+          "camera.transmission": 0.85,
+          "camera.background_photons_px_s": 50,
+          "traps.capture_temperature_uk": 100,
+          "lasers.static_slm.transmission": 0.32
+        }
+      },
+      "seed": 6311,
+      "attempts": 20000,
+      "hits": 3451,
+      "rate": 0.17255,
+      "fidelity": 0.9946613919454467,
+      "counts": {
+        "load_failed": 16513,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 18,
+        "correct_parity": 3451,
+        "wrong_parity": 18,
+        "gate_leakage": 0
+      },
+      "load": [
+        0.4206007388863272,
+        0.4206007162299025
+      ],
+      "camera": 0.9895017866550463
+    }
+  ],
+  "base70": [
+    {
+      "params": {
+        "mode": "70S",
+        "cold": false,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 1103,
+      "attempts": 20000,
+      "hits": 10483,
+      "rate": 0.52415,
+      "fidelity": 0.9774936250620141,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 212,
+        "readout_loss": 7546,
+        "correct_parity": 10483,
+        "wrong_parity": 1086,
+        "transport_initially_unbound": 638,
+        "gate_leakage": 35,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.18865
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": false,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 2309,
+      "attempts": 20000,
+      "hits": 10052,
+      "rate": 0.5026,
+      "fidelity": 0.9773936164022621,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 169,
+        "readout_loss": 7336,
+        "correct_parity": 10052,
+        "wrong_parity": 1304,
+        "transport_initially_unbound": 1105,
+        "gate_leakage": 34,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.197
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": false,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 4127,
+      "attempts": 20000,
+      "hits": 10320,
+      "rate": 0.516,
+      "fidelity": 0.9781692105090156,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 221,
+        "readout_loss": 7331,
+        "correct_parity": 10320,
+        "wrong_parity": 1193,
+        "transport_initially_unbound": 893,
+        "gate_leakage": 42,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.1929
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": false,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 5279,
+      "error": "CoverageError(\"ARC range unavailable for 2 retained draws: [{'draw_id': 4, 'R_um': 2.1964140758942703}, {'draw_id': 353, 'R_um': 2.1606555292375793}]\")"
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": false,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 6311,
+      "attempts": 20000,
+      "hits": 10267,
+      "rate": 0.51335,
+      "fidelity": 0.9779991735292407,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 207,
+        "readout_loss": 7333,
+        "correct_parity": 10267,
+        "wrong_parity": 1363,
+        "transport_initially_unbound": 789,
+        "gate_leakage": 41,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.19655
+    }
+  ],
+  "cold70": [
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 1103,
+      "attempts": 20000,
+      "hits": 14880,
+      "rate": 0.744,
+      "fidelity": 0.9952910649604689,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 3215,
+        "correct_parity": 14880,
+        "wrong_parity": 1902,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 3,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.5811
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 2309,
+      "attempts": 20000,
+      "hits": 14914,
+      "rate": 0.7457,
+      "fidelity": 0.9953203874024685,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 3231,
+        "correct_parity": 14914,
+        "wrong_parity": 1855,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 0,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.61495
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 4127,
+      "attempts": 20000,
+      "hits": 14876,
+      "rate": 0.7438,
+      "fidelity": 0.9952964784501543,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 3215,
+        "correct_parity": 14876,
+        "wrong_parity": 1907,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 2,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.5943
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 5279,
+      "attempts": 20000,
+      "hits": 14878,
+      "rate": 0.7439,
+      "fidelity": 0.9953210820158923,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 3240,
+        "correct_parity": 14878,
+        "wrong_parity": 1879,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 3,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.5959
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 205,
+        "exposure": 150,
+        "values": {}
+      },
+      "seed": 6311,
+      "attempts": 20000,
+      "hits": 14880,
+      "rate": 0.744,
+      "fidelity": 0.9953345921441004,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 3209,
+        "correct_parity": 14880,
+        "wrong_parity": 1909,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 2,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.6147
+    }
+  ],
+  "best70": [
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 95,
+        "values": {
+          "camera.magnification": 5,
+          "camera.detuning_mhz": -5
+        }
+      },
+      "seed": 1103,
+      "attempts": 20000,
+      "hits": 17779,
+      "rate": 0.88895,
+      "fidelity": 0.9952982992152912,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 947,
+        "correct_parity": 17779,
+        "wrong_parity": 1271,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 3,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.8285
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 95,
+        "values": {
+          "camera.magnification": 5,
+          "camera.detuning_mhz": -5
+        }
+      },
+      "seed": 2309,
+      "attempts": 20000,
+      "hits": 17894,
+      "rate": 0.8947,
+      "fidelity": 0.9953151822504931,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 882,
+        "correct_parity": 17894,
+        "wrong_parity": 1224,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 0,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.8446
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 95,
+        "values": {
+          "camera.magnification": 5,
+          "camera.detuning_mhz": -5
+        }
+      },
+      "seed": 4127,
+      "attempts": 20000,
+      "hits": 17790,
+      "rate": 0.8895,
+      "fidelity": 0.9952657820182268,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 931,
+        "correct_parity": 17790,
+        "wrong_parity": 1276,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 3,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.824
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 95,
+        "values": {
+          "camera.magnification": 5,
+          "camera.detuning_mhz": -5
+        }
+      },
+      "seed": 5279,
+      "attempts": 20000,
+      "hits": 17826,
+      "rate": 0.8913,
+      "fidelity": 0.9952941684514784,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 919,
+        "correct_parity": 17826,
+        "wrong_parity": 1253,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 2,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.8324
+    },
+    {
+      "params": {
+        "mode": "70S",
+        "cold": true,
+        "camera": true,
+        "move": 80,
+        "exposure": 95,
+        "values": {
+          "camera.magnification": 5,
+          "camera.detuning_mhz": -5
+        }
+      },
+      "seed": 6311,
+      "attempts": 20000,
+      "hits": 17865,
+      "rate": 0.89325,
+      "fidelity": 0.9952956924354323,
+      "counts": {
+        "load_failed": 0,
+        "rearrangement_failed": 0,
+        "transport_loss": 0,
+        "readout_loss": 913,
+        "correct_parity": 17865,
+        "wrong_parity": 1220,
+        "transport_initially_unbound": 0,
+        "gate_leakage": 2,
+        "insufficient_atoms": 0
+      },
+      "grover": 0.84155
+    }
+  ]
+}

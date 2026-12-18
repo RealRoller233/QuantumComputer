@@ -128,8 +128,72 @@ body:has(.big){overflow:hidden}
 <link rel="stylesheet" href="/studio.css">
 <header><nav class="wrap">
 <div class="flex logo"><svg width="36" height="36" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="1.65"><ellipse rx="17" ry="6.5"/><ellipse rx="17" ry="6.5" transform="rotate(60)"/><ellipse rx="17" ry="6.5" transform="rotate(120)"/><circle r="2" fill="white"/></svg>AtomLab<span class="divider">⁸⁷Rb 中性原子仿真</span></div>
+<div class="flex" id="workspaces"><button class="on">实验台</button><button>优化结果</button><button>百原子阵列</button><button>量子纠错</button></div>
 <span id="online">正在连接</span></nav></header>
-<main class="wrap">
+<section id="performance" class="wrap" hidden>
+<div class="row"><h1>参数优化与复验</h1><a href="/performance.json" download>下载汇总 ↓</a></div>
+<p id="method"></p><div id="profiles"></div>
+<div class="foot"><a href="/search.json" download>全部搜索记录 ↓</a><a href="/validation.json" download>独立复验记录 ↓</a></div></section>
+<section id="large" class="wrap" hidden>
+<div class="row"><h1>阵列重排与 GHZ 线路</h1><select id="size" aria-label="储备区与目标区"></select></div>
+<fieldset class="flex" id="arrayParams">
+<label>储备边长 <input id="sideN" type="number" min="2" max="20" required></label>
+<label>目标边长 <input id="targetN" type="number" min="2" max="10" required></label>
+<label>单站装载 % <input id="loadP" type="number" min="0" max="100" step="any" required></label>
+<label>种子 <input id="arraySeed" type="number" min="0" max="2147483647" required></label>
+<button id="resample">重算 1,000 个布局</button><button id="arraySave">导出本组</button>
+</fieldset><small id="arrayStatus" role="status"></small>
+<div class="scaleGrid"><section class="stage">
+<div class="row"><b id="arrayLabel"></b><span id="filled"></span></div>
+<svg id="sites" viewBox="0 0 440 440" role="img" aria-label="青色为目标区原子，蓝色为储备原子"></svg>
+<div class="row"><small>青色 · 目标区原子　蓝色 · 储备原子</small><small id="progressText"></small></div>
+<div class="flex"><button id="routeStart">初始</button><input type="range" id="route" min="0" value="0" aria-label="相邻搬运步数"><button id="routeEnd">排满</button></div></section>
+<div><section class="card panel" id="routing"></section><section class="card panel" id="ghz"></section></div></div>
+</section>
+<section id="qecLab" class="wrap" hidden>
+<div class="row"><h1>表面码 · 量子存储实验</h1><button id="qExport" disabled>导出本组 ↓</button></div>
+<p>同样长的存储时间，用 17、49 或 97 个原子保护一个逻辑比特，比直接保存一个裸比特更可靠吗？</p>
+<fieldset id="qControls" class="flex">
+<label>噪声来源 <select id="qModel">
+<option value="optimized">70S 优化组 · 相机估算</option>
+<option value="camera">70S 原低温组 · 相机估算</option>
+<option value="active">联动实验台 · 当前相机记录</option>
+<option value="cold">5 μK · 仅门通道</option>
+<option value="warm">201.98 μK · 仅门通道</option>
+<option value="stress">人工压力测试 · 1% 退极化</option>
+<option value="ideal">对照 · 无门和空闲噪声</option></select></label>
+<label>纠错轮数 <input id="qRounds" type="number" value="3" min="1" max="15" required></label>
+<label>空闲翻转 Hz <input id="qIdle" type="number" value="40" min="0" max="1000" step="any" required></label>
+<label id="qPeriodField">每轮 μs <input id="qPeriod" type="number" value="20" min="2" max="1000" step="any" required></label>
+<label id="qMeasureField">测量翻转 % <input id="qMeasure" type="number" min="0" max="10" value="0" step="any" required></label>
+<label>每个基底采样 <input id="qShots" type="number" value="100000" min="1000" max="100000" required></label>
+<label>随机种子 <input id="qSeed" type="number" min="0" max="2147483647" value="20261218" required></label>
+<button id="qRun">重新计算</button><button id="qReference">载入本模型参考</button>
+</fieldset>
+<p id="qGuide"></p><div role="status" id="qStatus"></div>
+<div id="qOutput" hidden>
+<div class="card panel"><h2 id="qHeadline"></h2><p id="qSummary"></p><details class="hint" open><summary>这些误差是怎么来的？</summary><div id="qAudit"></div></details>
+<h2>未泄漏条件下的逻辑错误率</h2><div class="qScroll" id="qTable"></div>
+<small>每格为错误次数 / 采样数，下方为 Wilson 95% 区间。区间仅反映解码抽样波动，不含物理模型与标定误差。零次错误仍有统计上限。裸比特用相同时间的空闲噪声和末次测量翻转概率解析计算。</small></div>
+<section class="card panel" id="qRisk"><h2>如果遇到泄漏就放弃本次尝试</h2>
+<div class="qScroll" id="qBudget"></div><p>按每门独立且泄漏可完全识别估算。保留且正确的概率 = 无泄漏概率 × 条件解码正确率。泄漏可能可恢复，此处只评估丢弃策略。未计入装载、运输、成像损失和重试时间。</p></section>
+<details class="hint" id="qRepeat" hidden><summary>换五组随机种子，结论是否稳定？</summary><div class="qScroll" id="qRepeatTable"></div></details>
+<div class="scaleGrid"><section class="stage"><div class="row"><b>纠错阵列</b><span id="qCount"></span></div>
+<svg viewBox="0 0 340 340" id="qDiagram" role="img" aria-label="数据比特与触发的综合征检测器"></svg>
+<div class="flex"><span>● 数据比特</span><span style="color:#59d7c3">◆ 辅助比特</span><span style="color:#ffbb5a">◉ 检测事件</span></div></section>
+<div><section class="card panel"><h2>解码回放</h2>
+<div class="flex"><select id="qDistance" aria-label="码距"><option value="0">d = 3</option><option value="1">d = 5</option><option value="2">d = 7</option></select>
+<select id="qBasis" aria-label="测量基底"><option value="x">X 基</option><option value="z">Z 基</option></select>
+<select id="qCase" aria-label="解码样本"></select></div>
+<div id="qStory"></div>
+<label id="qFrameLabel" for="qFrame"></label><input type="range" min="0" id="qFrame" value="0">
+<small>橙色表示相邻时刻的校验结果不一致，不能据此直接定位出错原子。末次读出也可触发检测事件。</small></section>
+<details class="hint" open><summary>怎样判断纠错有没有用？</summary>
+<p>先看 X 和 Z 两列是否同时低于裸比特。再看考虑泄漏后还有多少次能保留正确结果。再切换噪声模型并载入参考，观察增加码距能否抵消更多门操作引入的错误。</p>
+<p>每轮用辅助比特检查相邻数据比特的奇偶关系。PyMatching 根据检测事件预测逻辑翻转，再用预测值修正测量结果。回放优先选有事件的样本，不能用它估算错误频率。</p>
+<p>70S 线路使用保留热样本的条件 Pauli 通道。假设独立噪声，理想复位及单比特门。测量翻转同时作用于辅助与最终测量。解码未模拟泄漏传播、原子丢失与串扰。此处检验存储，不执行逻辑算法。</p></details></div></div>
+</div></section>
+<main class="wrap" id="bench">
 <div id="connection" role="alert" hidden><span id="problem"></span><button id="retry">重新连接</button></div>
 <div class="row heading">
 <div class="flex"><label for="history">实验记录</label><select id="history"></select><button id="pin">设为对照</button></div>
@@ -138,7 +202,7 @@ body:has(.big){overflow:hidden}
 <summary>第一次用？从这里开始 <span>看参考结果 → 改一个参数 → 运行 → 对比</span></summary>
 <div class="steps">
 <div><b>01　先看一次实验</b><p>在「实验记录」选 201.98 μK · 相机。点播放，看原子怎样被搬运、执行量子门、最后被相机读出。参考数据已算好，无需运行。</p><button data-jump="play">找到播放键</button></div>
-<div><b>02　试试降低温度</b><p>点「设为对照」，再从「实验记录」选 5 μK · 相机。在「实验对比」看给定布局成功率从 51.62% 提高到约 74.5%。</p><button data-jump="pin">找到对照按钮</button></div>
+<div><b>02　试试降低温度</b><p>点「设为对照」，再从「实验记录」选 5 μK · 相机。在「实验对比」看可读且 Z 基偶宇称的尝试占比从 51.62% 提高到约 74.5%。</p><button data-jump="pin">找到对照按钮</button></div>
 <div><b>03　自己算一遍</b><p>在「场景与搬运」把搬运时间从 205 改成 200 μs，保留其他设置。点击顶部「运行仿真」。出现「本地运行」后再看结果。</p><button data-jump="moveN">找到搬运时间</button></div>
 <div><b>04　读懂结果</b><p>先看成功率，再看「尝试结果」里哪一类损失最多。想单独研究搬运时间？运行前把同温度的报告设为对照。</p><button data-jump="metrics">查看结果说明</button></div>
 </div><small>以上练习使用 70S。想调光镊或重复次数，可改选 53S。切换场景或记录会替换未运行的设置，指引按钮只定位。</small>
@@ -153,6 +217,7 @@ body:has(.big){overflow:hidden}
 <p><b>70S</b> 从已装好的阵列开始，适合比较温度和搬运时间。Bell 用来研究两原子纠缠，Grover 用来寻找目标状态 11。</p>
 <p><b>53S</b> 从装载开始，只运行 Bell。可以调激光、光镊、相机和重复次数。两种场景的成功率起点不同。</p>
 <p>灰色模块仍可点开查看限制。单击模块后，在属性面板改数值，按 Tab 或点击空白处确认。</p></details>
+<button id="recommend">应用推荐参数</button>
 <div id="tree"></div>
 <hr><button id="reset">↺ 重置场景参数</button>
 </fieldset></aside>
@@ -206,7 +271,7 @@ body:has(.big){overflow:hidden}
 <section class="card panel" id="sweep" hidden>
 <details class="hint"><summary>怎样一次试多个数值？</summary>
 <p>先选要改变的参数。例如选搬运时间，起点 100、终点 120、步长 10，就会按 100、110、120 μs 各跑一组。其他参数沿用当前设置。</p>
-<p>点「运行扫描」后按顺序计算。停止会保留已完成的组。曲线展示 Bell 成功率，样本少时最高点可能只是随机波动。请及时导出 CSV。</p></details>
+<p>点「运行扫描」后按顺序计算。停止会保留已完成的组。曲线展示可读且 Z 基偶宇称的尝试占比，样本少时最高点可能只是随机波动。请及时导出 CSV。</p></details>
 <fieldset id="scan"><div class="flex scanrow"><select id="axis" aria-label="扫描变量"></select>
 <label>起点 <input type="number" id="lo"></label><label>终点 <input type="number" id="hi"></label>
 <label>步长 <input type="number" id="inc"></label><button id="launch">运行扫描</button></div>
@@ -221,7 +286,7 @@ const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US')
 const names={ce:'201.98 μK · 相机',ce_cold:'5 μK · 相机',thermal:'201.98 μK · 独立',cold:'5 μK · 独立'}
 let presets, current, key, cold=false, camera=true, grover=false, timer, lastRequest=0
 async function api(path,options){
-  const r=await fetch(path,{...options,signal:AbortSignal.timeout(12000)})
+  const r=await fetch(path,{...options,signal:AbortSignal.timeout(['/array','/qec'].includes(path)?35000:12000)})
   if(!r.ok)throw Error(({409:'已有仿真正在运行，请稍后重试。',403:'请从本机地址 http://127.0.0.1:8766/ 重新打开。',422:'报告不完整，请换一条记录或重新运行。'})[r.status]||'请求失败 '+r.status)
   return r.json()
 }
@@ -255,8 +320,10 @@ function change(){
 }
 function label(){
   const p=current.params
-  $('badge').textContent=presets[key]?'参考数据':'本地运行'
+  if(key==='optimized70'){$('badge').textContent='优化参考'}
+  else $('badge').textContent=presets[key]?'参考数据':'本地运行'
   $('source').textContent=p.mode+'  ·  '+(p.values?.['traps.after_cooling_uk']??(p.cold?'5':'201.98'))+' μK  ·  搬运 '+p.move+' μs  ·  '+(p.camera?'曝光 '+p.exposure+' μs':'独立读出')
+  if(key==='optimized70')return note('当前为 5 μK 优化参考回放。优化结果页展示五组独立复验。')
   note(presets[key]?'正在查看仓库参考数据。切换温度或读出可快速对照，也可以重新运行。':'结果已保存到 runs/ui/'+key+'/output/')
 }
 async function show(id){
@@ -283,11 +350,11 @@ function stats(){
   const values=[
     [grover?'标记态概率':'Bell 保真度',grover?a.marked_probability:a.fidelity,'读出前 · 条件于存活且未泄漏'],
     [grover?'可读样本命中率':'可读样本偶宇称',cond?.rate,fmt(cond?.successes||0)+' / '+fmt(cond?.total||0)+' 可读'],
-    [a.given_layout_success?'给定布局成功率':'全过程成功率',all?.rate,fmt(all?.successes||0)+' / '+fmt(a.attempts)+' 尝试']]
+    [grover?'给定布局命中率':(a.given_layout_success?'布局内可读偶宇称':'全程可读偶宇称'),all?.rate,fmt(all?.successes||0)+' / '+fmt(a.attempts)+' 尝试']]
   explainReport(a,cond,all)
   $('numbers').innerHTML=values.map(([label,v,d])=>'<div class="stat"><small>'+label+'</small><b>'+pct(v)+'</b><small class="info">'+d+'</small></div>').join('')
   $('valid').textContent=fmt(cond?.total||0)+' 次可读'
-  $('total').textContent=fmt(a.attempts)+' 次'
+  $('total').textContent=fmt(a.attempts)+' 次'+(current.loading?' · 单站装载 '+current.loading.map(pct).join(' / '):'')
   $('bars').innerHTML=['00','01','10','11'].map(k=>{
     const n=a.observed_z[k]||0
     return '<div class="bar"><span>'+k+'</span><div><i style="width:'+100*n/(cond?.total||1)+'%"></i></div><span>'+fmt(n)+'</span></div>'
@@ -422,6 +489,7 @@ function historyOptions(status){
   presets=status.presets
   const sel=$('history')
   sel.replaceChildren()
+  sel.add(new Option('优化 · 70S · 5 μK · 相机','optimized70'))
   for(const k of Object.keys(presets))sel.add(new Option('参考 · '+names[k],k))
   for(const k of status.runs)sel.add(new Option('本地 · '+k.slice(4,6)+'/'+k.slice(6,8)+' '+k.slice(9,11)+':'+k.slice(11,13)+':'+k.slice(13,15)+(k.length>22?' · #'+(Number(k.slice(-2))+1):''),k))
   if(key)sel.value=key
@@ -556,7 +624,7 @@ async function connect(){
   try{
     const status=await api('/status')
     online();historyOptions(status)
-    if(!current)await show('ce')
+    if(!current)await show('optimized70')
     if(!current){offline();return}
     if(!viewer)start3d()
     if(status.job.state==='running'||watching)await poll()
@@ -567,5 +635,7 @@ async function connect(){
 $('retry').onclick=()=>isFile?location.assign('http://127.0.0.1:8766/'):connect()
 if(isFile)$('retry').textContent='打开本地实验台'
 </script>
+<script src="/qec.js"></script>
+<script src="/performance.js"></script>
 <script src="studio.js"></script>
 </html>

@@ -1,6 +1,8 @@
 # QuantumComputer · ⁸⁷Rb 中性原子量子计算机仿真
 
-光学讨论班的五人协作项目。我们用 Python 追踪 ⁸⁷Rb 原子从装载、光镊搬运、里德伯 CZ 门到相机读出的全过程，用 Blender 展示光路和门区时序。Bell 态和两比特 Grover 线路用于检查各阶段的损失，距离为 3 的表面码用于研究门误差对纠错的影响。
+[参数优化与百原子阵列](docs/atomlab-performance.md) · 工作台默认显示低温 70S 优化参考。可切换到「优化结果」应用复验配置，或进入「百原子阵列」重算重排与 GHZ 线路。
+
+光学讨论班的五人协作项目。我们用 Python 追踪 ⁸⁷Rb 原子从装载、光镊搬运、里德伯 CZ 门到相机读出的全过程，用 Blender 展示光路和门区时序。Bell 态和两比特 Grover 线路用于检查各阶段的损失，[码距为 3、5、7 的表面码存储实验](docs/atomlab-qec.md)用于研究门噪声、读出误差和泄漏对纠错效果的影响。
 
 [AtomLab 图形工作台](ui/README.md) · [整机装配与回放](docs/整机装配说明.md) · [Blender 工程](results/ce-assembly/vacuum_bench.blend) · [双原子实验台](docs/experiment.md) · [阵列重排与线路结果](docs/D-week2-handoff.md)
 

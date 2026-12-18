@@ -1,5 +1,7 @@
 # AtomLab 本地实验台
 
+[参数优化与百原子阵列](../docs/atomlab-performance.md) · 工作台默认显示低温 70S 优化参考。可切换到「优化结果」应用复验配置，或进入「百原子阵列」重算重排与 GHZ 线路。
+
 在项目根目录使用 Python 3.12 虚拟环境。若已安装项目依赖，可以跳过第一行。只查看四组参考结果时，Python 标准库即可启动页面。
 
 ```sh
@@ -39,3 +41,5 @@ python ui/lab.py --port 8766 --open
 仿真仍需物理标定。部分参数组合可能使门距超出能谱表范围，失败时请查看对应的 `run.log`。模型限制和指标定义见[联合仿真说明](../docs/D-week2-handoff.md)。
 
 运行 `python -m unittest discover -s ui -p "test_*.py"` 检查参数校验、配置隔离和参考数据。
+
+[量子纠错实验说明与参考数据复现](../docs/atomlab-qec.md)

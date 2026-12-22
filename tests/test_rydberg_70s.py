@@ -26,16 +26,41 @@ def inputs():
             read(ROOT/"configs/machine/global_rydberg.json"))
 
 
+def assert_nested_close(actual, expected, *, rel=1e-12, abs_tol=1e-12):
+    if isinstance(actual, (float, np.floating)) and isinstance(expected, (float, np.floating)):
+        assert float(actual) == pytest.approx(float(expected), rel=rel, abs=abs_tol)
+        return
+    if isinstance(actual, (int, np.integer)) and not isinstance(actual, bool) and isinstance(expected, int) and not isinstance(expected, bool):
+        assert int(actual) == expected
+        return
+    assert type(actual) is type(expected)
+    if isinstance(actual, dict):
+        assert actual.keys() == expected.keys()
+        for key in actual:
+            assert_nested_close(actual[key], expected[key], rel=rel, abs_tol=abs_tol)
+    elif isinstance(actual, list):
+        assert len(actual) == len(expected)
+        for left, right in zip(actual, expected, strict=True):
+            assert_nested_close(left, right, rel=rel, abs_tol=abs_tol)
+    else:
+        assert actual == expected
+
+
 def test_fit_is_deterministic_and_matches_saved_parameters():
     fit, _, _, _ = fit_candidate(*inputs())
+    repeat, _, _, _ = fit_candidate(*inputs())
+    assert fit == repeat
     saved = read(RESULT/"fit.json")
     assert fit["interaction"] == saved["interaction"]
+    # Least-squares near a ~1e-18 flat minimum can differ by ~1e-7 in detuning across BLAS platforms.
     for key in ("area_rad", "detuning_over_omega", "detuning_rad_s", "duration_s",
                 "total_duration_s", "phase_jump_rad"):
-        assert fit["pulse"][key] == pytest.approx(saved["pulse"][key], rel=1e-12, abs=1e-12)
+        assert fit["pulse"][key] == pytest.approx(saved["pulse"][key], rel=1e-6, abs=1e-9)
     assert fit["pulse"]["local_phase_correction_rad"] == pytest.approx(
-        saved["pulse"]["local_phase_correction_rad"], abs=1e-12)
+        saved["pulse"]["local_phase_correction_rad"], rel=1e-6, abs=1e-6)
     assert fit["optimizer"]["cost"] < 1e-15
+    block = propagate_candidate(fit)[np.ix_(LOGICAL, LOGICAL)]
+    assert np.max(np.abs(block - np.diag([1., 1., 1., -1.]))) < 2e-9
 
 
 def test_candidate_matches_independent_dimensionful_expm():
@@ -77,7 +102,7 @@ def test_logical_block_and_leakage_channel_acceptance():
 def test_regenerated_records_match_saved_candidate():
     fit = read(RESULT/"fit.json")
     for name, record in zip(("rydberg_gate", "gate_channel", "error_budget"), candidate_records(fit)):
-        assert record == read(RESULT/(name+".json"))
+        assert_nested_close(record, read(RESULT/(name+".json")), rel=1e-12, abs_tol=1e-12)
 
 
 def thermal_from_packet(fit):
@@ -116,17 +141,17 @@ def test_thermal_handoff_matches_saved_results(tmp_path):
     fit = read(RESULT/"fit.json")
     result = thermal_from_packet(fit)
     summary = result["summary"]
-    assert summary == read(THERMAL_RESULT/"thermal_gate.json")
-    assert result["physics"] == read(THERMAL_RESULT/"rydberg_gate.json")
-    assert result["channel"] == read(THERMAL_RESULT/"gate_channel.json")
-    assert result["budget"] == read(THERMAL_RESULT/"error_budget.json")
+    assert_nested_close(summary, read(THERMAL_RESULT/"thermal_gate.json"), rel=1e-12, abs_tol=1e-12)
+    assert_nested_close(result["physics"], read(THERMAL_RESULT/"rydberg_gate.json"), rel=1e-12, abs_tol=1e-12)
+    assert_nested_close(result["channel"], read(THERMAL_RESULT/"gate_channel.json"), rel=1e-12, abs_tol=1e-12)
+    assert_nested_close(result["budget"], read(THERMAL_RESULT/"error_budget.json"), rel=1e-12, abs_tol=1e-12)
     assert (summary["thermal_pairs"], summary["initially_bound_pairs"], summary["retained_pairs"],
             summary["initially_unbound_pairs"], summary["transport_loss_pairs"]) == (512, 487, 482, 25, 5)
     assert summary["channel_completeness_max_error"] < 1e-12
     assert summary["nominal_regression_max_error"] < 1e-12
 
     with np.load(THERMAL_RESULT/"thermal_channels.npz", allow_pickle=False) as saved:
-        assert np.array_equal(result["channels"], saved["kraus"])
+        np.testing.assert_allclose(result["channels"], saved["kraus"], rtol=1e-12, atol=1e-12)
         assert np.array_equal(result["draw_indices"], saved["draw_indices"])
     completeness = result["channels"].conj().transpose(0, 2, 1)@result["channels"]
     assert completeness == pytest.approx(np.broadcast_to(np.eye(4), (482, 4, 4)), abs=1e-12)
@@ -136,10 +161,17 @@ def test_thermal_handoff_matches_saved_results(tmp_path):
     assert result["draw_indices"].tolist() == retained
 
     write_draws(tmp_path/"thermal_by_draw.csv", result["rows"])
-    assert (tmp_path/"thermal_by_draw.csv").read_bytes() == (THERMAL_RESULT/"thermal_by_draw.csv").read_bytes()
+    regenerated_rows = read_rows(tmp_path/"thermal_by_draw.csv")
     saved_rows = read_rows(THERMAL_RESULT/"thermal_by_draw.csv")
+    assert len(regenerated_rows) == len(saved_rows)
+    for got, exp in zip(regenerated_rows, saved_rows, strict=True):
+        assert got.keys() == exp.keys()
+        assert int(got["draw_id"]) == int(exp["draw_id"])
+        for col in got:
+            if col != "draw_id":
+                assert float(got[col]) == pytest.approx(float(exp[col]), rel=1e-12, abs=1e-12)
     for key, value in summary["metrics"].items():
-        assert np.mean([float(row[key]) for row in saved_rows]) == pytest.approx(value, abs=1e-15)
+        assert np.mean([float(row[key]) for row in saved_rows]) == pytest.approx(value, rel=1e-12, abs=1e-12)
 
     first = result["rows"][0]
     pulse = fit["pulse"]

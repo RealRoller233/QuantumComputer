@@ -3,6 +3,7 @@
 import hashlib
 import math
 import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,7 @@ from ..l3_rearrangement.transport import evaluate_transport
 from .bell_replay import LOGICAL_ROWS, make_channels, read_channels
 
 
-def map_and_decode(root, reference, channels, event):
+def map_and_decode(root, reference, channels, event, validate=False):
     directory = root / "L4"
     physics = read(directory / "rydberg_gate.json")
     if "candidate" in reference and not reference.get("thermal_70s"):
@@ -43,6 +44,7 @@ def map_and_decode(root, reference, channels, event):
     gate["terms"] = [{k: item[k] for k in ("label", "channel", "status", "probability")}
                      for item in budget["terms"]]
     write(directory / "gate.json", gate)
+    check("mapping", mapping)
     write(directory / "mapping.json", mapping)
     record = read(directory / "gate_channel.json")
     record["qec_status"] = mapping["status"]
@@ -52,6 +54,14 @@ def map_and_decode(root, reference, channels, event):
     noise = {"pauli2": read(directory / "mapping.json")["cx_pauli_channel_2"]}
     comparison = compare(output, reference["physics"], reference["machine"], reference["precision"], noise)
     write(output / "comparison.json", comparison)
+    if validate:
+        zero = root / "validation"
+        zero.mkdir(exist_ok=True)
+        idle_zero = dict(reference["physics"], idle_flip_rate_hz=0)
+        ideal = compare(zero, idle_zero, reference["machine"], reference["precision"], {"pauli2": [0.] * 15})
+        if any(r["errors"] for b in ideal["bases"].values() for r in b.values()):
+            raise ValueError("zero noise validation failed")
+        write(zero / "zero_noise.json", ideal)
     return mapping, comparison
 
 
@@ -119,6 +129,7 @@ def save_inputs(root, config):
         raise ValueError("choose strategy or legacy allow_detours")
     if "frames" in options and options.get("device") != "SLM":
         raise ValueError("frames requires SLM")
+    check("d_bell", options)
     inputs = root / "inputs"
     reference = load(config.parent / options["reference"])
     for name, record in reference.items():
@@ -131,6 +142,7 @@ def save_inputs(root, config):
     else:
         occupancy.write_bytes(source.read_bytes())
     transport = read(config.parent / options["transport"])
+    check("d_transport", transport)
     if "thermal_70s" in options:
         from .d_thermal import snapshot
         if "nominal_70s" in options:
@@ -288,7 +300,7 @@ def run(root, config, validate):
                 raise ValueError("L3 and L4 distances disagree")
             if list(channels) != np.flatnonzero(masks["retained"].all(axis=1)).tolist():
                 raise ValueError("retained channel order mismatch")
-            mapping, comparison = map_and_decode(root, reference, channels, gate_event)
+            mapping, comparison = map_and_decode(root, reference, channels, gate_event, validate=validate)
         block = (np.stack([channel[LOGICAL_ROWS] for channel in channels.values()])
                  if channels else np.empty((0, 4, 4), dtype=complex))
         status = "completed" if gate_event else "skipped_no_retained_pair"
@@ -378,13 +390,18 @@ def run(root, config, validate):
 
 
 def execute(config, out, validate=False):
+    from ...runner import atomic_publish, write_run_metadata
+
     out = Path(out)
     if out.exists():
         raise FileExistsError(f"choose a fresh run directory: {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
+    start = time.monotonic()
     with tempfile.TemporaryDirectory(dir=out.parent) as temporary:
         root = Path(temporary) / "run"
         report = run(root, config, validate)
         write(root / "report.json", report)
-        root.rename(out)
+        seed = read(root / "inputs" / "reference" / "precision.json")["seed"]
+        write_run_metadata(root, start, seed)
+        atomic_publish(root, out)
     return report

@@ -68,8 +68,8 @@ def magnetic_field(points, coils, segments):
     return field
 
 
-def evaluate(root, geometry, arrival, gate):
-    outputs = root/"L1"
+def evaluate(root, geometry, arrival, gate, subdir="L1"):
+    outputs = root/subdir
     if "table" in geometry:
         bench = validate_table(geometry)
         write(outputs/"bench_dimensions.json",bench)

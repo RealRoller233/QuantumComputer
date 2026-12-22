@@ -259,6 +259,13 @@ function label(){
   $('source').textContent=p.mode+'  ·  '+(p.values?.['traps.after_cooling_uk']??(p.cold?'5':'201.98'))+' μK  ·  搬运 '+p.move+' μs  ·  '+(p.camera?'曝光 '+p.exposure+' μs':'独立读出')
   note(presets[key]?'正在查看仓库参考数据。切换温度或读出可快速对照，也可以重新运行。':'结果已保存到 runs/ui/'+key+'/output/')
 }
+function updateCameraLink(){
+  if(!current)return
+  const has=grover?current.groverCamera:current.camera
+  $('camera').hidden=!has
+  $('camera').href=grover?'/camera/'+key+'/grover':'/camera/'+key
+  $('camera').textContent=grover?'查看 Grover 相机帧 ↗':'查看相机帧 ↗'
+}
 async function show(id){
   stop()
   const request=++lastRequest
@@ -269,7 +276,7 @@ async function show(id){
     $('history').value=id
     if(!data.grover)grover=false
     $('alg').hidden=!data.grover
-    $('camera').hidden=!data.camera;$('camera').href='/camera/'+id
+    updateCameraLink()
     $('download').href='/report/'+id
     $('download').download='report-'+id+'.json'
     $('scene').textContent=data.sites?'阵列搬运':'双原子搬运'
@@ -305,7 +312,7 @@ function stats(){
 }
 const events=()=>grover?current.groverEvents:current.events
 function render(){
-  stop();select('alg',+grover);stats()
+  stop();select('alg',+grover);updateCameraLink();stats()
   analysis()
   viewer?.load(current,events())
   configureSteps()

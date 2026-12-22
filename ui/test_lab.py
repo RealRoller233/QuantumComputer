@@ -116,3 +116,52 @@ class LabTest(unittest.TestCase):
             simulate.assert_called_once_with("a", {})
             self.assertEqual(lab.job["completed"], ["a"])
             self.assertEqual(lab.job["state"], "cancelled")
+
+    def test_result_reads_run_local_sites_and_grover_camera(self):
+        import shutil
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            shutil.copytree(lab.REFERENCE / "d_handoff/ce", out)
+            (out / "L2").mkdir(exist_ok=True)
+            (out / "L2/occupancy_initial.csv").write_text(
+                "site_id,x_um,y_um,z_um,occupied,atom_id\nR00,0,0,0,1,custom_A0000\n",
+                encoding="utf-8",
+            )
+            (out / "camera.html").write_text("<html>bell</html>", encoding="utf-8")
+            (out / "grover_camera.html").write_text("<html>grover</html>", encoding="utf-8")
+            data = lab.result(out, lab.PRESETS["ce"])
+            self.assertTrue(data["camera"])
+            self.assertTrue(data["groverCamera"])
+            self.assertEqual(len(data["sites"]), 1)
+            self.assertEqual(data["sites"][0]["atom_id"], "custom_A0000")
+
+    def test_http_query_string_and_grover_camera_route(self):
+        import threading
+        import urllib.request
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = Path(tmp) / "runs"
+            run_dir = runs / "20261222-120000-abcdef"
+            (run_dir / "output").mkdir(parents=True)
+            (run_dir / "ready").touch()
+            (run_dir / "params.json").write_text(json.dumps(lab.PRESETS["ce"]), encoding="utf-8")
+            (run_dir / "output/camera.html").write_text("BELL_CAM", encoding="utf-8")
+            (run_dir / "output/grover_camera.html").write_text("GROVER_CAM", encoding="utf-8")
+            with patch.object(lab, "RUNS", runs):
+                server = lab.ThreadingHTTPServer(("127.0.0.1", 0), lab.Handler)
+                port = server.server_port
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/studio.js?v=123") as resp:
+                        self.assertEqual(resp.status, 200)
+                        self.assertIn("text/javascript", resp.headers["Content-Type"])
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/camera/20261222-120000-abcdef") as resp:
+                        self.assertEqual(resp.read().decode("utf-8"), "BELL_CAM")
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/camera/20261222-120000-abcdef/grover") as resp:
+                        self.assertEqual(resp.read().decode("utf-8"), "GROVER_CAM")
+                finally:
+                    server.shutdown()
+                    server.server_close()

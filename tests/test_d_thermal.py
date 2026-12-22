@@ -91,8 +91,8 @@ class ThermalIntegration(unittest.TestCase):
                 self.assertEqual(sum(report[name]["terminal_counts"].values()), report[name]["attempts"])
             self.assertTrue((root/"L1/ce/calculated_fields.json").is_file())
             self.assertFalse((root/"ce").exists())
-            bell_cam = np.load(root/"L5/camera.npz")
-            grover_cam = np.load(root/"L5/grover/camera.npz")
-            self.assertFalse(np.array_equal(bell_cam["examples_adu"], grover_cam["examples_adu"]))
+            with (np.load(root/"L5/camera.npz") as bell_cam,
+                  np.load(root/"L5/grover/camera.npz") as grover_cam):
+                self.assertFalse(np.array_equal(bell_cam["examples_adu"], grover_cam["examples_adu"]))
             replay = execute(root/"inputs/bundle.json", Path(tmp)/"replay", True)
             self.assertEqual(report, replay)

@@ -185,6 +185,9 @@ def measure(root, data, schedule, p, logical_block=None, transport_draws=None, p
                 logical_survival=physics["logical_survival"] if physics else None,
                 fidelity=physics["fidelity"] if physics else None,
                 xx=physics["xx"] if physics else None,
+                thermal_sampling_denominator=(
+                    "initially_bound_pairs_only" if transport_draws is not None else "parametric_survival"
+                ),
                 success_definition="both atoms retained and observed Z parity even")
 
 

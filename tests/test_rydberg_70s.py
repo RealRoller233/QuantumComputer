@@ -26,24 +26,25 @@ def inputs():
             read(ROOT/"configs/machine/global_rydberg.json"))
 
 
-def assert_nested_close(actual, expected, *, rel=1e-12, abs_tol=1e-12):
+def assert_nested_close(actual, expected, *, path="snapshot", rel=1e-12, abs_tol=1e-12):
     if isinstance(actual, (float, np.floating)) and isinstance(expected, (float, np.floating)):
-        assert float(actual) == pytest.approx(float(expected), rel=rel, abs=abs_tol)
+        assert float(actual) == pytest.approx(float(expected), rel=rel, abs=abs_tol), path
         return
     if isinstance(actual, (int, np.integer)) and not isinstance(actual, bool) and isinstance(expected, int) and not isinstance(expected, bool):
-        assert int(actual) == expected
+        assert int(actual) == expected, path
         return
-    assert type(actual) is type(expected)
+    assert type(actual) is type(expected), path
     if isinstance(actual, dict):
-        assert actual.keys() == expected.keys()
+        assert actual.keys() == expected.keys(), path
         for key in actual:
-            assert_nested_close(actual[key], expected[key], rel=rel, abs_tol=abs_tol)
+            assert_nested_close(actual[key], expected[key], path=f"{path}.{key}",
+                                rel=rel, abs_tol=abs_tol)
     elif isinstance(actual, list):
-        assert len(actual) == len(expected)
-        for left, right in zip(actual, expected, strict=True):
-            assert_nested_close(left, right, rel=rel, abs_tol=abs_tol)
+        assert len(actual) == len(expected), path
+        for index, (left, right) in enumerate(zip(actual, expected, strict=True)):
+            assert_nested_close(left, right, path=f"{path}[{index}]", rel=rel, abs_tol=abs_tol)
     else:
-        assert actual == expected
+        assert actual == expected, path
 
 
 def test_fit_is_deterministic_and_matches_saved_parameters():
@@ -102,7 +103,7 @@ def test_logical_block_and_leakage_channel_acceptance():
 def test_regenerated_records_match_saved_candidate():
     fit = read(RESULT/"fit.json")
     for name, record in zip(("rydberg_gate", "gate_channel", "error_budget"), candidate_records(fit)):
-        assert_nested_close(record, read(RESULT/(name+".json")), rel=1e-12, abs_tol=1e-12)
+        assert_nested_close(record, read(RESULT/(name+".json")), path=name)
 
 
 def thermal_from_packet(fit):
@@ -141,10 +142,10 @@ def test_thermal_handoff_matches_saved_results(tmp_path):
     fit = read(RESULT/"fit.json")
     result = thermal_from_packet(fit)
     summary = result["summary"]
-    assert_nested_close(summary, read(THERMAL_RESULT/"thermal_gate.json"), rel=1e-12, abs_tol=1e-12)
-    assert_nested_close(result["physics"], read(THERMAL_RESULT/"rydberg_gate.json"), rel=1e-12, abs_tol=1e-12)
-    assert_nested_close(result["channel"], read(THERMAL_RESULT/"gate_channel.json"), rel=1e-12, abs_tol=1e-12)
-    assert_nested_close(result["budget"], read(THERMAL_RESULT/"error_budget.json"), rel=1e-12, abs_tol=1e-12)
+    assert_nested_close(summary, read(THERMAL_RESULT/"thermal_gate.json"), path="thermal.thermal_gate")
+    assert_nested_close(result["physics"], read(THERMAL_RESULT/"rydberg_gate.json"), path="thermal.rydberg_gate")
+    assert_nested_close(result["channel"], read(THERMAL_RESULT/"gate_channel.json"), path="thermal.gate_channel")
+    assert_nested_close(result["budget"], read(THERMAL_RESULT/"error_budget.json"), path="thermal.error_budget")
     assert (summary["thermal_pairs"], summary["initially_bound_pairs"], summary["retained_pairs"],
             summary["initially_unbound_pairs"], summary["transport_loss_pairs"]) == (512, 487, 482, 25, 5)
     assert summary["channel_completeness_max_error"] < 1e-12
@@ -164,12 +165,13 @@ def test_thermal_handoff_matches_saved_results(tmp_path):
     regenerated_rows = read_rows(tmp_path/"thermal_by_draw.csv")
     saved_rows = read_rows(THERMAL_RESULT/"thermal_by_draw.csv")
     assert len(regenerated_rows) == len(saved_rows)
-    for got, exp in zip(regenerated_rows, saved_rows, strict=True):
-        assert got.keys() == exp.keys()
-        assert int(got["draw_id"]) == int(exp["draw_id"])
+    for row_index, (got, exp) in enumerate(zip(regenerated_rows, saved_rows, strict=True)):
+        assert got.keys() == exp.keys(), f"thermal_by_draw[{row_index}]"
+        assert int(got["draw_id"]) == int(exp["draw_id"]), f"thermal_by_draw[{row_index}].draw_id"
         for col in got:
             if col != "draw_id":
-                assert float(got[col]) == pytest.approx(float(exp[col]), rel=1e-12, abs=1e-12)
+                assert_nested_close(float(got[col]), float(exp[col]),
+                                    path=f"thermal_by_draw[{row_index}].{col}")
     for key, value in summary["metrics"].items():
         assert np.mean([float(row[key]) for row in saved_rows]) == pytest.approx(value, rel=1e-12, abs=1e-12)
 

@@ -4,6 +4,8 @@
 
 [AtomLab 图形工作台](ui/README.md) · [整机装配与回放](docs/整机装配说明.md) · [Blender 工程](results/ce-assembly/vacuum_bench.blend) · [双原子实验台](docs/experiment.md) · [阵列重排与线路结果](docs/D-week2-handoff.md)
 
+[课程仿真阶段审计、指标总表和复现入口](docs/final-draft-audit.md)
+
 ![双原子虚拟实验台总装，展示铷源、真空传输、科学腔和控制光路](results/ce-assembly/vacuum_bench.png)
 
 ## 如何读懂 Bell 仿真结果

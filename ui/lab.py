@@ -133,8 +133,10 @@ def simulate(key, p):
                 if proc.returncode:
                     raise subprocess.CalledProcessError(proc.returncode, args)
         run("-m", "neutral_atom", "validate", "--config", config, "--out", str(out))
-        if p["mode"] == "53S" and (out / "L5/camera.npz").exists():
+        if (out / "L5/camera.npz").exists():
             run("scripts/camera_viewer.py", str(out))
+        if (out / "L5/grover/camera.npz").exists():
+            run("scripts/camera_viewer.py", str(out), "--circuit", "grover")
     result(out, p)
     (work / "ready").touch()
 
@@ -143,7 +145,8 @@ def result(out, p):
     if not report.get("bell"):
         raise ValueError("本次仿真没有生成 Bell 数据，请调整搬运时间后重试")
     data = dict(params=p, bell=report["bell"], grover=report.get("grover"),
-                events=read(out / "control_table.json"), camera=(out / "camera.html").is_file())
+                events=read(out / "control_table.json"), camera=(out / "camera.html").is_file(),
+                groverCamera=(out / "grover_camera.html").is_file())
     trace = out / "L5/bell_state.json"
     if trace.is_file():
         data["populations"] = {}
@@ -153,7 +156,9 @@ def result(out, p):
             if total > 0:
                 data["populations"][item["event_id"]] = [v / total for v in diag]
     if p["mode"] == "70S":
-        table = REFERENCE / "l2_preparation/representative_inputs/baseline_sufficient/occupancy_initial.csv"
+        table = out / "L2/occupancy_initial.csv"
+        if not table.is_file():
+            table = REFERENCE / "l2_preparation/representative_inputs/baseline_sufficient/occupancy_initial.csv"
         with table.open(encoding="utf-8-sig") as f:
             data["sites"] = list(csv.DictReader(f))
         data["groverEvents"] = read(out / "grover_control_table.json")
@@ -191,23 +196,26 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():
             return self.send_error(403)
-        if self.path.split("?")[0] in ("/", "/index.html"):
+        path = self.path.split("?")[0]
+        if path in ("/", "/index.html"):
             return self.send((UI / "index.html").read_bytes(), "text/html")
-        if self.path in ("/viewer.js", "/studio.js", "/vendor/OrbitControls.js", "/vendor/three.module.min.js",
-                         "/vendor/three.core.min.js"):
-            return self.send((UI / self.path[1:]).read_bytes(), "text/javascript")
-        if self.path == "/studio.css":
+        if path in ("/viewer.js", "/studio.js", "/vendor/OrbitControls.js", "/vendor/three.module.min.js",
+                    "/vendor/three.core.min.js"):
+            return self.send((UI / path[1:]).read_bytes(), "text/javascript")
+        if path == "/studio.css":
             return self.send((UI / "studio.css").read_bytes(), "text/css")
-        if self.path == "/bench.json":
+        if path == "/bench.json":
             return self.send((UI / "bench.json.gz").read_bytes(), compressed=True)
-        if self.path == "/status":
+        if path == "/status":
             runs = sorted((f.parent.name for f in RUNS.glob("*/ready")), reverse=True)
             with LOCK:
                 state = dict(job)
             return self.send(dict(job=state, runs=runs, presets=PRESETS, fields=controls.FIELDS, version="studio-2"))
-        match = re.fullmatch(r"/(result|report|camera)/([a-z0-9_-]+)", self.path)
+        match = re.fullmatch(r"/(result|report|camera)/([a-z0-9_-]+)(?:/(grover))?", path)
         if match:
-            kind, key = match.groups()
+            kind, key, sub = match.groups()
+            if sub and kind != "camera":
+                return self.send_error(404)
             if key in PRESETS:
                 out, p = REFERENCE / "d_handoff" / key, PRESETS[key]
             elif (RUNS / key / "ready").is_file():
@@ -221,8 +229,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_error(422, "Run data missing or invalid")
             if kind == "report":
                 return self.send(read(out / "report.json"))
-            if (out / "camera.html").is_file():
-                return self.send((out / "camera.html").read_bytes(), "text/html")
+            cam_file = out / ("grover_camera.html" if sub == "grover" else "camera.html")
+            if cam_file.is_file():
+                return self.send(cam_file.read_bytes(), "text/html")
         self.send_error(404)
 
     def do_POST(self):

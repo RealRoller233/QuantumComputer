@@ -53,3 +53,16 @@ Desktop.ini
 .env
 .env.*
 !.env.example
+
+# 本地 AI / Antigravity (agy) 协作配置与缓存（仅本机使用，不入库）
+AGENTS.md
+AGENTS.local.md
+CLAUDE.md
+GEMINI.md
+.agent/
+.agents/
+.antigravity/
+.gemini/
+.claude/
+.cursor/
+.codex/

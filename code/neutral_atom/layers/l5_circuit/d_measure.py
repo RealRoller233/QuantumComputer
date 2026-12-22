@@ -94,9 +94,10 @@ def measure(root, data, schedule, p, logical_block=None, transport_draws=None, *
                 else:
                     read_draw = rng.random(2) if draw_values is None else draw_values[4:6]
                     if camera is not None:
+                        u = rng.random() if draw_values is None else draw_values[6]
                         cumulative = weights.cumsum()
                         cumulative[-1] = 1.
-                        truth = format(int(np.searchsorted(cumulative, draw_values[6], side="right")), "02b")
+                        truth = format(int(np.searchsorted(cumulative, u, side="right")), "02b")
                         keep = np.array([pair[int(bit)] for pair,bit in zip(camera.retention,truth,strict=True)])
                         readable = read_draw < config["readout_survival_per_atom"] * keep
                     else:
@@ -145,6 +146,10 @@ def measure(root, data, schedule, p, logical_block=None, transport_draws=None, *
                 full_success=success_interval(correct,n),
                 conditional_success=success_interval(correct,valid) if valid else None,
                 logical_survival=physics["logical_survival"] if physics else None,
+                thermal_sampling_denominator=(
+                    "all_thermal_draws_with_unbound_terminal"
+                    if transport_draws is not None else "parametric_survival"
+                ),
                 success_definition="both atoms retained and observed Z parity even")
     if grover:
         return dict(result, marked_probability=physics["probabilities"][3] if physics and physics["logical_survival"] else None,

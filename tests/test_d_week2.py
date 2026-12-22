@@ -89,6 +89,34 @@ class TestWeekTwo(unittest.TestCase):
             self.assertEqual(geometry_failed["terminal_counts"]["rearrangement_failed"], 60)
             self.assertIsNone(geometry_failed["conditional_success"])
 
+    def test_measure_camera_without_transport_draws(self):
+        class StubCamera:
+            retention = [[1., 1.], [1., 1.]]
+
+            def __init__(self):
+                self.report = {}
+                self.saved = False
+
+            def observe(self, _attempt, state):
+                return state
+
+            def save(self, _out):
+                self.saved = True
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = {"bell": {"load_per_atom": 1., "transport_survival_per_atom": 1.,
+                             "readout_survival_per_atom": 1., "readout_flip_per_atom": 0.},
+                    "gate": {"atom_ids": ["a", "b"]},
+                    "arrival": {"success": True}, "precision": {"shots": 20, "seed": 7}}
+            handoff = {"sample_time_s": 0.00005, "atom_ids": ["a", "b"], "schedule": []}
+            schedule = control_table(reference_schedule(), ["a", "b"], handoff)
+            cam = StubCamera()
+            report = measure(root, data, schedule, 0., None, None, source_atom_ids=["a", "b"], camera=cam)
+            self.assertTrue(cam.saved)
+            self.assertEqual(report["terminal_counts"]["correct_parity"], 20)
+            self.assertEqual(report["conditional_success"]["rate"], 1.)
+
 
 if __name__ == "__main__":
     unittest.main()

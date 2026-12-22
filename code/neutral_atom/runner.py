@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from math import dist
 from pathlib import Path
 import os
@@ -83,6 +83,46 @@ def map_noise(gate):
 def occupancy(path, atoms):
     fields = ["atom_id","x_m","y_m","z_m"]
     table(path, fields, [dict(zip(fields, [a["atom_id"], *a["xyz_m"]])) for a in atoms])
+
+
+def write_run_metadata(root, start, seed):
+    def git(*args):
+        cmd = subprocess.run(["git", *args], capture_output=True, text=True)
+        return cmd.stdout.strip() if cmd.returncode == 0 else None
+
+    def pkg_version(name):
+        try:
+            return version(name)
+        except PackageNotFoundError:
+            return None
+
+    status = git("status", "--porcelain")
+    deps = {k: pkg_version(k) for k in [
+        "stim", "pymatching", "numpy", "matplotlib", "jsonschema", "scipy",
+        "ARC-Alkali-Rydberg-Calculator",
+    ]}
+    write(root / "run.json", dict(
+        commit=git("rev-parse", "HEAD"),
+        dirty=bool(status) if status is not None else None,
+        finished_utc=datetime.now(timezone.utc).isoformat(),
+        elapsed_s=time.monotonic() - start,
+        platform=platform.platform(),
+        python=platform.python_version(),
+        seed=seed,
+        dependencies=deps,
+    ))
+
+
+def atomic_publish(root, out):
+    # Windows scanners can briefly hold newly written run directories open.
+    for attempt in range(20):
+        try:
+            root.rename(out)
+            break
+        except PermissionError:
+            if os.name != "nt" or attempt == 19:
+                raise
+            time.sleep(0.05)
 
 
 def execute(config, out, validate=False):
@@ -322,25 +362,8 @@ def execute(config, out, validate=False):
         write(root/"report.json", report)
         if data["output"]["plot"]:
             render(root)
-        def git(*args):
-            cmd = subprocess.run(["git",*args],capture_output=True,text=True)
-            return cmd.stdout.strip() if cmd.returncode == 0 else None
-        status = git("status","--porcelain")
-        write(root/"run.json", dict(commit=git("rev-parse","HEAD"),
-              dirty=bool(status) if status is not None else None,
-              finished_utc=datetime.now(timezone.utc).isoformat(),
-              elapsed_s=time.monotonic()-start,platform=platform.platform(),
-              python=platform.python_version(), seed=data["precision"]["seed"],
-              dependencies={k:version(k) for k in ["stim","pymatching","numpy","matplotlib","jsonschema","scipy"]}))
-        # Windows scanners can briefly hold newly written run directories open.
-        for attempt in range(20):
-            try:
-                root.rename(out)
-                break
-            except PermissionError:
-                if os.name != "nt" or attempt == 19:
-                    raise
-                time.sleep(0.05)
+        write_run_metadata(root, start, data["precision"]["seed"])
+        atomic_publish(root, out)
     return report
 
 

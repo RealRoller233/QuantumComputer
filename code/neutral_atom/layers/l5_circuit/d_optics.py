@@ -51,7 +51,7 @@ def optical_run(root, data, physical, transport, handoff, draws, schedules, seed
     ids = handoff["atom_ids"]
     offset = np.array(read(root/"L4/gate_channel.json")["reference_position_offset_m"])
     geometry = data["geometry"]
-    fields = evaluate(root/"ce", geometry, arrival, gate)
+    fields = evaluate(root, geometry, arrival, gate, subdir="L1/ce")
     relay = data["optics"]["relay"]
     # Preserve C's fixed RF commands. Do not re-aim at the realized thermal positions.
     relay["offsets_hz"] = {i: relay["offsets_hz"][j] for i,j in zip(ids, data["gate"]["atom_ids"], strict=True)}
@@ -91,6 +91,8 @@ def optical_run(root, data, physical, transport, handoff, draws, schedules, seed
         np.savez_compressed(directory/"raman_thermal.npz", draw_indices=draws, atom_ids=ids,
                             event_ids=list(angles), xyz_m=np.stack([v[0] for v in sampled.values()]),
                             angle_rad=np.stack(list(angles.values())))
-        camera = Camera(cfg, geometry, fields, ids, seed, depths, physical["temperature_k"])
+        # Keep Bell camera seed backwards-compatible; derive an independent deterministic seed for Grover.
+        camera_seed = seed if name == "bell" else int(np.random.SeedSequence([seed, 2]).generate_state(1)[0])
+        camera = Camera(cfg, geometry, fields, ids, camera_seed, depths, physical["temperature_k"])
         results.append(dict(pulses=raman_operators(optics, ids, angles), camera=camera))
     return results

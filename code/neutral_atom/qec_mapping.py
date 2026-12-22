@@ -97,3 +97,136 @@ def build_mapping(event_ref, nominal, thermal, budget):
                 analytic_checks=checks,full_channel_mapped=False,
                 full_process_qec_status="pending_loss_aware_channel_and_unknown_dissipation",
                 integration_review="B implementation using E's Stim/PyMatching foundation; E human sign-off not recorded")
+
+
+def raman_single_qubit_error(optics_record=None, raman_npz=None):
+    """Estimate mean 1Q Y-rotation error p_Y = <sin^2((theta - pi/2)/2)> on H targets."""
+    if optics_record is None:
+        return dict(probability=0.0, mean_abs_angle_error_rad=0.0, events_used=0,
+                    source="not_provided", status="not_provided")
+    events = [e for e in optics_record.get("events", []) if e.get("kind") == "h"]
+    if not events:
+        return dict(probability=0.0, mean_abs_angle_error_rad=0.0, events_used=0,
+                    source="no_h_events", status="not_provided")
+    target_deltas = []
+    source = "nominal_optical_schedule"
+    if raman_npz is not None:
+        event_ids = list(raman_npz["event_ids"])
+        atom_ids = list(raman_npz["atom_ids"])
+        angles = np.asarray(raman_npz["angle_rad"], dtype=float)
+        by_event = {str(eid): idx for idx, eid in enumerate(event_ids)}
+        atom_slot = {str(aid): idx for idx, aid in enumerate(atom_ids)}
+        for event in events:
+            eid = event["event_id"]
+            target = event["atom_ids"][0]
+            if eid in by_event and target in atom_slot:
+                target_deltas.append(angles[by_event[eid], :, atom_slot[target]] - np.pi / 2)
+        if target_deltas:
+            source = "thermal_raman_ensemble"
+    if not target_deltas:
+        for event in events:
+            target = event["atom_ids"][0]
+            site = event.get("sites", {}).get(target)
+            if site and "angle_rad" in site:
+                target_deltas.append(np.array([float(site["angle_rad"]) - np.pi / 2]))
+    if not target_deltas:
+        return dict(probability=0.0, mean_abs_angle_error_rad=0.0, events_used=0,
+                    source="missing_site_angles", status="not_provided")
+    deltas = np.concatenate(target_deltas)
+    prob = float(np.mean(np.sin(deltas / 2.0) ** 2))
+    return dict(
+        probability=float(np.clip(prob, 0.0, 1.0)),
+        mean_abs_angle_error_rad=float(np.mean(np.abs(deltas))),
+        events_used=len(target_deltas),
+        source=source,
+        status="modelled_pauli_twirl_y_error",
+    )
+
+
+def camera_readout_flip_rate(camera_report=None):
+    """Compute marginal per-qubit bit-flip rate from a 4x4 camera calibration matrix."""
+    if camera_report is None or "calibration_counts" not in camera_report:
+        return dict(probability=0.0, total_calibration_frames=0, conditional_on_retained=True,
+                    source="not_provided", status="not_provided")
+    counts = np.asarray(camera_report["calibration_counts"], dtype=float)
+    if counts.shape != (4, 4) or np.any(counts < 0) or counts.sum() <= 0:
+        raise ValueError("invalid 4x4 camera calibration_counts matrix")
+    hamming = np.array([[bin(i ^ j).count("1") for j in range(4)] for i in range(4)], dtype=float)
+    total = float(counts.sum())
+    bit_flips = float(np.sum(counts * hamming))
+    return dict(
+        probability=float(np.clip(bit_flips / (2.0 * total), 0.0, 1.0)),
+        total_calibration_frames=int(total),
+        conditional_on_retained=True,
+        source="camera_calibration_counts_marginal_bit_flip",
+        status="modelled_conditional_on_retained",
+    )
+
+
+def build_extended_noise(mapping, *, optics=None, raman_npz=None, camera=None,
+                         loss_mode="none", gate_scale=1.0,
+                         single_qubit_scale=1.0, readout_scale=1.0):
+    """Build an extended Stim noise prescription while keeping the baseline mapping untouched."""
+    if loss_mode not in ("none", "depolarize_bound"):
+        raise ValueError(f"unsupported loss_mode: {loss_mode}")
+    if any(not np.isfinite(x) or x < 0 for x in (gate_scale, single_qubit_scale, readout_scale)):
+        raise ValueError("noise scale factors must be finite and non-negative")
+
+    base_pauli2 = np.asarray(mapping["cx_pauli_channel_2"], dtype=float)
+    if base_pauli2.shape != (15,) or np.any(base_pauli2 < 0):
+        raise ValueError("mapping cx_pauli_channel_2 must have 15 non-negative probabilities")
+    scaled_pauli2 = base_pauli2 * gate_scale
+    total_cond = float(scaled_pauli2.sum())
+    if total_cond > 1.0 + 1e-12:
+        raise ValueError("scaled conditional two-qubit Pauli error probability exceeds 1")
+    if total_cond > 1.0:
+        scaled_pauli2 = scaled_pauli2 / total_cond
+
+    leak_base = float(mapping.get("leakage_probability_excluded", 0.0))
+    leak_applied = float(np.clip(leak_base * gate_scale, 0.0, 1.0)) if loss_mode == "depolarize_bound" else 0.0
+    # Conservatively replace leaked weight with a uniform 15-Pauli depolarizing mixture.
+    cx_pauli2 = (1.0 - leak_applied) * scaled_pauli2 + (leak_applied / 15.0)
+    if float(cx_pauli2.sum()) > 1.0 + 1e-12:
+        raise ValueError("combined two-qubit Pauli channel exceeds 1")
+    cx_pauli2 = np.clip(cx_pauli2, 0.0, 1.0)
+    if float(cx_pauli2.sum()) > 1.0:
+        cx_pauli2 = cx_pauli2 / float(cx_pauli2.sum())
+
+    raman = raman_single_qubit_error(optics, raman_npz)
+    readout = camera_readout_flip_rate(camera)
+    single_q_y = float(np.clip(raman["probability"] * single_qubit_scale, 0.0, 1.0))
+    readout_flip = float(np.clip(readout["probability"] * readout_scale, 0.0, 0.5))
+
+    model_status = (
+        "phenomenological_loss_bound" if loss_mode == "depolarize_bound" else "conditional_extended_pauli"
+    )
+    assumptions = [
+        "baseline CZ noise comes from L4/mapping.json conditional Pauli twirl",
+        "single-qubit H error is mapped to independent post-H Y_ERROR from Raman angle deviation",
+        "readout error uses symmetric marginal bit-flip probability from retained camera calibration frames",
+    ]
+    if loss_mode == "depolarize_bound":
+        assumptions.append(
+            "per-gate excluded leakage is conservatively converted to a uniform two-qubit depolarizing replacement (no erasure flagging)"
+        )
+    limitations = [
+        "does not model correlated leakage propagation across rounds or atom loss without replenishment",
+        "excludes intermediate_state_scattering, rydberg_spontaneous_decay and laser_phase_and_intensity_noise",
+        "physical validation pending; not a claim of full-machine fault-tolerant gain",
+    ]
+    return dict(
+        schema="neutral_atom/extended-stim-noise-v1",
+        validation="physical_validation_pending",
+        event_ref=mapping["event_ref"],
+        model_status=model_status,
+        loss_mode=loss_mode,
+        scales=dict(gate=float(gate_scale), single_qubit=float(single_qubit_scale), readout=float(readout_scale)),
+        cx_pauli_channel_2=[float(p) for p in cx_pauli2],
+        cx_total_error_probability=float(cx_pauli2.sum()),
+        leakage_probability_applied=leak_applied,
+        single_qubit_y_error=single_q_y,
+        readout_flip_probability=readout_flip,
+        components=dict(raman=raman, readout=readout),
+        assumptions=assumptions,
+        limitations=limitations,
+    )

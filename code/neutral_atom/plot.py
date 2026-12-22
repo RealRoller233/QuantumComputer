@@ -6,6 +6,11 @@ def render(out):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     report = read(out/"report.json")
+    if "shor" in report:
+        from .layers.l5_circuit.shor.report import render_shor_run
+
+        render_shor_run(out)
+        return
     if report.get("scope") in ("fixed_A_occupancy_model", "given_A_layout"):
         from .layers.l3_rearrangement.plot import plot_report
 

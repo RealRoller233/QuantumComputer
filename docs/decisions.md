@@ -50,3 +50,15 @@
   1. **保留原基线不动**：`L4/mapping.json`（`neutral_atom/physical-to-stim-mapping-v1`）与 `L5/comparison.json` 保持无泄漏条件 CZ Pauli-twirl 口径，受 `foundation.json` schema 约束。
   2. **新增扩展对照通道**：在 `qec_mapping.py` / `qec.py` 与 `scripts/qec_threshold_scan.py` 中新增 `build_extended_noise()` 与 `compare_extended()`，支持叠加 Raman 1Q 旋转偏差（$p_Y = \langle\sin^2(\delta\theta/2)\rangle$）、相机校准边际读出翻转率，以及可选的**现象学泄漏退极化上界**（`loss_mode="depolarize_bound"`，以 `leakage_probability_excluded` 权重替换为两比特最大混态）。
   3. **严格边界声明**：扩展对照显式标注 `model_status: "phenomenological_loss_bound"`（或 `"conditional_extended_pauli"`）与 `validation: "physical_validation_pending"`，仍不含门间关联泄漏、中间态散射、里德堡自发衰减与激光相位噪声，严禁据此得出“整机已实现容错纠错收益”的结论。
+
+---
+
+## DEC-06 · RSA5（N=21）Shor 因子分解混合架构、无作弊准则与三层统计口径
+
+- **日期**：2026-12-22
+- **问题**：如何在零新增第三方依赖、不破坏现有 53S/70S Bell/Grover 基线的前提下，将真实、无作弊的 Shor 因子分解接入 L1–L5 物理噪声仿真。
+- **决策**：
+  1. **目标模数与大模数边界**：仿真主体为 5-bit RSA5（$N = 21 = 3 \times 7$，默认底数 $a=2$，$r=6$，兼容任意与 21 互素底数如 $a=10, 11$ 与反例 $a=4, 5$）；5 位十进制 RSA（如 $N=10403, n=14$）严禁态矢量模拟，仅由 `estimate_shor_resources(N)` 输出解析资源估算附录。
+  2. **无作弊混合架构**：受控模乘按通用规则构造双射置换，逆 QFT 按原生 `1Q + CZ` 执行，同时由真实的 13 比特 Beauregard (2003) 通用算术编译器（经单轨 13 比特真值表 `< 1e-10` 校验）编译出全部 $25,765$ 个原生 CZ 门数预算，并采用延迟测量降维至 10 比特以实现秒级量子轨迹蒙特卡洛；同时输出 `qft_only` 与 `full_compiled_gate_budget` 两档口径。
+  3. **诚实近似声明与三层统计口径**：L3 搬运与 L5 相机读出由现有 2–4 原子产物做独立站点外推（显式标注 `independent_site_extrapolation` / `independent_site_readout_approximation`）；报告严格分列条件周期提取率、条件/给定布局分解率（区分直接连分数与小倍数扩展）及期望物理尝试成本，并与均匀随机猜测基线对照。
+

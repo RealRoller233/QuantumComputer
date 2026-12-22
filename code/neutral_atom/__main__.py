@@ -19,6 +19,20 @@ def main():
     bell.add_argument("--out", type=Path, required=True)
     grover = commands.add_parser("grover", help="Run the ideal two-qubit Grover reference")
     grover.add_argument("--out", type=Path, required=True)
+    shor = commands.add_parser("shor", help="Run RSA5 (N=21) Shor factoring simulation")
+    shor.add_argument("--config", type=Path, default=Path("configs/shor_rsa5.json"))
+    shor.add_argument("--out", type=Path, required=True)
+    shor.add_argument("--ideal-only", action="store_true", help="Run ideal statevector Shor benchmark only")
+    shor.add_argument("--base", type=int, default=None, help="Override coprime base a")
+    shor.add_argument("--shots", type=int, default=None, help="Override measurement shots")
+    shor.add_argument("--seed", type=int, default=None, help="Override RNG seed")
+    shor.add_argument("--physics-run", type=Path, default=None, help="Source run directory for L3/L4/L5 noise")
+    shor.add_argument(
+        "--noise-scope",
+        choices=("ideal", "qft_only", "full_compiled_gate_budget"),
+        default=None,
+        help="Noise injection scope when --physics-run is provided",
+    )
     args = parser.parse_args()
     if args.command == "plot":
         from .plot import render
@@ -37,6 +51,24 @@ def main():
         args.out.mkdir(parents=True, exist_ok=False)
         write(args.out / "report.json", report)
         print(report["status"], args.out)
+    elif args.command == "shor":
+        from .layers.l5_circuit.shor.noise import execute_shor
+
+        report = execute_shor(
+            args.config,
+            args.out,
+            ideal_only=args.ideal_only,
+            physics_run=args.physics_run,
+            noise_scope=args.noise_scope,
+            base_override=args.base,
+            shots_override=args.shots,
+            seed_override=args.seed,
+        )
+        rate = report["shor"]["given_layout_factor_success_direct"]["rate"]
+        print(
+            f"{report['status']} scope={report['scope']} N={report['shor']['modulus']} "
+            f"a={report['shor']['base']} direct_factor={rate:.4f} {args.out}"
+        )
     else:
         from .runner import execute
 

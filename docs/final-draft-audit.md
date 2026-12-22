@@ -16,6 +16,7 @@
 |---|---:|---|
 | 装载率 | p=50% 与 p=6.728% 两个场景 | Bernoulli 单站模型输入。50% 是性能假设，6.728% 是源模型输出，均未实验标定，也没有被优化器优化。 |
 | 原子数目标 | 尚无 100 原子验证 | 本稿将目标定义为“重排完成、可进入门操作的 100 个原子”，不代表捕获数，也不代表已完成逻辑任务读出的原子数。现有 A/D 批次为 16 位点几何重排和 4 原子目标布局。 |
+| 100 原子资源容量筛选 | p=50% 时最少 235 个独立装载站点；p=6.728% 时最少 1,841 个 | 两个站点数均使独立 Bernoulli 模型下 $P(N\ge100)\ge0.99$。各运行 20,000 次，分别资源充足 19,835/20,000（Wilson 95%：99.04–99.29%）与 19,806/20,000（98.88–99.16%）。该筛选不含空间几何、重排路径、运输损失、门或读出，不能作为 100 原子链完成率。 |
 | 温度 | 201.983 μK；5 μK 对照 | 前者是 A 冷却模型输出。5 μK 是额外冷却假设。50% 装载模型下 Bell 全尝试成功率从 86.42–87.82% 变至 93.00%，Grover 从 84.27–85.67% 变至 92.89%。每组 1,000 个布局、每布局 512 次线路抽样，区间按布局重采样；模型覆盖缺口使热组报告上下界。 |
 | 重排 | 50% 场景 988/1,000 个布局完成 4 原子目标；6.728% 场景 21/1,000 | 结果条件是 16 站点布局与 4 原子目标，不外推到 100 原子。几何算法仿真，不含实验测得搬运损失。 |
 | 搬运 | 有多设备/策略对照和到达状态接口 | 到达速度有输入，残余相位为空/未知。现有 70S 轨迹实验不能覆盖全部 100 原子、多门和实际损失。 |
@@ -62,6 +63,7 @@ PowerShell 从仓库根目录执行。命令使用 Python 3.12 环境；本机 W
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
 $env:PYTHONPATH = "code"
+& $python scripts/size_100_atom_loading.py --target-atoms 100 --probabilities 0.5 0.06728 --required-probability 0.99 --trials 20000 --seed 20261215 --out runs/100-atom-capacity-20261215
 & $python -m neutral_atom validate --config configs/week2/d_70s_thermal.json --out runs/d-hot
 & $python -m neutral_atom plot --run runs/d-hot
 & $python -m neutral_atom.layers.l5_circuit.week2_batch --config configs/week2/d_70s_thermal.json --index results/week2/a_thermal_handoff/loading/index_p04.csv --samples 64 --shots 512 --summary-only --out runs/d-hot-p04
@@ -69,9 +71,9 @@ $env:PYTHONPATH = "code"
 & $python -m pytest -q
 ```
 
-每个 `--out` 必须指向新目录。`runs/d-hot` 保存配置快照、L1–L5 中间数据和 JSON 报告；`runs/d-hot-p04` 保存批次汇总；`runs/shor-1003-final/report.json` 保存算法演示统计。既有 `results/week2/` 是已审查结果，不应被新运行覆盖。
+每个 `--out` 必须指向新目录。`runs/100-atom-capacity-20261215/report.json` 保存 100 原子资源容量筛选；`runs/d-hot` 保存配置快照、L1–L5 中间数据和 JSON 报告；`runs/d-hot-p04` 保存批次汇总；`runs/shor-1003-final/report.json` 保存算法演示统计。既有 `results/week2/` 是已审查结果，不应被新运行覆盖。
 
-验证状态：新增 Shor 测试 3 项通过；`git diff --check` 通过。全仓 pytest 为 208 passed、3 failed、37 subtests passed。3 个失败集中在 `tests/test_rydberg_70s.py`，分别比较当前 SciPy/平台重算的脉冲末位数及 JSON 浮点字段与历史保存结果的精确相等；当前环境 NumPy 2.4.6、SciPy 1.17.1、Stim 1.16.0、PyMatching 2.4.0。没有把这些差异归结成物理模型错误，也没有改写历史结果或放宽基准测试。
+本次复核的全仓 pytest 为 216 passed、37 subtests passed。70S 数值快照比较允许 $10^{-7}$ 的相对浮点容差，计数、结构、输入来源、物理不变量和结果清单仍分别检查。100 原子容量筛选结果保存在 `runs/100-atom-capacity-20261215/report.json`，该目录按仓库约定被 Git 忽略，可用上方脚本复现。
 
 ## 仍待完成
 

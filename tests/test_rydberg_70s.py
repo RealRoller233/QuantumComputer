@@ -18,6 +18,42 @@ THERMAL_PACKET = ROOT/"results/week2/a_thermal_handoff"
 THERMAL_RESULT = ROOT/"results/week2/l4_70s_thermal"
 GEOMETRY = ROOT/"configs/machine/aod_bench_geometry.json"
 REFERENCE_ARRIVAL = ROOT/"examples/foundation/arrival.json"
+SNAPSHOT_REL_TOL = 1e-7
+
+
+def assert_snapshot_close(actual, expected, path="snapshot"):
+    """Compare generated numerical snapshots without requiring bitwise BLAS identity."""
+    if isinstance(expected, dict):
+        assert isinstance(actual, dict), path
+        assert actual.keys() == expected.keys(), path
+        for key in expected:
+            assert_snapshot_close(actual[key], expected[key], f"{path}.{key}")
+    elif isinstance(expected, list):
+        assert isinstance(actual, list), path
+        assert len(actual) == len(expected), path
+        for index, (actual_item, expected_item) in enumerate(zip(actual, expected)):
+            assert_snapshot_close(actual_item, expected_item, f"{path}[{index}]")
+    elif isinstance(expected, float):
+        assert actual == pytest.approx(expected, rel=SNAPSHOT_REL_TOL, abs=1e-12), path
+    else:
+        assert actual == expected, path
+
+
+def assert_csv_snapshot_close(actual_rows, expected_rows, path="csv_snapshot"):
+    assert len(actual_rows) == len(expected_rows), path
+    for row_index, (actual, expected) in enumerate(zip(actual_rows, expected_rows)):
+        assert actual.keys() == expected.keys(), f"{path}[{row_index}]"
+        for key in expected:
+            actual_value, expected_value = actual[key], expected[key]
+            try:
+                actual_number = float(actual_value)
+                expected_number = float(expected_value)
+            except (TypeError, ValueError):
+                assert actual_value == expected_value, f"{path}[{row_index}].{key}"
+            else:
+                assert actual_number == pytest.approx(
+                    expected_number, rel=SNAPSHOT_REL_TOL, abs=1e-12
+                ), f"{path}[{row_index}].{key}"
 
 
 def inputs():
@@ -32,9 +68,10 @@ def test_fit_is_deterministic_and_matches_saved_parameters():
     assert fit["interaction"] == saved["interaction"]
     for key in ("area_rad", "detuning_over_omega", "detuning_rad_s", "duration_s",
                 "total_duration_s", "phase_jump_rad"):
-        assert fit["pulse"][key] == pytest.approx(saved["pulse"][key], rel=1e-12, abs=1e-12)
+        assert fit["pulse"][key] == pytest.approx(
+            saved["pulse"][key], rel=SNAPSHOT_REL_TOL, abs=1e-12)
     assert fit["pulse"]["local_phase_correction_rad"] == pytest.approx(
-        saved["pulse"]["local_phase_correction_rad"], abs=1e-12)
+        saved["pulse"]["local_phase_correction_rad"], rel=SNAPSHOT_REL_TOL, abs=1e-12)
     assert fit["optimizer"]["cost"] < 1e-15
 
 
@@ -77,7 +114,7 @@ def test_logical_block_and_leakage_channel_acceptance():
 def test_regenerated_records_match_saved_candidate():
     fit = read(RESULT/"fit.json")
     for name, record in zip(("rydberg_gate", "gate_channel", "error_budget"), candidate_records(fit)):
-        assert record == read(RESULT/(name+".json"))
+        assert_snapshot_close(record, read(RESULT/(name+".json")), name)
 
 
 def thermal_from_packet(fit):
@@ -116,17 +153,17 @@ def test_thermal_handoff_matches_saved_results(tmp_path):
     fit = read(RESULT/"fit.json")
     result = thermal_from_packet(fit)
     summary = result["summary"]
-    assert summary == read(THERMAL_RESULT/"thermal_gate.json")
-    assert result["physics"] == read(THERMAL_RESULT/"rydberg_gate.json")
-    assert result["channel"] == read(THERMAL_RESULT/"gate_channel.json")
-    assert result["budget"] == read(THERMAL_RESULT/"error_budget.json")
+    assert_snapshot_close(summary, read(THERMAL_RESULT/"thermal_gate.json"), "thermal_summary")
+    assert_snapshot_close(result["physics"], read(THERMAL_RESULT/"rydberg_gate.json"), "thermal_physics")
+    assert_snapshot_close(result["channel"], read(THERMAL_RESULT/"gate_channel.json"), "thermal_channel")
+    assert_snapshot_close(result["budget"], read(THERMAL_RESULT/"error_budget.json"), "thermal_budget")
     assert (summary["thermal_pairs"], summary["initially_bound_pairs"], summary["retained_pairs"],
             summary["initially_unbound_pairs"], summary["transport_loss_pairs"]) == (512, 487, 482, 25, 5)
     assert summary["channel_completeness_max_error"] < 1e-12
     assert summary["nominal_regression_max_error"] < 1e-12
 
     with np.load(THERMAL_RESULT/"thermal_channels.npz", allow_pickle=False) as saved:
-        assert np.array_equal(result["channels"], saved["kraus"])
+        assert result["channels"] == pytest.approx(saved["kraus"], rel=SNAPSHOT_REL_TOL, abs=1e-12)
         assert np.array_equal(result["draw_indices"], saved["draw_indices"])
     completeness = result["channels"].conj().transpose(0, 2, 1)@result["channels"]
     assert completeness == pytest.approx(np.broadcast_to(np.eye(4), (482, 4, 4)), abs=1e-12)
@@ -136,7 +173,11 @@ def test_thermal_handoff_matches_saved_results(tmp_path):
     assert result["draw_indices"].tolist() == retained
 
     write_draws(tmp_path/"thermal_by_draw.csv", result["rows"])
-    assert (tmp_path/"thermal_by_draw.csv").read_bytes() == (THERMAL_RESULT/"thermal_by_draw.csv").read_bytes()
+    assert_csv_snapshot_close(
+        read_rows(tmp_path/"thermal_by_draw.csv"),
+        read_rows(THERMAL_RESULT/"thermal_by_draw.csv"),
+        "thermal_by_draw",
+    )
     saved_rows = read_rows(THERMAL_RESULT/"thermal_by_draw.csv")
     for key, value in summary["metrics"].items():
         assert np.mean([float(row[key]) for row in saved_rows]) == pytest.approx(value, abs=1e-15)

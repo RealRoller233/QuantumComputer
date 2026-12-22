@@ -1,0 +1,38 @@
+"""RSA5 (Shor factoring) simulation package for the neutral-atom platform."""
+
+from .arithmetic import (
+    compile_controlled_modmul_beauregard,
+    compile_shor_gate_budget,
+    estimate_shor_resources,
+)
+from .circuit import (
+    continued_fraction_factor,
+    execute_shor_ideal,
+    inverse_qft_native_ops,
+    random_baseline_stats,
+    run_ideal_shor,
+)
+from .noise import (
+    apply_noise_overrides,
+    execute_shor,
+    load_l1_l5_noise_profile,
+    run_noisy_shor,
+)
+from .report import plot_shor_scan, render_shor_run
+
+__all__ = [
+    "apply_noise_overrides",
+    "compile_controlled_modmul_beauregard",
+    "compile_shor_gate_budget",
+    "continued_fraction_factor",
+    "estimate_shor_resources",
+    "execute_shor",
+    "execute_shor_ideal",
+    "inverse_qft_native_ops",
+    "load_l1_l5_noise_profile",
+    "plot_shor_scan",
+    "random_baseline_stats",
+    "render_shor_run",
+    "run_ideal_shor",
+    "run_noisy_shor",
+]

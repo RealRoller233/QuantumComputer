@@ -18,6 +18,7 @@ def test_capacity_scan_is_seeded_and_reports_model_scope():
     assert first == second
     assert first["validation"] == "model_only_resource_screen"
     assert first["assumptions"]["transport_loss"] == "not modeled"
+    assert first["assumptions"]["optical_power_fov_and_aod_scan"] == "not modeled"
     assert 0 <= first["results"][0]["monte_carlo_successes"] <= 1000
 
 

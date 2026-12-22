@@ -55,6 +55,7 @@ def run_scan(probabilities, target_atoms, required_probability, trials, seed):
             "occupancy_model": "independent Bernoulli per site",
             "transport_loss": "not modeled",
             "geometry_and_rearrangement": "not modeled",
+            "optical_power_fov_and_aod_scan": "not modeled",
             "gate_and_readout": "not modeled",
         },
         "results": rows,

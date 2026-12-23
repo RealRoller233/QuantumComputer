@@ -1,0 +1,98 @@
+{
+  "design_n": 200,
+  "area_scan": [
+    {
+      "area": 0.4,
+      "hits": 198,
+      "percentiles": [
+        4873.0,
+        5099.7,
+        5392.0,
+        5627.45
+      ]
+    },
+    {
+      "area": 0.5,
+      "hits": 200,
+      "percentiles": [
+        5153.0,
+        5383.0,
+        5599.5,
+        5746.25
+      ]
+    },
+    {
+      "area": 0.63,
+      "hits": 200,
+      "percentiles": [
+        5410.0,
+        5579.95,
+        5727.5,
+        5836.25
+      ]
+    },
+    {
+      "area": 0.75,
+      "hits": 200,
+      "percentiles": [
+        5615.0,
+        5665.65,
+        5766.5,
+        5879.25
+      ]
+    }
+  ],
+  "reference": [
+    {
+      "source": 2204,
+      "target": 3332,
+      "leg_us": 180,
+      "steps40": {
+        "samples": 256,
+        "fast": 256,
+        "verlet": 256,
+        "disagree": 0
+      },
+      "steps80": {
+        "samples": 256,
+        "fast": 256,
+        "verlet": 256,
+        "disagree": 0
+      }
+    },
+    {
+      "source": 109,
+      "target": 6105,
+      "leg_us": 180,
+      "steps40": {
+        "samples": 256,
+        "fast": 256,
+        "verlet": 256,
+        "disagree": 0
+      },
+      "steps80": {
+        "samples": 256,
+        "fast": 256,
+        "verlet": 256,
+        "disagree": 0
+      }
+    },
+    {
+      "source": 109,
+      "target": 6105,
+      "leg_us": 45,
+      "steps40": {
+        "samples": 256,
+        "fast": 0,
+        "verlet": 0,
+        "disagree": 0
+      },
+      "steps80": {
+        "samples": 256,
+        "fast": 0,
+        "verlet": 0,
+        "disagree": 0
+      }
+    }
+  ]
+}

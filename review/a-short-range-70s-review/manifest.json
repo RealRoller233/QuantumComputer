@@ -1,0 +1,35 @@
+{
+  "schema": "neutral_atom/a-short-range-70s-review-v1",
+  "upstream_branch": "review/b-short-range-70s-handoff",
+  "upstream_commit": "f68993a",
+  "baseline_commit": "f86c488",
+  "validation_status": "review_candidate_physical_validation_pending",
+  "sha256_normalization": "UTF-8 file bytes with CRLF normalized to LF",
+  "files": {
+    "candidate_short_positive_branch.csv": {
+      "sha256": "A4030D59313A1A8FF3516385945AC92FE0F5E5204294990FA3960C99B31B9360",
+      "rows_excluding_header": 43,
+      "radius_um": [2.04, 2.5]
+    },
+    "convergence_comparison.csv": {
+      "sha256": "0DC5EA915AA71D83C288DFA1A29D1DB4DA1462F0EC02C3E1AB77917AB1776972",
+      "rows_excluding_header": 44
+    },
+    "test_70s_short_range_guards.py": {
+      "sha256": "2CDE66DA5CBE2FF303C352912F954A62778B66925D1A9D74669F6064CB6210E1",
+      "tests_passed": 6,
+      "command": "$env:PYTHONPATH='code;tests'; .\\.venv\\Scripts\\python.exe -m pytest -q review/a-short-range-70s-review/test_70s_short_range_guards.py"
+    }
+  },
+  "checks": {
+    "missing_arc_samples_covered": 14,
+    "candidate_v_over_h_strictly_decreases_with_radius": true,
+    "seam_at_2_5_um_matches_current_direct_table": true,
+    "production_short_range_guard_changed": false
+  },
+  "limitations": [
+    "The ARC raw eigensystem, basis projections, and dipole matrix elements mentioned in the upstream README are not present in the upstream branch.",
+    "No ARC calculation was rerun during this review.",
+    "Short-range multipole convergence remains material and requires A/B model approval."
+  ]
+}

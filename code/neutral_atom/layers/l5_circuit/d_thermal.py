@@ -23,8 +23,9 @@ def digest(path):
 
 
 def snapshot(parent, options, target):
-    """Freeze the signed direct points and the additional positive n200 knots."""
-    if set(options) != {"candidate", "direct", "spectra"}:
+    """Freeze the gate inputs, optionally including an explicit short-range candidate."""
+    required = {"candidate", "direct", "spectra"}
+    if not required <= set(options) or set(options) - required - {"short_range"}:
         raise ValueError("thermal_70s needs candidate, direct and spectra inputs")
     snapshot_candidate(parent / options["candidate"], target / "candidate")
     direct = parent / options["direct"]
@@ -33,7 +34,12 @@ def snapshot(parent, options, target):
     for field in ("r", "energyLevels", "highlight"):
         name = f"arc_theta90_{field}.csv"
         (target / name).write_bytes((spectra / name).read_bytes())
-    return dict(candidate="thermal/candidate", direct="thermal/70S_direct.csv", spectra="thermal")
+    result = dict(candidate="thermal/candidate", direct="thermal/70S_direct.csv", spectra="thermal")
+    if "short_range" in options:
+        (target / "70S_short_positive_surrogate.csv").write_bytes(
+            (parent / options["short_range"]).read_bytes())
+        result["short_range"] = "thermal/70S_short_positive_surrogate.csv"
+    return result
 
 
 def models(directory, direct):
@@ -65,11 +71,30 @@ def models(directory, direct):
         r = sorted(table)
         return PchipInterpolator(np.log(r), np.log([table[x] for x in r]), extrapolate=False)
 
-    return core, extended, curve(core), curve(extended)
+    short_path = directory / "70S_short_positive_surrogate.csv"
+    short_curve = None
+    short_bounds = None
+    if short_path.exists():
+        with short_path.open(encoding="utf-8-sig", newline="") as stream:
+            short_rows = list(csv.DictReader(stream))
+        short = {float(row["R_um"]): float(row["V_over_h_MHz"]) * (2 * np.pi * 1e6)
+                 for row in short_rows}
+        short_radii = sorted(short)
+        short_values = [short[r] for r in short_radii]
+        if (len(short) != len(short_rows) or len(short) < 2
+                or not all(np.isfinite(v) and v > 0 for v in short_values)
+                or any(b >= a for a, b in zip(short_values, short_values[1:]))):
+            raise ValueError("invalid short-range positive surrogate")
+        if not (math.isclose(short_radii[-1], min(core), abs_tol=1e-12)
+                and math.isclose(short[short_radii[-1]], core[min(core)], rel_tol=1e-9)):
+            raise ValueError("short-range surrogate must meet the direct ARC table")
+        short_curve = curve(short)
+        short_bounds = (short_radii[0], short_radii[-1])
+    return core, extended, curve(core), curve(extended), short_curve, short_bounds
 
 
 def interactions(directory, handoff, direct):
-    core, extended, primary, outer = models(directory, direct)
+    core, extended, primary, outer, short_curve, short_bounds = models(directory, direct)
     missing, rows = [], []
     for draw in handoff["draws"]:
         a, b = draw["atoms"]
@@ -80,12 +105,17 @@ def interactions(directory, handoff, direct):
                    both_retained=int(a["retained"] and b["retained"]), R_um=r,
                    V1_over_hbar_rad_s="", source="")
         if row["both_retained"]:
-            if abs(delta[2]) > 1e-10 or not min(extended) <= r <= max(extended):
+            short = (short_curve is not None and short_bounds[0] <= r < short_bounds[1])
+            if abs(delta[2]) > 1e-10 or (not short and not min(extended) <= r <= max(extended)):
                 missing.append(dict(draw_id=draw["draw_id"], R_um=r))
             else:
                 inside = min(core) <= r <= max(core)
-                row.update(source="A_direct" if inside else "A_n200_extension",
-                           V1_over_hbar_rad_s=float(np.exp((primary if inside else outer)(np.log(r)))))
+                if short:
+                    row.update(source="A_short_positive_surrogate",
+                               V1_over_hbar_rad_s=float(np.exp(short_curve(np.log(r)))))
+                else:
+                    row.update(source="A_direct" if inside else "A_n200_extension",
+                               V1_over_hbar_rad_s=float(np.exp((primary if inside else outer)(np.log(r)))))
         rows.append(row)
     if missing:
         raise CoverageError(missing)
@@ -116,6 +146,8 @@ def propagate(root, handoff, reference, candidate, retained_ids):
                          (path, packet/path.name)]:
         dest.write_bytes(source.read_bytes())
     result["summary"]["extended_draws"] = sum(row["source"] == "A_n200_extension" for row in rows)
+    result["summary"]["short_range_surrogate_draws"] = sum(
+        row["source"] == "A_short_positive_surrogate" for row in rows)
     result["channel"].update(interaction_table_sha256=digest(path),
                              direct_spectrum_sha256=digest(folder/"70S_direct.csv"))
     write(root / "L4/thermal_inputs.json",

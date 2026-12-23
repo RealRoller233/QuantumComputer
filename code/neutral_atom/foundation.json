@@ -1525,7 +1525,8 @@
           "properties": {
             "candidate": {"type": "string", "minLength": 1},
             "direct": {"type": "string", "minLength": 1},
-            "spectra": {"type": "string", "minLength": 1}
+            "spectra": {"type": "string", "minLength": 1},
+            "short_range": {"type": "string", "minLength": 1}
           }
         },
         "temperature_override_uK": {"type": "number", "exclusiveMinimum": 0},

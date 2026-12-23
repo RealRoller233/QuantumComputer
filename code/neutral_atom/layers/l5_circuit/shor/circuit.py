@@ -170,6 +170,29 @@ def count_native_gates(ops: list[tuple]) -> dict[str, int]:
     return {"cz": cz, "single_qubit": one_q, "total_physical": cz + one_q}
 
 
+def verify_iqft_bit_order(m_count: int) -> dict:
+    """Cross-check native 1Q+CZ inverse QFT against exact DFT on a deterministic MSB-first vector."""
+    Q = 1 << m_count
+    rng = np.random.default_rng(20261223 + m_count)
+    vec = rng.normal(size=Q) + 1j * rng.normal(size=Q)
+    vec /= np.linalg.norm(vec)
+    got = vec.copy()
+    for op in inverse_qft_native_ops(m_count, start_qubit=0):
+        got = apply_native_op(got, m_count, op)
+    expected = np.fft.fft(vec) / math.sqrt(Q)
+    max_abs_err = float(np.max(np.abs(got - expected)))
+    return dict(
+        counting_qubits=m_count,
+        Q=Q,
+        register_order="control[0..m-1] || work[m..m+n-1]",
+        control_bit_order="MSB-first: qubit k controls U_{a^(2^(m-1-k)) mod N}",
+        iqft_bit_order="bit-reversal SWAPs first, then j=m-1..0 controlled-phase(-pi/2^(k-j)) + H(j)",
+        measurement_bit_order="MSB-first integer y = sum_{k=0}^{m-1} b_k * 2^(m-1-k)",
+        fft_cross_check_max_abs_error=max_abs_err,
+        passed=bool(max_abs_err < 1e-11),
+    )
+
+
 def ideal_statevector(N: int = 21, a: int = 2, m: int | None = None) -> tuple[np.ndarray, dict]:
     """Evolve the full (m + n)-qubit ideal Shor statevector using native 1Q+CZ inverse QFT."""
     n_work, m_count = validate_shor_inputs(N, a, m)
@@ -185,9 +208,12 @@ def ideal_statevector(N: int = 21, a: int = 2, m: int | None = None) -> tuple[np
     # 2. Controlled modular exponentiation: q_k controls U_{a^(2^(m-1-k)) mod N}
     stage_multipliers = []
     for k in range(m_count):
-        exponent = 1 << (m_count - 1 - k)
+        bit_weight = m_count - 1 - k
+        exponent = 1 << bit_weight
         a_pow = pow(a, exponent, N)
-        stage_multipliers.append(dict(control_qubit=k, exponent=exponent, multiplier_mod_N=a_pow))
+        stage_multipliers.append(
+            dict(control_qubit=k, bit_weight=bit_weight, exponent=exponent, multiplier_mod_N=a_pow)
+        )
         if a_pow != 1:
             state = apply_controlled_modmul(state, m_count, n_work, k, a_pow, N)
 
@@ -201,6 +227,7 @@ def ideal_statevector(N: int = 21, a: int = 2, m: int | None = None) -> tuple[np
         raise RuntimeError(f"statevector norm drift: {norm_err}")
 
     probs = np.sum(np.abs(state.reshape(1 << m_count, 1 << n_work)) ** 2, axis=1)
+    bit_order_audit = verify_iqft_bit_order(m_count)
     meta = dict(
         modulus=N,
         base=a,
@@ -210,6 +237,7 @@ def ideal_statevector(N: int = 21, a: int = 2, m: int | None = None) -> tuple[np
         norm_error=norm_err,
         stage_multipliers=stage_multipliers,
         iqft_gate_counts=count_native_gates(iqft_ops),
+        bit_order_audit=bit_order_audit,
         counting_probabilities=probs,
     )
     return state, meta
@@ -231,6 +259,62 @@ def _extract_factors_from_order(N: int, a: int, candidate_r: int) -> tuple[int, 
     return None
 
 
+def _gcd_detail_for_order(N: int, a: int, candidate_r: int) -> dict:
+    """Explicit gcd(a^(r/2) +/- 1, N) audit record for a candidate order r."""
+    if candidate_r <= 0 or candidate_r % 2 != 0:
+        return dict(
+            candidate_r=candidate_r,
+            even=False,
+            half_power_mod_N=None,
+            trivial_half_power=True,
+            gcd_minus=None,
+            gcd_plus=None,
+            factors=None,
+        )
+    half_pow = pow(a, candidate_r // 2, N)
+    trivial = half_pow in (1, N - 1)
+    g_minus = math.gcd(half_pow - 1, N)
+    g_plus = math.gcd(half_pow + 1, N)
+    factors = None if trivial else _extract_factors_from_order(N, a, candidate_r)
+    return dict(
+        candidate_r=candidate_r,
+        even=True,
+        half_power_mod_N=half_pow,
+        trivial_half_power=trivial,
+        gcd_minus=g_minus,
+        gcd_plus=g_plus,
+        factors=list(factors) if factors else None,
+    )
+
+
+def continued_fraction_convergents(
+    numerator: int,
+    denominator: int,
+    max_denominator: int,
+) -> list[tuple[int, int]]:
+    """Return all Euclidean continued-fraction convergents (p_k, q_k) with 1 <= q_k <= max_denominator."""
+    if denominator <= 0 or max_denominator < 1:
+        raise ValueError("denominator and max_denominator must be positive")
+    if numerator <= 0:
+        return [(0, 1)]
+    p_m2, p_m1 = 0, 1
+    q_m2, q_m1 = 1, 0
+    num, den = int(numerator), int(denominator)
+    out: list[tuple[int, int]] = []
+    while den:
+        a_k, rem = divmod(num, den)
+        p_k = a_k * p_m1 + p_m2
+        q_k = a_k * q_m1 + q_m2
+        if q_k > max_denominator:
+            break
+        if q_k >= 1 and (p_k > 0 or q_k == 1):
+            out.append((p_k, q_k))
+        p_m2, p_m1 = p_m1, p_k
+        q_m2, q_m1 = q_m1, q_k
+        num, den = den, rem
+    return out
+
+
 def continued_fraction_factor(
     y: int,
     Q: int,
@@ -239,52 +323,86 @@ def continued_fraction_factor(
     *,
     max_multiplier: int = 4,
 ) -> dict:
-    """Classical Shor post-processing using Fraction(y, Q).limit_denominator(N - 1)."""
+    """Classical Shor post-processing with primary limit_denominator, full CF convergents, and gcd audit."""
     if y == 0:
         return dict(
             measured_y=0,
             convergent_numerator=0,
             convergent_denominator=1,
+            convergents_checked=[[0, 1]],
             direct_order_valid=False,
             direct_order=None,
             direct_factors=None,
+            convergent_order=None,
+            convergent_factors=None,
             extended_order=None,
             extended_factors=None,
             multiplier_used=None,
+            gcd_candidates=[],
         )
     frac = Fraction(y, Q).limit_denominator(N - 1)
     r0 = int(frac.denominator)
     direct_valid = r0 > 1 and pow(a, r0, N) == 1
     direct_factors = _extract_factors_from_order(N, a, r0) if direct_valid else None
 
-    ext_order = r0 if direct_valid else None
-    ext_factors = direct_factors
-    mult_used = 1 if direct_factors is not None else None
+    convs = continued_fraction_convergents(y, Q, N - 1)
+    conv_denoms = [q for _, q in convs if q > 1]
+    if r0 > 1 and r0 not in conv_denoms:
+        conv_denoms.append(r0)
+
+    conv_order = None
+    conv_factors = None
+    gcd_candidates = []
+    for q_k in conv_denoms:
+        if pow(a, q_k, N) == 1:
+            detail = _gcd_detail_for_order(N, a, q_k)
+            gcd_candidates.append(detail)
+            if conv_order is None:
+                conv_order = q_k
+            if conv_factors is None and detail["factors"] is not None:
+                conv_order = q_k
+                conv_factors = tuple(detail["factors"])
+
+    ext_order = r0 if direct_valid else conv_order
+    ext_factors = direct_factors if direct_factors is not None else conv_factors
+    mult_used = 1 if ext_factors is not None else None
     if ext_factors is None:
-        for mult in range(1, max_multiplier + 1):
-            r_try = r0 * mult
-            if r_try >= N:
-                break
-            if pow(a, r_try, N) == 1:
-                if ext_order is None:
-                    ext_order = r_try
-                factors = _extract_factors_from_order(N, a, r_try)
-                if factors is not None:
-                    ext_order = r_try
-                    ext_factors = factors
-                    mult_used = mult
+        base_candidates = [r0] + [q for q in conv_denoms if q != r0]
+        for base_r in base_candidates:
+            if base_r <= 1:
+                continue
+            for mult in range(1, max_multiplier + 1):
+                r_try = base_r * mult
+                if r_try >= N:
                     break
+                if pow(a, r_try, N) == 1:
+                    detail = _gcd_detail_for_order(N, a, r_try)
+                    if all(c["candidate_r"] != r_try for c in gcd_candidates):
+                        gcd_candidates.append(detail)
+                    if ext_order is None:
+                        ext_order = r_try
+                    if detail["factors"] is not None:
+                        ext_order = r_try
+                        ext_factors = tuple(detail["factors"])
+                        mult_used = mult
+                        break
+            if ext_factors is not None:
+                break
 
     return dict(
         measured_y=int(y),
         convergent_numerator=int(frac.numerator),
         convergent_denominator=r0,
+        convergents_checked=[[p, q] for p, q in convs],
         direct_order_valid=direct_valid,
         direct_order=r0 if direct_valid else None,
         direct_factors=list(direct_factors) if direct_factors else None,
+        convergent_order=conv_order,
+        convergent_factors=list(conv_factors) if conv_factors else None,
         extended_order=ext_order,
         extended_factors=list(ext_factors) if ext_factors else None,
         multiplier_used=mult_used,
+        gcd_candidates=gcd_candidates,
     )
 
 
@@ -304,6 +422,7 @@ def distribution_metrics(probs: np.ndarray, N: int, a: int, *, max_multiplier: i
     p_direct_order = 0.0
     p_direct_exact_r = 0.0
     p_direct_factor = 0.0
+    p_conv_factor = 0.0
     p_ext_factor = 0.0
     peaks = []
     for y, p in enumerate(probs):
@@ -317,17 +436,22 @@ def distribution_metrics(probs: np.ndarray, N: int, a: int, *, max_multiplier: i
                 p_direct_exact_r += p_val
         if post["direct_factors"] is not None:
             p_direct_factor += p_val
+        if post["convergent_factors"] is not None:
+            p_conv_factor += p_val
         if post["extended_factors"] is not None:
             p_ext_factor += p_val
         if p_val >= 0.02:
             peaks.append(dict(y=y, probability=p_val, convergent_r=post["convergent_denominator"],
-                              direct_factors=post["direct_factors"]))
+                              convergents_checked=post["convergents_checked"],
+                              direct_factors=post["direct_factors"],
+                              extended_factors=post["extended_factors"]))
     peaks.sort(key=lambda item: item["probability"], reverse=True)
     return dict(
         true_order_diagnostic=r_true,
         direct_order_valid_probability=p_direct_order,
         direct_exact_order_probability=p_direct_exact_r,
         direct_factor_probability=p_direct_factor,
+        all_convergents_factor_probability=p_conv_factor,
         extended_factor_probability=p_ext_factor,
         top_peaks=peaks[:12],
     )
@@ -379,12 +503,16 @@ def run_ideal_shor(
     direct_factor_hits = 0
     ext_factor_hits = 0
     counts = dict(
+        loading_insufficient=0,
+        rearrangement_failed=0,
         transport_initially_unbound=0,
         transport_loss=0,
         gate_leakage=0,
         readout_loss=0,
-        factor_found=0,
-        factor_failed=0,
+        readout_error=0,
+        gate_error=0,
+        continued_fraction_failed=0,
+        factor_recovered=0,
     )
     for idx, y in enumerate(measured, start=1):
         y_int = int(y)
@@ -398,9 +526,9 @@ def run_ideal_shor(
         found = post["extended_factors"] is not None
         if found:
             ext_factor_hits += 1
-            status = "factor_found"
+            status = "factor_recovered"
         else:
-            status = "factor_failed"
+            status = "continued_fraction_failed"
         counts[status] += 1
         attempts_rows.append(dict(
             attempt=idx,
@@ -415,6 +543,7 @@ def run_ideal_shor(
 
     e2e_direct = _rate_record(direct_factor_hits, shots)
     e2e_ext = _rate_record(ext_factor_hits, shots)
+    n_work = meta["work_qubits"]
     result = dict(
         schema="neutral_atom/shor-result-v1",
         validation="physical_validation_pending",
@@ -422,9 +551,48 @@ def run_ideal_shor(
         modulus=N,
         base=a,
         counting_qubits=m_count,
-        work_qubits=meta["work_qubits"],
+        work_qubits=n_work,
         total_qubits=meta["total_qubits"],
+        resource_accounting=dict(
+            algorithm_circuit_qubits=m_count + n_work,
+            algorithm_work_qubits=n_work,
+            algorithm_control_qubits=m_count,
+            compiler_architecture="beauregard_2003_2n_plus_3_sequential_control",
+            compiler_resource_qubits=2 * n_work + 3,
+            actually_simulated_statevector_qubits=m_count + n_work,
+            simulation_execution_kind="exact_full_statevector_oracle_modexp_plus_native_1q_cz_iqft",
+            is_gate_by_gate_algorithm_execution=False,
+            iqft_is_gate_by_gate=True,
+            modexp_is_oracle_permutation=True,
+            non_equivalence_note=(
+                f"Ideal mode evolves the full {m_count + n_work}-qubit ({n_work}+{m_count}) statevector "
+                f"using exact bijective permutation oracles for controlled-U_{{a^(2^k)}} and gate-by-gate "
+                f"native 1Q+CZ inverse QFT; the {2 * n_work + 3}-qubit Beauregard compiler is reported "
+                "separately as a resource estimate only."
+            ),
+        ),
+        qec_execution_status=dict(
+            shor_is_error_corrected=False,
+            status="ideal_noiseless_physical_algorithm_benchmark_no_qec",
+            five_logical_memory_coupled=False,
+        ),
+        stage_connection_status=dict(
+            L1_optics_and_fields="not_connected",
+            L2_preparation_and_loading="not_connected",
+            L3_rearrangement="not_connected",
+            L3_transport="not_connected",
+            L4_single_qubit_gate="not_connected",
+            L4_two_qubit_gate="not_connected",
+            L5_readout="not_connected",
+            L5_qec_memory="not_connected",
+        ),
+        order_and_bit_order_audit=dict(
+            base_order_r=exact_metrics["true_order_diagnostic"],
+            stage_multipliers=meta["stage_multipliers"],
+            bit_order_audit=meta["bit_order_audit"],
+        ),
         attempts=shots,
+        readable_shots=shots,
         seed=seed,
         max_multiplier=max_multiplier,
         iqft_gate_counts=meta["iqft_gate_counts"],
@@ -437,12 +605,15 @@ def run_ideal_shor(
         conditional_factor_success_extended=e2e_ext,
         given_layout_factor_success_direct=e2e_direct,
         given_layout_factor_success_extended=e2e_ext,
+        full_process_factor_success_direct=None,
+        full_process_factor_success_extended=None,
+        full_process_not_available_reason="ideal_benchmark_excludes_L1_to_L5_physical_loss_and_noise",
         expected_attempts_to_factor_direct=(1.0 / e2e_direct["rate"] if e2e_direct["rate"] > 0 else None),
         expected_attempts_to_factor_extended=(1.0 / e2e_ext["rate"] if e2e_ext["rate"] > 0 else None),
         assumptions=[
             "Controlled modular multiplication is applied as an exact bijective permutation oracle (no hardcoded factors or period).",
             "Inverse QFT is executed via exact native 1Q (H, P, Rz) + CZ gates on the counting register.",
-            "Ideal mode excludes transport loss, gate error/leakage, and readout loss/misclassification.",
+            "Ideal mode does NOT connect L1-L5 physical models (loading, rearrangement, transport, gate noise, readout loss/error).",
         ],
     )
     distribution = dict(

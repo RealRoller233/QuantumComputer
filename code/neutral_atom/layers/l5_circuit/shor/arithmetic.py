@@ -300,6 +300,19 @@ def compile_shor_gate_budget(
         counting_qubits=m_count,
         beauregard_total_qubits=2 * n_work + 3,
         standard_qft_oracle_qubits=m_count + n_work,
+        resource_accounting=dict(
+            algorithm_circuit_qubits=m_count + n_work,
+            algorithm_work_qubits=n_work,
+            algorithm_control_qubits=m_count,
+            compiler_architecture="beauregard_2003_2n_plus_3_sequential_control",
+            compiler_resource_qubits=2 * n_work + 3,
+            is_gate_by_gate_5plus11_decomposition=False,
+            non_equivalence_note=(
+                f"Compiled native 1Q+CZ counts belong to the {2 * n_work + 3}-qubit Beauregard (2003) "
+                f"sequential-control architecture (1 reused control + {n_work} work + {n_work + 1} accumulator + 1 ancilla), "
+                f"NOT a gate-by-gate execution decomposition of the {m_count + n_work}-qubit ({n_work}+{m_count}) standard-QPE circuit."
+            ),
+        ),
         stages=stages,
         modexp_totals=dict(cz_count=total_cz, single_qubit_count=total_1q, circuit_depth=total_depth),
         iqft_totals=iqft_summary,

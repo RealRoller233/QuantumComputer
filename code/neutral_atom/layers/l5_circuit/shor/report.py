@@ -60,14 +60,28 @@ def render_shor_run(run_dir: Path) -> tuple[Path, Path]:
     ax_spec.legend(fontsize=8.5, loc="upper right")
 
     tc = shor["terminal_counts"]
-    labels_map = [
-        ("factor_found", "Factor found", "#2d7d6f"),
-        ("factor_failed", "Readable, no factor", "#6c8ebf"),
-        ("readout_loss", "Readout loss", "#e09f3e"),
-        ("gate_leakage", "Gate leakage", "#b63a4c"),
-        ("transport_loss", "Transport loss", "#8e6c88"),
-        ("transport_initially_unbound", "Initially unbound", "#5c677d"),
-    ]
+    if "factor_recovered" in tc:
+        labels_map = [
+            ("factor_recovered", "Factor recovered", "#2d7d6f"),
+            ("continued_fraction_failed", "CF/gcd failed", "#6c8ebf"),
+            ("gate_error", "Gate error", "#457b9d"),
+            ("readout_error", "Readout error", "#c97a2b"),
+            ("readout_loss", "Readout loss", "#e09f3e"),
+            ("gate_leakage", "Gate leakage", "#b63a4c"),
+            ("transport_loss", "Transport loss", "#8e6c88"),
+            ("transport_initially_unbound", "Initially unbound", "#5c677d"),
+            ("rearrangement_failed", "Rearrangement failed", "#7f5539"),
+            ("loading_insufficient", "Loading insufficient", "#3d405b"),
+        ]
+    else:
+        labels_map = [
+            ("factor_found", "Factor found", "#2d7d6f"),
+            ("factor_failed", "Readable, no factor", "#6c8ebf"),
+            ("readout_loss", "Readout loss", "#e09f3e"),
+            ("gate_leakage", "Gate leakage", "#b63a4c"),
+            ("transport_loss", "Transport loss", "#8e6c88"),
+            ("transport_initially_unbound", "Initially unbound", "#5c677d"),
+        ]
     names = [lbl for _, lbl, _ in labels_map]
     vals = [tc.get(k, 0) for k, _, _ in labels_map]
     cols = [c for _, _, c in labels_map]

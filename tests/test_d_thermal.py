@@ -1,4 +1,5 @@
 import csv
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -34,6 +35,30 @@ class ThermalIntegration(unittest.TestCase):
         for r in [2., 2.12, 8.1]:
             with self.assertRaises(CoverageError):
                 run(r)
+
+    def test_explicit_short_range_candidate_and_coverage_floor(self):
+        direct_path = PACKET/"70S_direct.csv"
+        candidate_path = ROOT/"review/a-short-range-70s-review/candidate_short_positive_branch.csv"
+        def sample(r):
+            return dict(draw_id=0, atoms=[
+                dict(atom_id=name, xyz_m=[x, 0., 0.], retained=True, initially_bound=True)
+                for name, x in (("a", 0.), ("b", r*1e-6))])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            shutil.copyfile(candidate_path, folder/"70S_short_positive_surrogate.csv")
+            for name in ("r", "energyLevels", "highlight"):
+                shutil.copyfile(ROOT/f"results/week1/l2_preparation/arc_theta90_{name}.csv",
+                                folder/f"arc_theta90_{name}.csv")
+            with direct_path.open() as stream:
+                direct = list(csv.DictReader(stream))
+            short = interactions(folder, {"draws": [sample(2.1)]}, direct)[0]
+            self.assertEqual(short["source"], "A_short_positive_surrogate")
+            self.assertAlmostEqual(short["V1_over_hbar_rad_s"],
+                                   2*np.pi*1e6*3556.566380847603, delta=1e-4)
+            seam = interactions(folder, {"draws": [sample(2.5)]}, direct)[0]
+            self.assertEqual(seam["source"], "A_direct")
+            with self.assertRaises(CoverageError):
+                interactions(folder, {"draws": [sample(2.039)]}, direct)
 
     def test_empty_and_unresolved_keep_denominators(self):
         with (PACKET/"loading/index_p11.csv").open() as f:

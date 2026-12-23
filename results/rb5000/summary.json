@@ -1,0 +1,58 @@
+{
+  "trials": 1000,
+  "stages": 11000,
+  "threshold": 5000,
+  "single": {
+    "successes": 1000,
+    "total": 1000,
+    "rate": 1.0,
+    "wilson95": [
+      0.996173241514445,
+      1.0
+    ]
+  },
+  "accepted": true,
+  "singles_percentiles_0_5_50_95_100": [
+    5284.0,
+    5561.0,
+    5721.0,
+    5848.0,
+    5946.0
+  ],
+  "shortage": 0,
+  "transport_runs": 1000,
+  "planned_full": 1000,
+  "full": {
+    "successes": 931,
+    "total": 1000,
+    "rate": 0.931,
+    "wilson95": [
+      0.9135852797713628,
+      0.9451160544140889
+    ]
+  },
+  "moved": 2188264,
+  "transport_loss": 26177,
+  "background": 46431,
+  "patch_available": {
+    "successes": 1000,
+    "total": 1000,
+    "rate": 1.0,
+    "wilson95": [
+      0.996173241514445,
+      1.0
+    ]
+  },
+  "fallback_patch": 1,
+  "read_errors": 22,
+  "read_bits": 33000,
+  "logical_errors": {
+    "successes": 7,
+    "total": 1000,
+    "rate": 0.007,
+    "wilson95": [
+      0.0033948684009907646,
+      0.014378315465766588
+    ]
+  }
+}

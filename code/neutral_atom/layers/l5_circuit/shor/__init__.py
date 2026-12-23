@@ -6,11 +6,13 @@ from .arithmetic import (
     estimate_shor_resources,
 )
 from .circuit import (
+    continued_fraction_convergents,
     continued_fraction_factor,
     execute_shor_ideal,
     inverse_qft_native_ops,
     random_baseline_stats,
     run_ideal_shor,
+    verify_iqft_bit_order,
 )
 from .noise import (
     apply_noise_overrides,
@@ -24,6 +26,7 @@ __all__ = [
     "apply_noise_overrides",
     "compile_controlled_modmul_beauregard",
     "compile_shor_gate_budget",
+    "continued_fraction_convergents",
     "continued_fraction_factor",
     "estimate_shor_resources",
     "execute_shor",
@@ -35,4 +38,5 @@ __all__ = [
     "render_shor_run",
     "run_ideal_shor",
     "run_noisy_shor",
+    "verify_iqft_bit_order",
 ]

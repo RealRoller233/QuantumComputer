@@ -1,0 +1,17 @@
+{
+  "schema": "neutral_atom/shor-config-v1",
+  "modulus": 21,
+  "base": 2,
+  "counting_qubits": 11,
+  "shots": 2000,
+  "seed": 20261223,
+  "max_multiplier": 4,
+  "noise_scope": "ideal",
+  "physics_run": null,
+  "loading_mode": "not_connected",
+  "reservoir_sites": null,
+  "rearrangement_mode": "not_connected",
+  "rearrangement_report": null,
+  "rearrangement_scenario": null,
+  "decimal_resource_modulus": 10403
+}

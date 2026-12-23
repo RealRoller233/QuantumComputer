@@ -29,7 +29,7 @@ def main():
     shor.add_argument("--physics-run", type=Path, default=None, help="Source run directory for L3/L4/L5 noise")
     shor.add_argument(
         "--noise-scope",
-        choices=("ideal", "qft_only", "full_compiled_gate_budget"),
+        choices=("ideal", "qft_only", "beauregard_gate_budget_surrogate", "full_compiled_gate_budget"),
         default=None,
         help="Noise injection scope when --physics-run is provided",
     )
@@ -64,10 +64,11 @@ def main():
             shots_override=args.shots,
             seed_override=args.seed,
         )
-        rate = report["shor"]["given_layout_factor_success_direct"]["rate"]
+        gl = report["shor"].get("given_layout_factor_success_direct")
+        rate_str = f"{gl['rate']:.4f}" if gl is not None else "N/A"
         print(
             f"{report['status']} scope={report['scope']} N={report['shor']['modulus']} "
-            f"a={report['shor']['base']} direct_factor={rate:.4f} {args.out}"
+            f"a={report['shor']['base']} direct_factor={rate_str} {args.out}"
         )
     else:
         from .runner import execute

@@ -100,3 +100,42 @@ th{background:#eff4fa;font-weight:500}
 #shotInfo>div{position:absolute;right:0;top:calc(100% + 9px);z-index:5;background:white;padding:12px 16px;width:min(355px,90vw);border:1px solid #ccd9ed;box-shadow:0 6px 18px #12243d1f;border-radius:6px}
 #runInfo{font:12px/1.6 sans-serif;color:#2056a2}
 @media(max-width:820px){#shotInfo>div{left:0;right:auto}#runInfo{font-size:11px}}
+
+/* Shor Factoring Workspace */
+#wsSwitch{background:#1d3150;padding:3px;border-radius:6px}
+#wsSwitch button{color:#b7cde6;font-size:12px;padding:5px 12px}
+#wsSwitch .on{background:#315be8;color:#fff}
+.shorBanner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;background:#101e33;color:#e7f0ff;padding:10px 14px;border-radius:6px;margin-bottom:10px;font-size:12px}
+.shorBanner span{color:#adc4e2}
+.shorLayout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;align-items:start}
+.shorSidebar{position:sticky;top:8px;max-height:calc(100vh - 18px);overflow:auto;padding:14px}
+.shorSidebar select{width:100%;margin-bottom:6px}
+.shorPresets{display:flex;flex-direction:column;gap:5px;margin:8px 0 10px}
+.presetBtn{text-align:left;font-size:11.5px;padding:6px 8px;background:#f5f8fd;border:1px solid #d5e0f2}
+.presetBtn:hover{background:#eaf2ff;border-color:var(--blue)}
+.shorGrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0}
+.shorGrid2 label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--sub)}
+.shorGrid2 input,.shorGrid2 select{width:100%;font:12px var(--mono);border:1px solid #cad6e5;border-radius:4px;padding:5px 6px;background:#fafcff}
+.shorChips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0 8px}
+.chipBtn{padding:2px 7px;font:11px var(--mono);border-radius:4px;background:#f4f7fc}
+.chipBtn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.shorEstBox{background:#f1f6fc;border:1px solid #d5e2f5;border-radius:5px;padding:9px 10px;margin-top:8px;font-size:11.5px;line-height:1.6}
+.estRows{display:grid;grid-template-columns:1fr;gap:2px;margin-top:4px;font-family:var(--mono);font-size:11px}
+.shorCheck{display:flex;align-items:flex-start;gap:7px;margin-top:10px;font-size:12px;color:var(--ink);cursor:pointer}
+.primaryBtn{background:var(--blue);color:#fff;border:0;font-weight:600;padding:8px 14px}
+.primaryBtn:hover{background:#1d4ab0;color:#fff}
+.shorNotice{margin-top:9px;font-size:12px;color:var(--sub);overflow-wrap:anywhere}
+.shorNotice.error,.errText{color:#b4362e}
+.shorPanel{border-radius:0 0 5px 5px;border-top:0;padding:16px;overflow:auto}
+.shorPanel h3{margin:8px 0 6px;font-size:14px}
+.shorKpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.shorKpis .stat{border-left:1px solid var(--edge);padding:0 12px}
+.shorKpis .stat:first-child{border:0;padding-left:0}
+.shorSvg{display:block;width:100%;max-height:220px;background:#fafcff;border:1px solid #e2e8f2;border-radius:4px;margin:6px 0 12px}
+.shorLegendRow{display:flex;gap:16px;font-size:11.5px;color:var(--sub);margin:4px 0}
+.shorLegendRow i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.badge-ok,.badge-warn,.badge-off{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-ok{background:#e1f6ee;color:#146c4b}
+.badge-warn{background:#fff3d6;color:#935c04}
+.badge-off{background:#fde9e8;color:#a82e2a}
+@media(max-width:1050px){.shorLayout{grid-template-columns:1fr}.shorSidebar{position:static;max-height:none}.shorKpis{grid-template-columns:repeat(2,1fr)}}

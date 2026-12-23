@@ -21,6 +21,11 @@ from .noise import (
     run_noisy_shor,
 )
 from .report import plot_shor_scan, render_shor_run
+from .semiclassical import (
+    run_semiclassical_shor,
+    semiclassical_exact_distribution,
+    validate_semiclassical_inputs,
+)
 
 __all__ = [
     "apply_noise_overrides",
@@ -38,5 +43,8 @@ __all__ = [
     "render_shor_run",
     "run_ideal_shor",
     "run_noisy_shor",
+    "run_semiclassical_shor",
+    "semiclassical_exact_distribution",
+    "validate_semiclassical_inputs",
     "verify_iqft_bit_order",
 ]

@@ -3,9 +3,10 @@ import argparse
 import time
 from threading import Event
 if __package__:
-    from . import controls
+    from . import controls, shor_service
 else:
     import controls
+    import shor_service
 
 CANCEL = Event()
 import gzip
@@ -111,6 +112,37 @@ def batch(items):
         job.update(state)
 
 
+def shor_batch(key, p):
+    try:
+        with LOCK:
+            job.update(key=key, params=p, phase="准备 Shor 配置", kind="shor")
+
+        def set_phase(text):
+            with LOCK:
+                job.update(phase=text)
+
+        shor_service.simulate_shor(
+            key,
+            p,
+            root=ROOT,
+            reference_dir=REFERENCE,
+            runs_dir=RUNS,
+            cancel_event=CANCEL,
+            set_phase=set_phase,
+        )
+        with LOCK:
+            job.update(completed=[key], state="cancelled" if CANCEL.is_set() else "done")
+    except Exception as exc:
+        message = str(exc)
+        log = RUNS / key / "run.log"
+        if isinstance(exc, subprocess.CalledProcessError) and log.is_file():
+            lines = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+            if lines:
+                message = lines[-1][:250]
+        with LOCK:
+            job.update(state="cancelled" if CANCEL.is_set() else "error", message=message)
+
+
 def simulate(key, p):
     work = RUNS / key
     work.mkdir(parents=True)
@@ -189,6 +221,17 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
+    def send_json_error(self, code, message):
+        body = json.dumps({"error": str(message)}, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        self.wfile.write(body)
+
     def allowed(self):
         return self.headers.get("Host") in (f"127.0.0.1:{self.server.server_port}",
                                              f"localhost:{self.server.server_port}")
@@ -199,18 +242,48 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
             return self.send((UI / "index.html").read_bytes(), "text/html")
-        if path in ("/viewer.js", "/studio.js", "/vendor/OrbitControls.js", "/vendor/three.module.min.js",
-                    "/vendor/three.core.min.js"):
+        if path in ("/viewer.js", "/studio.js", "/shor_panel.js", "/vendor/OrbitControls.js",
+                    "/vendor/three.module.min.js", "/vendor/three.core.min.js"):
             return self.send((UI / path[1:]).read_bytes(), "text/javascript")
         if path == "/studio.css":
             return self.send((UI / "studio.css").read_bytes(), "text/css")
         if path == "/bench.json":
             return self.send((UI / "bench.json.gz").read_bytes(), compressed=True)
         if path == "/status":
-            runs = sorted((f.parent.name for f in RUNS.glob("*/ready")), reverse=True)
+            all_ready = sorted((f.parent.name for f in RUNS.glob("*/ready")), reverse=True)
+            runs = [name for name in all_ready if not name.startswith("shor-")]
+            shor_runs = [name for name in all_ready if name.startswith("shor-")]
             with LOCK:
                 state = dict(job)
-            return self.send(dict(job=state, runs=runs, presets=PRESETS, fields=controls.FIELDS, version="studio-2"))
+            return self.send(
+                dict(
+                    job=state,
+                    runs=runs,
+                    presets=PRESETS,
+                    fields=controls.FIELDS,
+                    shorRuns=shor_runs,
+                    shorPresets=shor_service.SHOR_PRESETS,
+                    shorPhysicsSources=shor_service.list_physics_sources(ROOT, REFERENCE, RUNS),
+                    version="studio-2",
+                )
+            )
+        shor_match = re.fullmatch(r"/shor/(result|report|csv)/([a-z0-9_-]+)", path)
+        if shor_match:
+            kind, key = shor_match.groups()
+            work = RUNS / key
+            if not (key.startswith("shor-") and (work / "ready").is_file()):
+                return self.send_error(404)
+            if kind == "result":
+                try:
+                    return self.send(shor_service.load_shor_result(work))
+                except (OSError, KeyError, ValueError):
+                    return self.send_error(422, "Shor run data missing or invalid")
+            if kind == "report":
+                return self.send(read(work / "output/report.json"))
+            csv_file = work / "output/L5/shor/attempts.csv"
+            if csv_file.is_file():
+                return self.send(csv_file.read_bytes(), "text/csv")
+            return self.send_error(404)
         match = re.fullmatch(r"/(result|report|camera)/([a-z0-9_-]+)(?:/(grover))?", path)
         if match:
             kind, key, sub = match.groups()
@@ -235,8 +308,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        if (not self.allowed() or self.path not in ("/run", "/cancel") or self.headers.get("Origin") !=
-                "http://" + self.headers["Host"] or self.headers.get_content_type() != "application/json"):
+        if (not self.allowed() or self.path not in ("/run", "/cancel", "/shor/run", "/shor/estimate") or
+                self.headers.get("Origin") != "http://" + self.headers["Host"] or
+                self.headers.get_content_type() != "application/json"):
             return self.send_error(403)
         if self.path == "/cancel":
             with LOCK:
@@ -246,9 +320,35 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= 131072:
-                raise ValueError()
-            p = json.loads(self.rfile.read(length))
-            points = p if isinstance(p, list) else [p]
+                raise ValueError("请求体长度无效")
+            payload = json.loads(self.rfile.read(length))
+        except ValueError:
+            return self.send_error(400)
+
+        if self.path == "/shor/estimate":
+            try:
+                return self.send(shor_service.estimate_payload(payload))
+            except ValueError as exc:
+                return self.send_json_error(400, str(exc))
+
+        if self.path == "/shor/run":
+            try:
+                clean = shor_service.check_shor(payload, ROOT, REFERENCE, RUNS)
+            except ValueError as exc:
+                return self.send_json_error(400, str(exc))
+            with LOCK:
+                if job["state"] == "running":
+                    return self.send_error(409)
+                key = "shor-" + datetime.now().strftime("%Y%m%d-%H%M%S-") + uuid4().hex[:6]
+                CANCEL.clear()
+                job.clear()
+                job.update(state="running", kind="shor", key=key, params=clean, total=1,
+                           completed=[], phase="准备 Shor 配置", started=time.time())
+                Thread(target=shor_batch, args=(key, clean), daemon=True).start()
+            return self.send({"key": key})
+
+        try:
+            points = payload if isinstance(payload, list) else [payload]
             if not 1 <= len(points) <= 40:
                 raise ValueError()
             for point in points:
@@ -262,7 +362,7 @@ class Handler(BaseHTTPRequestHandler):
             items = [(key if len(points)==1 else f"{key}-{i:02d}", p) for i,p in enumerate(points)]
             CANCEL.clear()
             job.clear()
-            job.update(state="running", key=items[0][0], params=points[0], total=len(items),
+            job.update(state="running", kind="optical", key=items[0][0], params=points[0], total=len(items),
                        completed=[], phase="准备配置", started=time.time())
             Thread(target=batch, args=(items,), daemon=True).start()
         self.send({"key": key})

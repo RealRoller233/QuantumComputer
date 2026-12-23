@@ -128,9 +128,11 @@ body:has(.big){overflow:hidden}
 <link rel="stylesheet" href="/studio.css">
 <header><nav class="wrap">
 <div class="flex logo"><svg width="36" height="36" viewBox="-18 -18 36 36" fill="none" stroke="currentColor" stroke-width="1.65"><ellipse rx="17" ry="6.5"/><ellipse rx="17" ry="6.5" transform="rotate(60)"/><ellipse rx="17" ry="6.5" transform="rotate(120)"/><circle r="2" fill="white"/></svg>AtomLab<span class="divider">⁸⁷Rb 中性原子仿真</span></div>
+<div class="segment" id="wsSwitch"><button class="on" aria-pressed="true">光学台 · Bell / Grover</button><button aria-pressed="false">Shor 因子分解</button></div>
 <span id="online">正在连接</span></nav></header>
 <main class="wrap">
 <div id="connection" role="alert" hidden><span id="problem"></span><button id="retry">重新连接</button></div>
+<div id="opticalWorkspace">
 <div class="row heading">
 <div class="flex"><label for="history">实验记录</label><select id="history"></select><button id="pin">设为对照</button></div>
 <div class="flex"><details class="hint" id="shotInfo"><summary id="runInfo">重复次数说明</summary><div><p id="attemptExample"></p><p id="attemptAdvice"></p><button data-jump="section">找到求解设置</button></div></details><button id="cancel" disabled>■ 停止</button><button id="run">▶ <span>运行仿真</span></button></div></div>
@@ -215,6 +217,8 @@ body:has(.big){overflow:hidden}
 <details class="hint"><summary>怎么读控制时序？</summary><p>每行是一条控制指令。开始时间从实验起点计，持续时间是这一步占用的时长。点击一行可让回放跳到该步。</p><p>H 门能把确定的量子态变成叠加态，X 门交换 0 和 1，CZ 门给 11 分量加上负号。最后读出两位测量结果。</p></details><div id="eventTable"></div></section>
 </div></div>
 <div class="foot"><small>整机为 Blender 53S 装置参考，门区按当前场景回放。光束、原子半径及播放时长为示意，仿真结果待标定。</small><small>运行目录 · runs/ui/</small></div>
+</div>
+<div id="shorWorkspace" hidden></div>
 </main>
 <script>
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US')
@@ -222,7 +226,11 @@ const names={ce:'201.98 μK · 相机',ce_cold:'5 μK · 相机',thermal:'201.98
 let presets, current, key, cold=false, camera=true, grover=false, timer, lastRequest=0
 async function api(path,options){
   const r=await fetch(path,{...options,signal:AbortSignal.timeout(12000)})
-  if(!r.ok)throw Error(({409:'已有仿真正在运行，请稍后重试。',403:'请从本机地址 http://127.0.0.1:8766/ 重新打开。',422:'报告不完整，请换一条记录或重新运行。'})[r.status]||'请求失败 '+r.status)
+  if(!r.ok){
+    let detail=''
+    try{const j=await r.json();if(j&&j.error)detail=j.error}catch{}
+    throw Error(detail||({409:'已有仿真正在运行，请稍后重试。',403:'请从本机地址 http://127.0.0.1:8766/ 重新打开。',422:'报告不完整，请换一条记录或重新运行。'})[r.status]||'请求失败 '+r.status)
+  }
   return r.json()
 }
 function select(id,index){
@@ -533,6 +541,15 @@ async function poll(){
   try{
     const s=await api('/status')
     online()
+    window.shorUI?.onStatus(s)
+    if(s.job.kind==='shor'){
+      if(s.job.state==='running'){
+        busy(true);$('cancel').disabled=false
+        setTimeout(poll,1300);return
+      }
+      $('cancel').disabled=true;watching=false;busy(false);historyOptions(s)
+      return
+    }
     if(s.job.state==='running'){
       if(!watching){watching=true;sync(s.job.params);$('badge').textContent='上次结果'}
       busy(true);$('cancel').disabled=false
@@ -563,11 +580,12 @@ async function connect(){
   try{
     const status=await api('/status')
     online();historyOptions(status)
+    window.shorUI?.onStatus(status)
     if(!current)await show('ce')
     if(!current){offline();return}
     if(!viewer)start3d()
     if(status.job.state==='running'||watching)await poll()
-    else {busy(false);await plotBatch(status.job)}
+    else {busy(false);if(status.job.kind!=='shor')await plotBatch(status.job)}
   }catch(e){offline()}
   finally{connecting=false}
 }
@@ -575,4 +593,5 @@ $('retry').onclick=()=>isFile?location.assign('http://127.0.0.1:8766/'):connect(
 if(isFile)$('retry').textContent='打开本地实验台'
 </script>
 <script src="studio.js"></script>
+<script src="shor_panel.js"></script>
 </html>

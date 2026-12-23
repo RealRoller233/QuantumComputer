@@ -1329,7 +1329,50 @@ def execute_shor(
         shor_dir = root / "L5/shor"
 
         decimal_n = cfg.get("decimal_resource_modulus", 10403)
-        if scope == "ideal":
+        qft_arch = cfg.get("qft_architecture", "standard_qpe")
+        if qft_arch == "semiclassical_qft":
+            from .semiclassical import run_semiclassical_shor
+
+            if scope == "ideal":
+                profile = None
+            else:
+                source_path = Path(cfg["physics_run"])
+                if not source_path.is_absolute() and config_path is not None:
+                    source_path = (Path(config_path).parent / source_path).resolve()
+                rearr_rep = cfg.get("rearrangement_report")
+                if rearr_rep is not None:
+                    rearr_path = Path(rearr_rep)
+                    if not rearr_path.is_absolute() and config_path is not None:
+                        rearr_path = (Path(config_path).parent / rearr_path).resolve()
+                else:
+                    rearr_path = None
+                profile = apply_noise_overrides(
+                    load_l1_l5_noise_profile(
+                        source_path,
+                        loading_mode=cfg.get("loading_mode", "not_connected"),
+                        reservoir_sites=cfg.get("reservoir_sites"),
+                        rearrangement_mode=cfg.get("rearrangement_mode", "not_connected"),
+                        rearrangement_report=rearr_path,
+                        rearrangement_scenario=cfg.get("rearrangement_scenario"),
+                    ),
+                    noise_overrides,
+                )
+            payload = run_semiclassical_shor(
+                N=cfg["modulus"],
+                a=cfg["base"],
+                m=cfg.get("counting_qubits"),
+                noise_profile=profile,
+                noise_scope=scope,
+                shots=cfg["shots"],
+                seed=cfg["seed"],
+                max_multiplier=cfg.get("max_multiplier", 4),
+            )
+            gate_budget = payload["gate_budget"]
+            noise_profile = payload["noise_profile"]
+            if noise_profile is not None:
+                write(shor_dir / "noise_profile.json", noise_profile)
+            write(shor_dir / "semiclassical_distribution.json", payload["distribution"])
+        elif scope == "ideal":
             payload = run_ideal_shor(
                 N=cfg["modulus"],
                 a=cfg["base"],

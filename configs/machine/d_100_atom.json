@@ -1,0 +1,16 @@
+{
+  "target_rows": 10,
+  "target_cols": 10,
+  "target_pitch_um": 3.6,
+  "reservoir_pitch_um": 6.0,
+  "gap_um": 6.0,
+  "clearance_um": 1.5,
+  "move_duration_s": 0.000205,
+  "transport": "../knobs/d_transport.json",
+  "root_seed": 20261215,
+  "trials": 1000,
+  "scenarios": [
+    {"name": "p50", "stream": 0, "probability": 0.5, "sites": 235, "cols": 16},
+    {"name": "p06728", "stream": 1, "probability": 0.06728, "sites": 1841, "cols": 43}
+  ]
+}

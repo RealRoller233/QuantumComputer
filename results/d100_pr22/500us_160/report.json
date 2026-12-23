@@ -1,0 +1,326 @@
+{
+  "schema": "d-array-screen-v1",
+  "config": {
+    "target_rows": 10,
+    "target_cols": 10,
+    "target_pitch_um": 3.6,
+    "reservoir_pitch_um": 6.0,
+    "gap_um": 6.0,
+    "clearance_um": 1.5,
+    "move_duration_s": 0.0005,
+    "transport": "../knobs/d_transport.json",
+    "root_seed": 20261215,
+    "trials": 1000,
+    "scenarios": [
+      {
+        "name": "p50",
+        "stream": 0,
+        "probability": 0.5,
+        "sites": 235,
+        "cols": 16
+      },
+      {
+        "name": "p06728",
+        "stream": 1,
+        "probability": 0.06728,
+        "sites": 1841,
+        "cols": 43
+      }
+    ]
+  },
+  "transport_reference": {
+    "schema_version": "neutral_atom/d-transport-config-v1",
+    "model": "classical_2d_independent_gaussian_traps",
+    "physical_parameters": {
+      "mass_kg": 1.443160648e-25,
+      "trap_depth_k": 0.001,
+      "waist_m": 1e-06,
+      "temperature_k": 0.0002019830017413331
+    },
+    "parameter_sources": {
+      "mass_kg": "Rb87 mass, rounded SI value",
+      "trap_depth_k": "A preparation.tweezer.depth_mK / 1000; design candidate",
+      "waist_m": "A preparation.tweezer.waist_um / 1000000; design candidate",
+      "temperature_k": "A preparation.cooling.temperature_final_uK / 1000000; phenomenological endpoint, not E's 5 uK assumption"
+    },
+    "schedule": {
+      "move_duration_s": 2e-05,
+      "gate_hold_s": 5e-05
+    },
+    "precision": {
+      "samples": 256,
+      "seed": 20261209,
+      "steps_per_period": 160,
+      "max_steps": 100000
+    },
+    "optimization": {
+      "move_durations_s": [
+        2e-05,
+        5e-05,
+        0.0001,
+        0.00015,
+        0.000175,
+        0.00019,
+        0.000195,
+        0.0002,
+        0.000205,
+        0.00021,
+        0.00022,
+        0.00025,
+        0.0005
+      ],
+      "constraints": {
+        "minimum_target_retention_wilson_lower95": 0.95,
+        "maximum_target_cold_offset_m": 1e-07,
+        "maximum_target_cold_speed_m_s": 0.01
+      },
+      "constraint_status": "design_assumptions_pending_B_C_E_review",
+      "objective": "minimum_total_duration_among_grid_candidates_meeting_constraints"
+    },
+    "benchmark": {
+      "trials": 100,
+      "seed": 20261209,
+      "load_probability": 0.5,
+      "max_search_states": 1000
+    },
+    "independent_validation": {
+      "samples": 512,
+      "seed": 20261211
+    },
+    "source_model": {
+      "reference": "https://github.com/RealRoller233/QuantumComputer/blob/e552f1c77ad43b3edd600ef61250deec1d602032/code/neutral_atom/transport.py",
+      "relationship": "Same finite-depth Gaussian force and minimum-jerk command; D extends to 2D and a continuous multi-event timeline. Not a drop-in E implementation."
+    }
+  },
+  "effective_schedule": {
+    "move_duration_s": 0.0005,
+    "hold_s": 5e-05,
+    "steps_per_period": 160,
+    "draws_per_layout": 1
+  },
+  "versions": {
+    "python": "3.12.14",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "scope": "Model only. One pickup draw per atom. No gate, camera or hardware validation.",
+  "seed_rule": "SeedSequence([root_seed, stream, trial]).spawn(2) -> layout, pickup",
+  "scenarios": [
+    {
+      "terminal_counts": {
+        "insufficient_atoms": 10,
+        "lane_clearance_failed": 0,
+        "initially_unbound": 881,
+        "transport_loss": 72,
+        "all_retained": 37
+      },
+      "trials": 1000,
+      "any_loss_after_pickup_given_filled": {
+        "successes": 698,
+        "total": 990,
+        "rate": 0.705050505050505,
+        "wilson95": [
+          0.6758955219472076,
+          0.7326203398098228
+        ]
+      },
+      "loaded_enough": {
+        "successes": 990,
+        "total": 1000,
+        "rate": 0.99,
+        "wilson95": [
+          0.9816905311296853,
+          0.9945592455544707
+        ]
+      },
+      "filled_given_enough": {
+        "successes": 990,
+        "total": 990,
+        "rate": 1.0,
+        "wilson95": [
+          0.9961347367966994,
+          1.0
+        ]
+      },
+      "initially_all_bound_given_filled": {
+        "successes": 109,
+        "total": 990,
+        "rate": 0.1101010101010101,
+        "wilson95": [
+          0.09208923524915491,
+          0.1311269093901865
+        ]
+      },
+      "kept_all_given_initially_all_bound": {
+        "successes": 37,
+        "total": 109,
+        "rate": 0.3394495412844037,
+        "wilson95": [
+          0.2573759686429742,
+          0.4324543440294697
+        ]
+      },
+      "kept_all_given_filled": {
+        "successes": 37,
+        "total": 990,
+        "rate": 0.03737373737373737,
+        "wilson95": [
+          0.027234717736914292,
+          0.051089101550179906
+        ]
+      },
+      "kept_all_overall": {
+        "successes": 37,
+        "total": 1000,
+        "rate": 0.037,
+        "wilson95": [
+          0.026961180875554734,
+          0.05058239748206931
+        ]
+      },
+      "target_atom_counts": {
+        "planned": 99000,
+        "initially_unbound": 2207,
+        "lost_after_pickup": 1212,
+        "retained": 95581
+      },
+      "retained_per_filled_layout": {
+        "mean": 96.54646464646464,
+        "min": 89,
+        "max": 100
+      },
+      "distance_um": {
+        "mean": 7229.212121212121,
+        "min": 6226.8,
+        "max": 8212.8
+      },
+      "serial_time_s": {
+        "mean": 0.05005000000000001,
+        "min": 0.050050000000000004,
+        "max": 0.050050000000000004
+      },
+      "scenario": {
+        "name": "p50",
+        "stream": 0,
+        "probability": 0.5,
+        "sites": 235,
+        "cols": 16
+      },
+      "target_sites": 100,
+      "exact_capacity": 0.9906678834050736,
+      "capacity_one_less": 0.9890326747841394,
+      "span_um": [
+        90.0,
+        122.4
+      ]
+    },
+    {
+      "terminal_counts": {
+        "insufficient_atoms": 6,
+        "lane_clearance_failed": 0,
+        "initially_unbound": 896,
+        "transport_loss": 97,
+        "all_retained": 1
+      },
+      "trials": 1000,
+      "any_loss_after_pickup_given_filled": {
+        "successes": 975,
+        "total": 994,
+        "rate": 0.9808853118712274,
+        "wilson95": [
+          0.970338738080218,
+          0.9877292912135891
+        ]
+      },
+      "loaded_enough": {
+        "successes": 994,
+        "total": 1000,
+        "rate": 0.994,
+        "wilson95": [
+          0.9869718317581478,
+          0.9972473308581237
+        ]
+      },
+      "filled_given_enough": {
+        "successes": 994,
+        "total": 994,
+        "rate": 1.0,
+        "wilson95": [
+          0.9961502312950253,
+          1.0
+        ]
+      },
+      "initially_all_bound_given_filled": {
+        "successes": 98,
+        "total": 994,
+        "rate": 0.09859154929577464,
+        "wilson95": [
+          0.08157557992616901,
+          0.1186981780482472
+        ]
+      },
+      "kept_all_given_initially_all_bound": {
+        "successes": 1,
+        "total": 98,
+        "rate": 0.01020408163265306,
+        "wilson95": [
+          0.0018035477567974675,
+          0.055554809913420274
+        ]
+      },
+      "kept_all_given_filled": {
+        "successes": 1,
+        "total": 994,
+        "rate": 0.001006036217303823,
+        "wilson95": [
+          0.00017761217539598133,
+          0.005676482950695386
+        ]
+      },
+      "kept_all_overall": {
+        "successes": 1,
+        "total": 1000,
+        "rate": 0.001,
+        "wilson95": [
+          0.00017654637062607809,
+          0.0056425585979579355
+        ]
+      },
+      "target_atom_counts": {
+        "planned": 99400,
+        "initially_unbound": 2251,
+        "lost_after_pickup": 3889,
+        "retained": 93260
+      },
+      "retained_per_filled_layout": {
+        "mean": 93.82293762575453,
+        "min": 83,
+        "max": 100
+      },
+      "distance_um": {
+        "mean": 17900.16579476861,
+        "min": 14512.8,
+        "max": 21457.2
+      },
+      "serial_time_s": {
+        "mean": 0.050050000000000004,
+        "min": 0.050050000000000004,
+        "max": 0.050050000000000004
+      },
+      "scenario": {
+        "name": "p06728",
+        "stream": 1,
+        "probability": 0.06728,
+        "sites": 1841,
+        "cols": 43
+      },
+      "target_sites": 100,
+      "exact_capacity": 0.9900450769962958,
+      "capacity_one_less": 0.9898841689343354,
+      "span_um": [
+        252.0,
+        290.4
+      ]
+    }
+  ]
+}

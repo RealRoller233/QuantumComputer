@@ -4,7 +4,27 @@
 
 [AtomLab 图形工作台](ui/README.md) · [整机装配与回放](docs/整机装配说明.md) · [Blender 工程](results/ce-assembly/vacuum_bench.blend) · [双原子实验台](docs/experiment.md) · [阵列重排与线路结果](docs/D-week2-handoff.md)
 
-[课程仿真阶段审计、指标总表和复现入口](docs/final-draft-audit.md)
+[历史课程仿真审计](docs/final-draft-audit.md) · [当前 Shor-21 参数与复现摘要](docs/shor21_final_parameters.md)
+
+## 课程提交摘要
+
+| 项目 | 当前状态 |
+|---|---|
+| Shor-21 | 本机工作站已完成模型条件下的逐门 QEC 闭环，输入为 `21 = 3 × 7`，`full_physical_nonclifford_simulated=false` |
+| 实验硬件 | `physical_validation_pending`，没有真实装载、门、读出和完整 Shor shot 标定记录 |
+| 容错资源规划 | 1024 个光镊点位、748 个活跃物理位、680 个最低原子资源，均为模型规划值 |
+| 采购价格 | 核心光链历史公开价小计 ¥395,040，其余关键子系统仍需询价 |
+
+直接查看[最终参数与验收表](docs/shor21_final_parameters.md)和[已提交的 Shor-21 模型摘要](results/shor21/model-summary.md)。历史审计文档反映较早的课程基线，不覆盖最新容错资源模型。
+
+### 两条 Shor 结果线
+
+| 结果线 | 规模 | 可以声称的内容 | 不能声称的内容 |
+|---|---:|---|---|
+| 装置桥接模型 | 6 逻辑位、102 物理位 | 检查现有装置接口、点位容量和混合 Stim/PyMatching 路径 | 完整 13 逻辑位容错 Shor，或真实纠错收益 |
+| 资源规划与逐门执行器 | 13 逻辑位、5 工作位、d=3 | 在工作站模型中执行逐门算法门、综合征、解码和逻辑态更新 | 已在实验硬件上标定并跑通，或已完成物理非 Clifford 蒸馏 |
+
+两条结果线都使用 `physical_validation_pending`。1024 点位、748 个活跃物理位和 680 个最低原子资源是容量筛选值，不是实测装置能力。
 
 ![双原子虚拟实验台总装，展示铷源、真空传输、科学腔和控制光路](results/ce-assembly/vacuum_bench.png)
 
@@ -63,9 +83,9 @@ python ui/lab.py --open
 
 工作台支持在模型树或三维装置中选择器件、修改参数、按控制时序回放操作，以及扫描单个参数并导出 CSV。53S 可调整尝试次数，70S 的 Bell 和 Grover 线路各固定为 20,000 次。本地运行保存在 `runs/ui/`。详见 [AtomLab 使用说明](ui/README.md)。
 
-### 逐门容错 Shor-21 本地仿真
+### 模型条件下的逐门 QEC Shor-21
 
-项目提供一个不依赖图形界面的逐门 Shor-21 执行器，用于演示 `21 = 3 × 7` 的完整 QEC 闭环。它编译 Beauregard 半经典线路中的全部 `H`、`X`、`P`、`Rz` 和 `CZ` 门。每个门后都执行 d=3 表面码 X/Z 综合征循环，使用 PyMatching 解码，再把解码后的逻辑 Pauli frame 更新回 13 量子比特逻辑态矢量。控制位在每个半经典轮次测量、反馈和复位，最后用连分数恢复因子。
+项目提供一个不依赖图形界面的逐门 Shor-21 执行器，用于在模型条件下演示 `21 = 3 × 7` 的 QEC 闭环。它编译 Beauregard 半经典线路中的全部 `H`、`X`、`P`、`Rz` 和 `CZ` 门。每个门后都执行 d=3 表面码 X/Z 综合征循环，使用 PyMatching 解码，再把解码后的逻辑 Pauli frame 更新回 13 量子比特逻辑态矢量。控制位在每个半经典轮次测量、反馈和复位，最后用连分数恢复因子。真实实验硬件尚未完成整链路标定。
 
 ```powershell
 $env:PYTHONPATH = "$PWD/code"
@@ -147,7 +167,7 @@ python -m neutral_atom validate --config configs/week2/d_70s_ce.json --out runs/
 
 - [核心代码](code/neutral_atom/)和[输入契约](code/neutral_atom/foundation.json)定义计算流程与数据格式。[场景配置](configs/)引用[示例输入](examples/)和机器参数。
 - [辅助脚本](scripts/)用于参数扫描与数据检查，[Blender 脚本](design/)用于装配和回放。[项目计划](PLAN_v2.md)和[文献台账](docs/references.md)记录设计目标与参数来源。
-- 在个人分支 `feature/名字-主题` 上开发，开工前同步 `main`。代码改动用 `python -m pytest -q` 运行[测试](tests/)，在 PR 中注明复跑命令和结果。至少一位同学批准后由审核人合并，请勿直接推送到 `main`。
+- 在个人分支 `feature/名字-主题` 上开发，开工前同步 `main`。代码改动用 `python -m pytest -q tests ui` 运行[测试](tests/)，在 PR 中注明复跑命令和结果。仓库中的历史 `runs/_*` 快照会干扰递归收集，因此不使用无参数的全仓库 `pytest` 作为验收入口。至少一位同学批准后由审核人合并，请勿直接推送到 `main`。
 - 完整运行保留在本地 `runs/`，精选报告和图表放入 [results/](results/)。超过 10 MB 的原始数据、视频或未压缩演示文稿请使用共享存储。
 
 [GNU GPL v3](LICENSE)

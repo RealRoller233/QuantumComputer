@@ -1,6 +1,8 @@
-# 课程提交稿审查与复现入口
+# 历史课程提交稿审查与复现入口
 
-集成基线为 GitHub main 的 2e485e8，其中含 PR #21 的数值回归、读出与 QEC 扩展。器件记录保留原页面复核日期。本文把仓库结果分为项目模型输出、实验数据和未验证假设。仓库中没有本项目的装置实验测量记录。老师的视频只作为系统组织和呈现方式的参照，不能据此反推其真实器件型号、参数或原始数据。
+本文是基于 GitHub main `2e485e8` 的历史阶段审计，不是当前主线的最终参数表。当前主线请以 [`docs/shor21_final_parameters.md`](shor21_final_parameters.md)、[`docs/ft_shor21_apparatus_build_manual.md`](ft_shor21_apparatus_build_manual.md) 和 [`results/shor21/model-summary.md`](../results/shor21/model-summary.md) 为准。本文仍保留旧阶段的数值和未完成项，避免把历史快照改写成新结果。
+
+本文把仓库结果分为项目模型输出、实验数据和未验证假设。仓库中没有本项目的装置实验测量记录。老师的视频只作为系统组织和呈现方式的参照，不能据此反推其真实器件型号、参数或原始数据。
 
 ## 当前状态判断
 

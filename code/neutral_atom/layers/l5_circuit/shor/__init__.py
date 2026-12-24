@@ -39,6 +39,7 @@ from .qec_bridge import (
     simulate_logical_extrapolated_shor,
 )
 from .fault_tolerant_shor21 import FaultTolerantShor21Config, run_fault_tolerant_shor21
+from .ft_resource_model import estimate_ft_shor21_resources
 from .report import plot_shor_scan, render_shor_run
 from .semiclassical import (
     run_semiclassical_shor,
@@ -70,6 +71,7 @@ __all__ = [
     "run_100atom_end_to_end_benchmark",
     "run_beauregard_gate_by_gate",
     "run_fault_tolerant_shor21",
+    "estimate_ft_shor21_resources",
     "run_ideal_shor",
     "run_native_shor_rearrangement_benchmark",
     "run_noisy_shor",

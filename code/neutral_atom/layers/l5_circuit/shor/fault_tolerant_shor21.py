@@ -36,6 +36,7 @@ from .beauregard_sim import (
     validate_beauregard_sim_inputs,
 )
 from .circuit import continued_fraction_factor, true_multiplicative_order
+from .ft_resource_model import estimate_ft_shor21_resources
 
 
 PATCH_PHYSICAL_QUBITS = 17
@@ -201,6 +202,7 @@ def run_fault_tolerant_shor21(
         raise ValueError("shots must be >= 1")
     cfg = config or FaultTolerantShor21Config()
     cfg.validate()
+    resource_plan = estimate_ft_shor21_resources()
     n_work, m_count, total_q = validate_beauregard_sim_inputs(MODULUS, BASE, 10)
     if total_q != 13 or m_count != COUNTING_QUBITS:
         raise AssertionError("Shor-21 resource convention changed unexpectedly")
@@ -421,6 +423,7 @@ def run_fault_tolerant_shor21(
             "routing_and_magic_state_overhead_included": False,
             "minimum_array_sites_for_model": MIN_PHYSICAL_QUBITS,
             "current_100_atom_target_sufficient": False,
+            "full_ft_resource_plan": resource_plan,
         },
         "configuration": {
             "label": cfg.label,

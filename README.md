@@ -76,12 +76,16 @@ python scripts/run_fault_tolerant_shor21.py `
   --p-2q 0.001 `
   --p-1q 0.0002 `
   --idle-p 0.0002 `
-  --p-ro 0.001
+  --p-ro 0.001 `
+  --non-clifford-logical-error 0.0
 ```
 
 结果写入 `runs/ft_shor21_formal/report.json`。报告会记录逐门 QEC 周期、解码残差、门故障、泄漏、因子恢复率和 Wilson 置信区间。完整说明见[逐门容错 Shor-21 执行说明](docs/ft_shor21_per_gate_execution.md)。
 
-该入口的 `MODEL_CONDITIONAL_FULL_ALGORITHM_QEC_LOOP` 表示所有编译算法门都经过本地 QEC 执行循环。逻辑算法态矢量按精确门计算，物理综合征由 Stim/PyMatching 噪声模型产生，因此 `validation` 仍为 `physical_validation_pending`。d=3 模型的 13 个逻辑 patch 至少需要 221 个物理量子位，还不包括路由、备用装载和魔态蒸馏资源，当前 100 原子装置不能直接承载这条完整编码线路。逻辑 `P/Rz` 门的非 Clifford 资源仍使用参数化残差故障模型，报告中的 `full_physical_nonclifford_simulated` 保持为 `false`。
+该入口的 `MODEL_CONDITIONAL_FULL_ALGORITHM_QEC_LOOP` 表示所有编译算法门都经过本地 QEC 执行循环。逻辑算法态矢量按精确门计算，物理综合征由 Stim/PyMatching 噪声模型产生，因此 `validation` 仍为 `physical_validation_pending`。d=3 模型的 13 个逻辑 patch 至少需要 221 个物理量子位，还不包括路由、备用装载和魔态蒸馏资源，当前 100 原子装置不能直接承载这条完整编码线路。逻辑 `P/Rz` 门的非 Clifford 资源仍使用参数化残差故障模型，`--non-clifford-logical-error` 可注入每个此类门的残差错误，默认值 0 仅代表理想化基线，报告中的 `full_physical_nonclifford_simulated` 保持为 `false`。
+
+完整的装置资源、1024 点阵列规划、路由和抽象蒸馏资源模型见[Shor-21 装置搭建说明书](docs/ft_shor21_apparatus_build_manual.md)。资源审计命令为 `python scripts/audit_ft_shor21_resources.py --out runs/ft_shor21_resources`。
+最终参数表、8-shot 模型结果、时间和实验验收门槛见[Shor-21 最终参数与验收表](docs/shor21_final_parameters.md)。
 
 ### 用命令行运行 53S 双原子实验台
 

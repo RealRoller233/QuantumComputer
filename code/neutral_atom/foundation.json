@@ -1530,7 +1530,19 @@
           }
         },
         "temperature_override_uK": {"type": "number", "exclusiveMinimum": 0},
-        "ce_experiment": {"type": "string", "minLength": 1}
+        "ce_experiment": {"type": "string", "minLength": 1},
+        "shor21": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "shots": {"type": "integer", "minimum": 1},
+            "seed": {"type": "integer"},
+            "syndrome_rounds": {"type": "integer", "minimum": 2},
+            "loss_handling": {"enum": ["depolarize_bound", "heralded_postselect"]},
+            "non_clifford_logical_error_per_round": {"type": "number", "minimum": 0, "maximum": 1}
+          }
+        }
       },
       "allOf": [
         {"not": {"required": ["strategy", "allow_detours"]}},

@@ -119,7 +119,7 @@ def save_inputs(root, config):
         raise ValueError("D Bell bundle must contain only the d_bell block")
     options = wrapper["d_bell"]
     optional = {"allow_detours", "strategy", "device", "frames", "loading_mode", "devices", "nominal_70s",
-                "thermal_70s", "temperature_override_uK", "ce_experiment"}
+                "thermal_70s", "temperature_override_uK", "ce_experiment", "shor21"}
     if set(options) - optional != {"reference", "occupancy", "transport", "move_duration_s"}:
         raise ValueError("D Bell requires reference, occupancy, transport and move_duration_s")
     allow_detours = options.get("allow_detours", False)
@@ -331,6 +331,22 @@ def run(root, config, validate):
     write(root / "L5" / "bell.json", bell)
     write(root / "L5" / "grover" / "ideal.json", ideal_report())
     write(root / "L5" / "grover" / "result.json", grover)
+    shor21_report = None
+    shor_cfg = options.get("shor21")
+    if isinstance(shor_cfg, dict) and shor_cfg.get("enabled", True) and mapping:
+        from .shor.apparatus_bridge import run_70s_ce_encoded_shor21
+
+        shor21_report = run_70s_ce_encoded_shor21(
+            root,
+            shots=int(shor_cfg.get("shots", 200)),
+            seed=int(shor_cfg.get("seed", reference["precision"]["seed"])),
+            syndrome_rounds=int(shor_cfg.get("syndrome_rounds", 3)),
+            loss_handling=str(shor_cfg.get("loss_handling", "depolarize_bound")),
+            non_clifford_logical_error_per_round=float(
+                shor_cfg.get("non_clifford_logical_error_per_round", 0.0)
+            ),
+        )
+        write(root / "L5" / "shor" / "apparatus_encoded_shor21.json", shor21_report)
     if validate:
         if (sum(grover["terminal_counts"].values()) != grover["attempts"]
                 or grover["observed_z"]["11"] != grover["terminal_counts"]["marked"]
@@ -346,6 +362,18 @@ def run(root, config, validate):
     return dict(status=status, validation="physical_validation_pending",
                 **({"camera": bell_optics["camera"].report,
                     "grover_camera": grover_optics["camera"].report} if bell_optics else {}),
+                **({"shor21_encoded_6logical": dict(
+                    artifact="L5/shor/apparatus_encoded_shor21.json",
+                    verdict=shor21_report["verdict"],
+                    model_conditional_gain=shor21_report["model_conditional_gain"],
+                    apparatus_can_physically_host_102_atoms=shor21_report["apparatus_can_physically_host_102_atoms"],
+                    hardware_placement_status=shor21_report["hardware_placement_status"],
+                    physical_qubits_bare_floor=shor21_report["resource_accounting"]["physical_qubits_bare_floor"],
+                    encoded_102q_direct=shor21_report["encoded_102q"]["direct_factor_success_given_placement"],
+                    bare_6q_direct=shor21_report["bare_6q"]["direct_factor_success_given_placement"],
+                    shots=shor21_report["shots"],
+                    seed=shor21_report["seed"],
+                )} if shor21_report is not None else {}),
                 scope="fixed_A_occupancy_model" if mode == "fixture" else "given_A_layout",
                 device=device, strategy=geometry_report["strategy"], grover=grover,
                 pulse_reference_distance_m=reference["gate"]["distance_m"],

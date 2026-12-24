@@ -103,6 +103,7 @@
               </div>
             </details>
           </div>
+          <label class="shorCheck"><input id="shorEncoded6L" type="checkbox"> 同步运行 6 逻辑位 (102 物理原子) 装置耦合逐轮纠错 Shor-21（裸 vs 编码对照）</label>
           <label class="shorCheck"><input id="shorFiveQec" type="checkbox"> 同步运行独立 5-patch d=3 存储对照（85 物理比特，未耦合 Shor）</label>
           <div id="shorNotice" role="status"></div>
         </fieldset>
@@ -153,7 +154,7 @@
           <button>数学与资源口径</button>
           <button>L1–L5 溯源表</button>
           <button>噪声阈值扫描</button>
-          <button>五逻辑存储对照</button>
+          <button>纠错与编码 Shor 对照</button>
         </div>
         <section class="card shorPanel" id="shorTab0"></section>
         <section class="card shorPanel" id="shorTab1" hidden></section>
@@ -524,6 +525,7 @@
       reservoir_sites: loadMode === 'bernoulli_from_l2' ? parseInt(byId('shorResSites').value, 10) : null,
       rearrangement_mode: byId('shorRearrMode').value,
       include_five_logical: byId('shorFiveQec').checked,
+      include_encoded_6logical: byId('shorEncoded6L').checked,
       qec_shots: 5000,
       noise_overrides: overrides,
     };
@@ -621,6 +623,7 @@
     byId('shorResSites').value = p.reservoir_sites || 44;
     byId('shorRearrMode').value = p.rearrangement_mode || 'not_connected';
     byId('shorFiveQec').checked = !!p.include_five_logical;
+    byId('shorEncoded6L').checked = !!p.include_encoded_6logical;
     togglePhysInputs();
     refreshEstimate();
     if (!currentShor) loadShorPreview();
@@ -1030,11 +1033,46 @@
 
   function renderTab4() {
     const el = byId('shorTab4');
+    const enc6 = currentShor?.encoded_6logical;
     const mem = currentShor?.five_logical_memory;
-    if (!mem) {
+    let enc6Html = '';
+    if (enc6) {
+      const eD = enc6.encoded_102q?.direct_factor_success_full_process || enc6.encoded_102q?.direct_factor_success_given_placement;
+      const bD = enc6.bare_6q?.direct_factor_success_full_process || enc6.bare_6q?.direct_factor_success_given_placement;
+      const rD = enc6.raw_102q_no_decoder?.direct_factor_success_full_process || enc6.raw_102q_no_decoder?.direct_factor_success_given_placement;
+      const eE = enc6.encoded_102q?.extended_factor_success_full_process || enc6.encoded_102q?.extended_factor_success_given_placement;
+      const bE = enc6.bare_6q?.extended_factor_success_full_process || enc6.bare_6q?.extended_factor_success_given_placement;
+      const sd = enc6.syndrome_decoding_stats || {};
+      const hostTxt = enc6.apparatus_can_physically_host_102_atoms
+        ? `<span class="badge-ok">装置可实装 6×17=102 原子（可用主位点 ${numFmt(enc6.resource_accounting?.apparatus_available_main_sites)}）</span>`
+        : `<span class="badge-off">装置仅 ${numFmt(enc6.resource_accounting?.apparatus_available_main_sites)} 位点 &lt; 102 原子裸下限（仅噪声通道耦合）</span>`;
+      const verdictCls = enc6.verdict === 'MODEL_CONDITIONAL_ENCODED_SHOR_GAIN_PASS' ? 'badge-ok' : 'badge-off';
+      enc6Html = `
+        <div class="shorBanner" style="margin-bottom:10px">
+          <strong>6 逻辑位 (102 物理原子) 装置耦合逐轮纠错 Shor-21（${esc(enc6.label)}）</strong>
+          <span>物理裸下限 6×17 = 102 原子（已超 100 原子，不含路由与魔态）· 核验码距 d_eff = ${enc6.resource_accounting?.verified_graphlike_distance_d_eff ?? 3} · 每轮 Stim + PyMatching 解码直接作用于 6 逻辑位态矢量</span>
+        </div>
+        <p><span class="${verdictCls}">${esc(enc6.verdict)}</span> ${hostTxt}</p>
+        <table>
+          <thead><tr><th>分支（同随机种子）</th><th>直接分解 21=3×7 (Wilson 95%)</th><th>扩展分解 21=3×7</th><th>每轮错误率</th></tr></thead>
+          <tbody>
+            <tr><td><b>编码 102 原子（Stim + PyMatching）</b></td><td><b>${eD ? `${pct(eD.rate)} (${numFmt(eD.successes)}/${numFmt(eD.total)} · ${pct(eD.wilson95[0])}–${pct(eD.wilson95[1])})` : '—'}</b></td><td>${eE ? pct(eE.rate) : '—'}</td><td>${pct(sd.encoded_round_any_logical_error_rate?.rate)}</td></tr>
+            <tr><td>裸 6 物理原子（等时长同门足迹）</td><td>${bD ? `${pct(bD.rate)} (${numFmt(bD.successes)}/${numFmt(bD.total)} · ${pct(bD.wilson95[0])}–${pct(bD.wilson95[1])})` : '—'}</td><td>${bE ? pct(bE.rate) : '—'}</td><td>${pct(sd.bare_round_any_error_rate?.rate)}</td></tr>
+            <tr><td>未解码 102 原子（关闭 PyMatching 消融）</td><td>${rD ? `${pct(rD.rate)} (${numFmt(rD.successes)}/${numFmt(rD.total)})` : '—'}</td><td>—</td><td>X:${pct(sd.raw_undecoded_round_x_error_rate?.rate)} / Z:${pct(sd.raw_undecoded_round_z_error_rate?.rate)}</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">总探测子触发事件：${numFmt(sd.total_detector_events)} · 光子判读翻转事件：${numFmt(sd.total_photon_disagreements)} · 混合边界：${esc(enc6.hybrid_simulation_boundary)}</p>
+        <hr>
+      `;
+    }
+    if (!mem && !enc6) {
       el.innerHTML = `
-        <p><span class="badge-warn">未在本次运行中启用五逻辑存储对照</span></p>
-        <p class="muted">请在左侧勾选「同步运行独立 5-patch d=3 存储对照」并选择上游物理源后运行。说明：该验证仅模拟 5 个独立 d=3 存储循环（85 物理比特 ≤ 100 原子）与 5 裸原子对照，<b>不会</b>将 Shor 线路标记为纠错执行。</p>`;
+        <p><span class="badge-warn">未在本次运行中启用纠错或编码 Shor-21 对照</span></p>
+        <p class="muted">请在左侧勾选「同步运行 6 逻辑位 (102 物理原子) 装置耦合逐轮纠错 Shor-21」或「同步运行独立 5-patch d=3 存储对照」，选择装置/上游运行源（如 RB5000 或 70S-CE）后运行。</p>`;
+      return;
+    }
+    if (!mem) {
+      el.innerHTML = enc6Html;
       return;
     }
     const rows = [];
@@ -1130,6 +1168,7 @@
         <small class="muted">${esc(ffa.scientific_boundary_note)}</small>`;
     }
     el.innerHTML = `
+      ${enc6Html}
       <div class="shorBanner" style="margin-bottom:10px">
         <strong>独立五逻辑存储 Patch 验证（5 × d=3 = 85 物理比特 ≤ 100 原子）</strong>
         <span>coupled_to_shor_circuit = False · shor_is_error_corrected = False（未接入逻辑 Shor 门与跨 patch 译码）</span>

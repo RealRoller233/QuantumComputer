@@ -129,6 +129,40 @@ SHOR_PRESETS = {
         rearrangement_mode="native_shor_planner",
         include_five_logical=True,
     ),
+    "rsa5_21_rb5000_encoded_6logical": dict(
+        label="N=21 · RB5000 装置耦合 6 逻辑位(102 原子)逐轮纠错 Shor-21",
+        modulus=21,
+        base=2,
+        counting_qubits=11,
+        qft_architecture="semiclassical_qft",
+        noise_scope="ideal",
+        physics_source="apparatus:rb5000",
+        shots=200,
+        seed=20261224,
+        max_multiplier=4,
+        loading_mode="not_connected",
+        reservoir_sites=None,
+        rearrangement_mode="not_connected",
+        include_five_logical=False,
+        include_encoded_6logical=True,
+    ),
+    "rsa5_21_ce_encoded_6logical": dict(
+        label="N=21 · 70S-CE 装置噪声耦合 6 逻辑位(102 原子)编码 Shor-21 对照",
+        modulus=21,
+        base=2,
+        counting_qubits=11,
+        qft_architecture="semiclassical_qft",
+        noise_scope="qft_only",
+        physics_source="ref:ce",
+        shots=200,
+        seed=20261224,
+        max_multiplier=4,
+        loading_mode="not_connected",
+        reservoir_sites=None,
+        rearrangement_mode="not_connected",
+        include_five_logical=False,
+        include_encoded_6logical=True,
+    ),
     "rsa10_1003_sc": dict(
         label="N=1003 · 10+20 半经典 QFT (11q 态矢量)",
         modulus=1003,
@@ -184,6 +218,16 @@ def list_physics_sources(root: Path = ROOT, reference_dir: Path | None = None, r
         path = ref_dir / "d_handoff" / name
         if (path / "L4/mapping.json").is_file():
             sources.append(dict(id=f"ref:{name}", label=label, kind="reference", path=path.as_posix()))
+
+    # Real RB5000 5000-atom apparatus config (for 6-logical-qubit 102-atom encoded Shor-21)
+    rb5000_cfg = root / "configs/machine/rb5000.json"
+    if rb5000_cfg.is_file():
+        sources.append(dict(
+            id="apparatus:rb5000",
+            label="装置 · RB5000 五千原子阵列 (64×64 主阵列 · 实装 6×17=102 原子 · 泊松荧光)",
+            kind="rb5000_apparatus",
+            path=rb5000_cfg.as_posix(),
+        ))
 
     # Upgraded hardware target assumption profiles (strictly tagged non-calibrated targets)
     for tid, fname, label in (
@@ -346,6 +390,7 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
         "reservoir_sites",
         "rearrangement_mode",
         "include_five_logical",
+        "include_encoded_6logical",
         "qec_shots",
         "noise_overrides",
         "scan",
@@ -397,10 +442,17 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
         raise ValueError("max_multiplier 需为 1 至 16 的整数")
 
     physics_source = p.get("physics_source")
-    if noise_scope != "ideal" or p.get("include_five_logical") or p.get("scan"):
+    include_encoded_6logical = p.get("include_encoded_6logical", False)
+    if type(include_encoded_6logical) is not bool:
+        raise ValueError("include_encoded_6logical 必须为布尔值")
+    if noise_scope != "ideal" or p.get("include_five_logical") or include_encoded_6logical or p.get("scan"):
         if not physics_source:
-            raise ValueError("物理噪声、扫描或五逻辑存储对照需要指定上游物理运行源")
+            raise ValueError("物理噪声、扫描或纠错对照需要指定上游装置/物理运行源")
         resolve_physics_source(physics_source, root, reference_dir, runs_dir)
+    if physics_source == "apparatus:rb5000" and (noise_scope != "ideal" or p.get("include_five_logical") or p.get("scan")):
+        raise ValueError("RB5000 装置源请配合「理想基准 + 6 逻辑位编码 Shor-21 装置耦合」使用（无 70S L4/mapping.json）")
+    if include_encoded_6logical and (modulus != 21 or base != 2):
+        raise ValueError("6 逻辑位 (102 物理原子) 装置耦合逐轮纠错当前面向 N=21, a=2")
 
     loading_mode = p.get("loading_mode", "not_connected")
     if loading_mode not in ("not_connected", "bernoulli_from_l2"):
@@ -480,6 +532,7 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
         reservoir_sites=reservoir_sites,
         rearrangement_mode=rearr_mode,
         include_five_logical=include_five_logical,
+        include_encoded_6logical=include_encoded_6logical,
         qec_shots=qec_shots,
         noise_overrides=clean_overrides,
         scan=clean_scan,
@@ -557,6 +610,41 @@ def _run_worker(work_dir: Path) -> None:
         noise_scope=p["noise_scope"],
         noise_overrides=p["noise_overrides"] or None,
     )
+
+    # Optional 6-logical-qubit (102-physical-atom) apparatus-coupled syndrome-decoded Shor-21
+    if p.get("include_encoded_6logical") and physics_dir is not None:
+        from neutral_atom.layers.l5_circuit.shor.apparatus_bridge import (
+            run_70s_ce_encoded_shor21,
+            run_rb5000_encoded_shor21,
+            run_upgraded_target_encoded_shor21,
+        )
+
+        enc_dir = out_dir / "encoded_6logical"
+        enc_dir.mkdir(exist_ok=True)
+        enc_shots = min(int(p["shots"]), 400)
+        src_id = str(p.get("physics_source") or "")
+        if src_id == "apparatus:rb5000":
+            n_trials = 6
+            per_trial = max(1, (enc_shots + n_trials - 1) // n_trials)
+            enc_summary = run_rb5000_encoded_shor21(
+                physics_dir,
+                n_apparatus_trials=n_trials,
+                shots_per_trial=per_trial,
+                seed=int(p["seed"]),
+            )
+        elif src_id.startswith("target:") or (physics_dir.is_file() and physics_dir.suffix == ".json"):
+            enc_summary = run_upgraded_target_encoded_shor21(
+                physics_dir,
+                shots=enc_shots,
+                seed=int(p["seed"]),
+            )
+        else:
+            enc_summary = run_70s_ce_encoded_shor21(
+                physics_dir,
+                shots=enc_shots,
+                seed=int(p["seed"]),
+            )
+        write(enc_dir / "summary.json", enc_summary)
 
     # Optional independent 5-patch d=3 logical storage verification (explicitly decoupled from Shor)
     if p["include_five_logical"] and physics_dir is not None:
@@ -1434,6 +1522,8 @@ def load_shor_result(work_dir: Path) -> dict:
 
     five_mem_path = out_dir / "five_logical_memory/summary.json"
     five_mem = json.loads(five_mem_path.read_text(encoding="utf-8")) if five_mem_path.is_file() else None
+    enc6_path = out_dir / "encoded_6logical/summary.json"
+    enc6 = json.loads(enc6_path.read_text(encoding="utf-8")) if enc6_path.is_file() else None
     scan_path = out_dir / "shor_scan.json"
     scan = json.loads(scan_path.read_text(encoding="utf-8")) if scan_path.is_file() else None
     replay = build_shor_replay(report["shor"], res_est, sample_attempts, is_preview=False)
@@ -1449,6 +1539,7 @@ def load_shor_result(work_dir: Path) -> dict:
         spectrum=spectrum,
         sample_attempts=sample_attempts,
         five_logical_memory=five_mem,
+        encoded_6logical=enc6,
         scan=scan,
         replay=replay,
         has_csv=attempts_path.is_file(),

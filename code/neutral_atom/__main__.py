@@ -33,6 +33,18 @@ def main():
         default=None,
         help="Noise injection scope when --physics-run is provided",
     )
+    shor.add_argument(
+        "--apparatus",
+        choices=("rb5000", "70s_ce"),
+        default=None,
+        help="Run 6-logical-qubit (102-physical-atom) syndrome-coupled Shor-21 on a real repo apparatus",
+    )
+    shor.add_argument(
+        "--apparatus-trials",
+        type=int,
+        default=8,
+        help="Number of RB5000 physical loading/rearrangement trials when --apparatus rb5000 is used",
+    )
     args = parser.parse_args()
     if args.command == "plot":
         from .plot import render
@@ -52,24 +64,64 @@ def main():
         write(args.out / "report.json", report)
         print(report["status"], args.out)
     elif args.command == "shor":
-        from .layers.l5_circuit.shor.noise import execute_shor
+        if args.apparatus is not None:
+            from .io import write
+            from .layers.l5_circuit.shor.apparatus_bridge import (
+                run_70s_ce_encoded_shor21,
+                run_rb5000_encoded_shor21,
+            )
 
-        report = execute_shor(
-            args.config,
-            args.out,
-            ideal_only=args.ideal_only,
-            physics_run=args.physics_run,
-            noise_scope=args.noise_scope,
-            base_override=args.base,
-            shots_override=args.shots,
-            seed_override=args.seed,
-        )
-        gl = report["shor"].get("given_layout_factor_success_direct")
-        rate_str = f"{gl['rate']:.4f}" if gl is not None else "N/A"
-        print(
-            f"{report['status']} scope={report['scope']} N={report['shor']['modulus']} "
-            f"a={report['shor']['base']} direct_factor={rate_str} {args.out}"
-        )
+            out_dir = Path(args.out)
+            if out_dir.exists():
+                raise FileExistsError(f"choose a fresh run directory: {out_dir}")
+            shots = int(args.shots) if args.shots is not None else 200
+            seed = int(args.seed) if args.seed is not None else 20261224
+            if args.apparatus == "rb5000":
+                n_trials = max(1, int(args.apparatus_trials))
+                per_trial = max(1, (shots + n_trials - 1) // n_trials)
+                report = run_rb5000_encoded_shor21(
+                    n_apparatus_trials=n_trials,
+                    shots_per_trial=per_trial,
+                    seed=seed,
+                )
+            else:
+                phys = args.physics_run or Path("results/week2/d_handoff/ce")
+                report = run_70s_ce_encoded_shor21(phys, shots=shots, seed=seed)
+            out_dir.mkdir(parents=True, exist_ok=False)
+            write(out_dir / "report.json", report)
+            enc_d = (
+                report["encoded_102q"].get("direct_factor_success_full_process")
+                or report["encoded_102q"].get("direct_factor_success_given_placement")
+            )
+            bare_d = (
+                report["bare_6q"].get("direct_factor_success_full_process")
+                or report["bare_6q"].get("direct_factor_success_given_placement")
+            )
+            e_str = f"{enc_d['rate']:.4f}" if enc_d else "N/A"
+            b_str = f"{bare_d['rate']:.4f}" if bare_d else "N/A"
+            print(
+                f"{report['status']} apparatus={report['apparatus']} verdict={report['verdict']} "
+                f"encoded_102q_direct={e_str} bare_6q_direct={b_str} {out_dir}"
+            )
+        else:
+            from .layers.l5_circuit.shor.noise import execute_shor
+
+            report = execute_shor(
+                args.config,
+                args.out,
+                ideal_only=args.ideal_only,
+                physics_run=args.physics_run,
+                noise_scope=args.noise_scope,
+                base_override=args.base,
+                shots_override=args.shots,
+                seed_override=args.seed,
+            )
+            gl = report["shor"].get("given_layout_factor_success_direct")
+            rate_str = f"{gl['rate']:.4f}" if gl is not None else "N/A"
+            print(
+                f"{report['status']} scope={report['scope']} N={report['shor']['modulus']} "
+                f"a={report['shor']['base']} direct_factor={rate_str} {args.out}"
+            )
     else:
         from .runner import execute
 

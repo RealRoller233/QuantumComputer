@@ -103,6 +103,7 @@
               </div>
             </details>
           </div>
+          <label class="shorCheck"><input id="shorEncoded6L" type="checkbox"> 同步运行 6 逻辑位 (102 物理原子) 装置耦合逐轮纠错 Shor-21（裸 vs 编码对照）</label>
           <label class="shorCheck"><input id="shorFiveQec" type="checkbox"> 同步运行独立 5-patch d=3 存储对照（85 物理比特，未耦合 Shor）</label>
           <div id="shorNotice" role="status"></div>
         </fieldset>
@@ -153,7 +154,7 @@
           <button>数学与资源口径</button>
           <button>L1–L5 溯源表</button>
           <button>噪声阈值扫描</button>
-          <button>五逻辑存储对照</button>
+          <button>纠错与编码 Shor 对照</button>
         </div>
         <section class="card shorPanel" id="shorTab0"></section>
         <section class="card shorPanel" id="shorTab1" hidden></section>
@@ -233,9 +234,10 @@
     const moveIdx = rep.events.findIndex(e => e.kind === 'move' && e.moves?.length);
     const moved = moveIdx < 0 || idx >= moveIdx;
     const sites = rep.sites || [];
+    const is102 = !!rep.encoded_6logical_layout;
     const maxAbsX = Math.max(14, ...sites.map(s => Math.max(Math.abs(s.x_um), Math.abs(s.target_x_um ?? s.x_um))));
-    const scaleX = 320 / (maxAbsX + 3);
-    const mapXY = (xUm, yUm) => [400 + xUm * scaleX, 142 - yUm * 6.4];
+    const scaleX = (is102 ? 330 : 320) / (maxAbsX + (is102 ? 6 : 3));
+    const mapXY = (xUm, yUm) => [400 + xUm * scaleX, 144 - yUm * (is102 ? 5.6 : 6.4)];
 
     const posMap = new Map();
     let svg = `<defs>
@@ -243,41 +245,63 @@
       <radialGradient id="shorGlowWork"><stop stop-color="#fff"/><stop offset=".25" stop-color="#6cecff"/><stop offset="1" stop-color="#2594ff" stop-opacity="0"/></radialGradient>
       <radialGradient id="shorGlowCtrl"><stop stop-color="#fff"/><stop offset=".25" stop-color="#ffcb74"/><stop offset="1" stop-color="#ff9933" stop-opacity="0"/></radialGradient>
       <radialGradient id="shorGlowBright"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff72a6"/><stop offset="1" stop-color="#ff2e7a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="shorGlowFire"><stop stop-color="#fff"/><stop offset=".3" stop-color="#ff6a3d"/><stop offset="1" stop-color="#ff2e00" stop-opacity="0"/></radialGradient>
     </defs><rect width="800" height="280" fill="url(#shorDots)"/>`;
 
-    // Gate zone frame
-    svg += `<rect x="44" y="76" width="712" height="132" rx="14" stroke="#6f89c455" fill="#233b6626" stroke-dasharray="6 5"/>`;
-    svg += `<text x="58" y="94" fill="#ffcf82" font-size="11">${rep.qft_architecture === 'semiclassical_qft' ? '复用控制比特 (1 比特 Griffiths–Niu 迭代)' : `控制寄存器 (${rep.counting_qubits} 比特 · c0..c${rep.counting_qubits - 1})`}</text>`;
-    svg += `<text x="58" y="198" fill="#6ae6eb" font-size="11">工作寄存器 (${rep.work_qubits} 比特 · w0..w${rep.work_qubits - 1} · N=${rep.modulus})</text>`;
+    const firedSet = ev.fired_ancillas?.length ? new Set(ev.fired_ancillas) : null;
+    const corrSet = ev.corrected_patches?.length ? new Set(ev.corrected_patches) : null;
+    const errSet = ev.error_patches?.length ? new Set(ev.error_patches) : null;
+
+    if (is102 && rep.patch_boxes?.length) {
+      for (const pb of rep.patch_boxes) {
+        const [x1, y1] = mapXY(pb.cx_um - pb.half_w_um, pb.cy_um + pb.half_h_um);
+        const [x2, y2] = mapXY(pb.cx_um + pb.half_w_um, pb.cy_um - pb.half_h_um);
+        const col = errSet?.has(pb.patch_index) ? '#ff4d6d' : corrSet?.has(pb.patch_index) ? '#34e89e' : (pb.is_control ? '#c89eff' : '#49dee0');
+        svg += `<rect x="${x1.toFixed(1)}" y="${y1.toFixed(1)}" width="${(x2 - x1).toFixed(1)}" height="${(y2 - y1).toFixed(1)}" rx="6" stroke="${col}" stroke-width="${(errSet?.has(pb.patch_index) || corrSet?.has(pb.patch_index)) ? 2.2 : 1.2}" fill="${col}18"/>`;
+        svg += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${(y1 - 4).toFixed(1)}" fill="${col}" text-anchor="middle" font-size="10" font-weight="600">${esc(pb.label)}</text>`;
+      }
+    } else {
+      // Gate zone frame
+      svg += `<rect x="44" y="76" width="712" height="132" rx="14" stroke="#6f89c455" fill="#233b6626" stroke-dasharray="6 5"/>`;
+      svg += `<text x="58" y="94" fill="#ffcf82" font-size="11">${rep.qft_architecture === 'semiclassical_qft' ? '复用控制比特 (1 比特 Griffiths–Niu 迭代)' : `控制寄存器 (${rep.counting_qubits} 比特 · c0..c${rep.counting_qubits - 1})`}</text>`;
+      svg += `<text x="58" y="198" fill="#6ae6eb" font-size="11">工作寄存器 (${rep.work_qubits} 比特 · w0..w${rep.work_qubits - 1} · N=${rep.modulus})</text>`;
+    }
 
     for (const s of sites) {
       const [sx, sy] = mapXY(s.x_um, s.y_um);
       const [tx, ty] = mapXY(s.target_x_um ?? s.x_um, s.target_y_um ?? s.y_um);
       const cur = moved ? [tx, ty] : [sx, sy];
       posMap.set(s.atom_id, cur);
-      const ringCol = s.role === 'work' ? '#49dee0' : s.role === 'reuse_ctrl' ? '#bba1ff' : '#ffbd64';
-      svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${ringCol}" stroke-dasharray="3 4" opacity="${idx === moveIdx ? 0.9 : 0.28}"/>`;
-      svg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="none" stroke="#456386" stroke-width="1"/>`;
-      svg += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="9" fill="#172844" stroke="${ringCol}" stroke-width="1.3" opacity="0.85"/>`;
+      const ringCol = s.role === 'work' ? '#49dee0' : s.role === 'reuse_ctrl' ? '#bba1ff' : s.role === 'z_anc' ? '#52b6ff' : '#ffbd64';
+      if (Math.hypot(tx - sx, ty - sy) > 1) {
+        svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${ringCol}" stroke-dasharray="3 4" opacity="${idx === moveIdx ? 0.85 : 0.2}"/>`;
+      }
+      if (!is102) {
+        svg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="none" stroke="#456386" stroke-width="1"/>`;
+        svg += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="9" fill="#172844" stroke="${ringCol}" stroke-width="1.3" opacity="0.85"/>`;
+      }
     }
 
     // Active multi-atom interaction bridges
-    const linkCol = ev.kind === 'iqft' ? '#66e3ff' : '#d29dff';
+    const linkCol = ev.kind === 'iqft' ? '#66e3ff' : ev.kind === 'syndrome' ? '#48d8ff' : '#d29dff';
     for (const [a, b] of (ev.links || [])) {
       const pa = posMap.get(a), pb = posMap.get(b);
       if (!pa || !pb) continue;
-      svg += `<line x1="${pa[0].toFixed(1)}" y1="${pa[1].toFixed(1)}" x2="${pb[0].toFixed(1)}" y2="${pb[1].toFixed(1)}" stroke="${linkCol}" stroke-width="2.1" opacity="0.88"/>`;
+      const isF = firedSet && (firedSet.has(a) || firedSet.has(b));
+      svg += `<line x1="${pa[0].toFixed(1)}" y1="${pa[1].toFixed(1)}" x2="${pb[0].toFixed(1)}" y2="${pb[1].toFixed(1)}" stroke="${isF ? '#ff6a3d' : linkCol}" stroke-width="${is102 ? (isF ? 1.8 : 1.1) : 2.1}" opacity="${isF ? 0.92 : (ev.kind === 'syndrome' ? 0.42 : 0.85)}"/>`;
     }
 
     // Atoms
     const meas = ev.measured_map || null;
     for (const s of sites) {
       const [ax, ay] = posMap.get(s.atom_id);
-      const active = (ev.atom_ids || []).includes(s.atom_id);
+      const isAnc = s.role === 'z_anc' || s.role === 'x_anc';
+      const isFired = !!firedSet?.has(s.atom_id);
+      const active = (ev.atom_ids || []).includes(s.atom_id) || isFired;
       const hasMeas = meas && Object.prototype.hasOwnProperty.call(meas, s.atom_id);
       const mVal = hasMeas ? meas[s.atom_id] : null;
-      let glowId = s.role === 'work' ? 'shorGlowWork' : 'shorGlowCtrl';
-      let coreFill = '#e2fbff';
+      let glowId = isFired ? 'shorGlowFire' : (s.role === 'work' ? 'shorGlowWork' : 'shorGlowCtrl');
+      let coreFill = isFired ? '#ffe6c7' : (isAnc ? (s.role === 'z_anc' ? '#67c8ff' : '#ffd178') : '#e2fbff');
       let bitTxt = '';
       if (mVal === 1) {
         glowId = 'shorGlowBright';
@@ -290,15 +314,19 @@
         coreFill = '#78414e';
         bitTxt = '×';
       }
+      const rCore = is102 ? (isAnc ? 2.4 : 3.2) : 4.6;
+      const rGlow = is102 ? (isFired ? 13 : (active ? 9 : 6)) : (active ? 19 : 13);
       if (mVal !== 0 && mVal !== -1) {
-        svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${active ? 19 : 13}" fill="url(#${glowId})"/>`;
+        svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${rGlow}" fill="url(#${glowId})"/>`;
       }
-      if (active || mVal === 1) {
-        svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="13" fill="none" stroke="${mVal === 1 ? '#ff6fa0' : '#ffd899'}" stroke-width="1.6"/>`;
+      if (isFired || (!is102 && (active || mVal === 1))) {
+        svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${is102 ? 7 : 13}" fill="none" stroke="${isFired ? '#ff552e' : (mVal === 1 ? '#ff6fa0' : '#ffd899')}" stroke-width="1.5"/>`;
       }
-      svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.6" fill="${coreFill}"/>`;
-      const ly = s.register === 'control' ? ay - 15 : ay + 21;
-      svg += `<text x="${ax.toFixed(1)}" y="${ly.toFixed(1)}" fill="#cfe0f7" text-anchor="middle" font-size="10">${esc(s.label)}${bitTxt ? '=' + bitTxt : ''}</text>`;
+      svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${rCore}" fill="${coreFill}"/>`;
+      if (!is102) {
+        const ly = s.register === 'control' ? ay - 15 : ay + 21;
+        svg += `<text x="${ax.toFixed(1)}" y="${ly.toFixed(1)}" fill="#cfe0f7" text-anchor="middle" font-size="10">${esc(s.label)}${bitTxt ? '=' + bitTxt : ''}</text>`;
+      }
     }
 
     // Semi-classical accumulated bit register badge
@@ -319,9 +347,10 @@
       ['move', '寄存器排布'],
       ['x', '置 |1⟩'],
       ['h', 'H 叠加'],
-      ['modmul', `受控模乘 (×${shorReplay.counting_qubits})`],
+      ['syndrome', '稳定子综合征'],
+      ['modmul', shorReplay.encoded_6logical_layout ? '横向 CNOT / 模乘 (×11)' : `受控模乘 (×${shorReplay.counting_qubits})`],
       ['iqft', '逆 QFT'],
-      ['readout', '荧光读出'],
+      ['readout', shorReplay.encoded_6logical_layout ? '解码与读出' : '荧光读出'],
       ['postprocess', '连分数后处理'],
     ];
     for (const [kind, title] of defs) {
@@ -353,8 +382,8 @@
     shorViewer?.update(i, shorProgress, i === 0 && !shorTimer);
     renderShorDiagram(shorReplay, i);
     const kindNames = {
-      load: '装载', move: '排布', x: 'X 门', h: 'H 门',
-      modmul: '受控模乘', iqft: '逆 QFT', readout: '读出', postprocess: '后处理',
+      load: '装载', move: '排布', x: 'X 门', h: 'H 门', syndrome: '综合征提取',
+      modmul: '受控模乘', iqft: '逆 QFT', readout: '解码/读出', postprocess: '后处理',
     };
     byId('shorStepLabel').textContent = `${i + 1}/${list.length}  ${kindNames[ev.kind] || ev.kind} · ${shorFmtDur(ev.duration_s)}`;
     byId('shorEventText').textContent = ev.title || '';
@@ -367,23 +396,25 @@
     }
   }
 
-  function setShorReplay(rep) {
+  function setShorReplay(rep, autoPlay = false) {
     stopShorPlay();
     shorReplay = rep;
     if (!rep) return;
-    const archTxt = rep.qft_architecture === 'beauregard_gate_by_gate'
-      ? `Beauregard 逐门原生 · ${rep.rendered_atoms}q (c* + ${rep.work_qubits}w + ${rep.work_qubits + 1}b + anc)`
-      : (rep.qft_architecture === 'semiclassical_qft'
-        ? `半经典 QFT · 1+${rep.work_qubits}=${rep.rendered_atoms} 示意原子 · ${rep.counting_qubits} 轮迭代`
-        : `标准 QPE · ${rep.work_qubits}+${rep.counting_qubits}=${rep.rendered_atoms} 示意原子`);
-    byId('shorSceneTitle').textContent = `N = ${rep.modulus}, a = ${rep.base} · Shor 阶段回放`;
+    const archTxt = rep.encoded_6logical_layout
+      ? `6 逻辑位 × d=3 表面码 · ${rep.rendered_atoms} 物理原子 (${rep.apparatus || 'apparatus'})`
+      : (rep.qft_architecture === 'beauregard_gate_by_gate'
+        ? `Beauregard 逐门原生 · ${rep.rendered_atoms}q (c* + ${rep.work_qubits}w + ${rep.work_qubits + 1}b + anc)`
+        : (rep.qft_architecture === 'semiclassical_qft'
+          ? `半经典 QFT · 1+${rep.work_qubits}=${rep.rendered_atoms} 示意原子 · ${rep.counting_qubits} 轮迭代`
+          : `标准 QPE · ${rep.work_qubits}+${rep.counting_qubits}=${rep.rendered_atoms} 示意原子`));
+    byId('shorSceneTitle').textContent = `N = ${rep.modulus}, a = ${rep.base} · ${rep.encoded_6logical_layout ? '102 原子编码 Shor 3D 实跑回放' : 'Shor 阶段回放'}`;
     byId('shorReplayMeta').textContent = archTxt + (rep.total_compiled_cz ? ` · 全线路编译 ${numFmt(rep.total_compiled_cz)} CZ` : '');
     const shot = rep.representative_shot;
     byId('shorReplayBadge').textContent = rep.is_preview
-      ? '架构预览（尚未抽样 · 53S 参考台面）'
+      ? (rep.encoded_6logical_layout ? '102 原子架构预览（点 ▶ 播放流程）' : '架构预览（点 ▶ 播放流程）')
       : (shot?.recovered
-        ? `实测样本 #${shot.attempt}（已分解 ${shot.extended_factors || shot.direct_factors}）· 阶段示意`
-        : (shot ? `实测样本 #${shot.attempt}（${shot.terminal_status}）· 阶段示意` : '阶段级架构回放'));
+        ? `实测样本 #${shot.attempt}（已分解 ${shot.extended_factors || shot.direct_factors}）· ${rep.encoded_6logical_layout ? 'Stim+PyMatching 实采' : '阶段示意'}`
+        : (shot ? `实测样本 #${shot.attempt}（${shot.terminal_status}）` : '阶段级架构回放'));
     byId('shorDisclaimer').textContent = rep.schematic_disclaimer || '';
     shorProgress = 1;
     byId('shorStep').max = Math.max(0, rep.events.length - 1);
@@ -392,21 +423,31 @@
     shorViewer?.load(rep, rep.events);
     if (shorViewer && shorView !== 'flat') shorViewer.setView(shorView);
     drawShorStep();
+    if (autoPlay && rep.events?.length > 1) {
+      byId('shorPlay').click();
+    }
   }
 
-  async function loadShorPreview() {
+  async function loadShorPreview(autoPlay = false) {
     const nVal = parseInt(byId('shorN').value, 10);
     const aVal = parseInt(byId('shorA').value, 10);
     const mVal = parseInt(byId('shorM').value, 10);
     const arch = byId('shorArch').value;
+    const enc6 = !!byId('shorEncoded6L')?.checked;
     if (Number.isNaN(nVal)) return;
     try {
       const rep = await api('/shor/preview', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({modulus: nVal, base: Number.isNaN(aVal) ? 2 : aVal, counting_qubits: Number.isNaN(mVal) ? null : mVal, qft_architecture: arch}),
+        body: JSON.stringify({
+          modulus: nVal,
+          base: Number.isNaN(aVal) ? 2 : aVal,
+          counting_qubits: Number.isNaN(mVal) ? null : mVal,
+          qft_architecture: arch,
+          include_encoded_6logical: enc6,
+        }),
       });
-      setShorReplay(rep);
+      setShorReplay(rep, autoPlay);
     } catch (e) {
       shorNote('无法生成回放预览：' + e.message, true);
     }
@@ -418,7 +459,7 @@
       if (!shorViewer && i < 2) startShor3d();
     };
   });
-  byId('shorPreviewBtn').onclick = () => loadShorPreview();
+  byId('shorPreviewBtn').onclick = () => loadShorPreview(true);
   byId('shorHome').onclick = () => shorViewer?.home();
   byId('shorFocusGate').onclick = () => shorViewer?.home(true);
   byId('shorExpand').onclick = () => {
@@ -459,10 +500,10 @@
     function tick(t) {
       const i = +byId('shorStep').value;
       const ev = shorReplay.events[i];
-      const stepMs = ev.kind === 'move' ? 1900 : ev.kind === 'modmul' ? 1150 : ev.kind === 'iqft' ? 800 : 1400;
+      const stepMs = ev.kind === 'move' ? 1900 : ev.kind === 'syndrome' ? 950 : ev.kind === 'modmul' ? 1050 : ev.kind === 'iqft' ? 800 : ev.kind === 'readout' ? 900 : 1200;
       shorProgress = Math.min(1, shorProgress + Math.min(100, t - then) / stepMs);
       then = t;
-      if (shorView === 'gate' || !shorProgress) shorViewer?.update(i, shorProgress);
+      if (shorView !== 'flat') shorViewer?.update(i, shorProgress);
       if (shorProgress >= 1) {
         if (i === lastIdx) {
           stopShorPlay();
@@ -524,6 +565,7 @@
       reservoir_sites: loadMode === 'bernoulli_from_l2' ? parseInt(byId('shorResSites').value, 10) : null,
       rearrangement_mode: byId('shorRearrMode').value,
       include_five_logical: byId('shorFiveQec').checked,
+      include_encoded_6logical: byId('shorEncoded6L').checked,
       qec_shots: 5000,
       noise_overrides: overrides,
     };
@@ -621,10 +663,12 @@
     byId('shorResSites').value = p.reservoir_sites || 44;
     byId('shorRearrMode').value = p.rearrangement_mode || 'not_connected';
     byId('shorFiveQec').checked = !!p.include_five_logical;
+    byId('shorEncoded6L').checked = !!p.include_encoded_6logical;
     togglePhysInputs();
     refreshEstimate();
-    if (!currentShor) loadShorPreview();
+    loadShorPreview(true);
   }
+  byId('shorEncoded6L').onchange = () => loadShorPreview(true);
 
   function renderPresets() {
     const holder = byId('shorPresets');
@@ -710,7 +754,7 @@
       if (s.job.kind === 'shor') {
         if (s.job.state === 'done') {
           shorNote(`已完成并保存到 runs/ui/${s.job.key}/output/`);
-          await loadShor(s.job.key);
+          await loadShor(s.job.key, true);
         } else if (s.job.state === 'cancelled') {
           shorNote('任务已停止。');
         } else if (s.job.state === 'error') {
@@ -723,20 +767,20 @@
     }
   }
 
-  async function loadShor(runKey) {
+  async function loadShor(runKey, autoPlay = false) {
     if (!runKey) return;
     try {
       const data = await api('/shor/result/' + runKey);
       currentShor = data;
       currentShorKey = runKey;
       byId('shorHistory').value = runKey;
-      if (data.replay) setShorReplay(data.replay);
+      if (data.replay) setShorReplay(data.replay, autoPlay);
       renderAllTabs();
     } catch (e) {
       shorNote('加载 Shor 记录失败：' + e.message, true);
     }
   }
-  byId('shorHistory').onchange = () => loadShor(byId('shorHistory').value);
+  byId('shorHistory').onchange = () => loadShor(byId('shorHistory').value, true);
 
   function fmtRateBox(rec, naText = '无可读样本') {
     if (!rec) return `<b>—</b><small>${esc(naText)}</small>`;
@@ -1030,11 +1074,46 @@
 
   function renderTab4() {
     const el = byId('shorTab4');
+    const enc6 = currentShor?.encoded_6logical;
     const mem = currentShor?.five_logical_memory;
-    if (!mem) {
+    let enc6Html = '';
+    if (enc6) {
+      const eD = enc6.encoded_102q?.direct_factor_success_full_process || enc6.encoded_102q?.direct_factor_success_given_placement;
+      const bD = enc6.bare_6q?.direct_factor_success_full_process || enc6.bare_6q?.direct_factor_success_given_placement;
+      const rD = enc6.raw_102q_no_decoder?.direct_factor_success_full_process || enc6.raw_102q_no_decoder?.direct_factor_success_given_placement;
+      const eE = enc6.encoded_102q?.extended_factor_success_full_process || enc6.encoded_102q?.extended_factor_success_given_placement;
+      const bE = enc6.bare_6q?.extended_factor_success_full_process || enc6.bare_6q?.extended_factor_success_given_placement;
+      const sd = enc6.syndrome_decoding_stats || {};
+      const hostTxt = enc6.apparatus_can_physically_host_102_atoms
+        ? `<span class="badge-ok">装置可实装 6×17=102 原子（可用主位点 ${numFmt(enc6.resource_accounting?.apparatus_available_main_sites)}）</span>`
+        : `<span class="badge-off">装置仅 ${numFmt(enc6.resource_accounting?.apparatus_available_main_sites)} 位点 &lt; 102 原子裸下限（仅噪声通道耦合）</span>`;
+      const verdictCls = enc6.verdict === 'MODEL_CONDITIONAL_ENCODED_SHOR_GAIN_PASS' ? 'badge-ok' : 'badge-off';
+      enc6Html = `
+        <div class="shorBanner" style="margin-bottom:10px">
+          <strong>6 逻辑位 (102 物理原子) 装置耦合逐轮纠错 Shor-21（${esc(enc6.label)}）</strong>
+          <span>物理裸下限 6×17 = 102 原子（已超 100 原子，不含路由与魔态）· 核验码距 d_eff = ${enc6.resource_accounting?.verified_graphlike_distance_d_eff ?? 3} · 每轮 Stim + PyMatching 解码直接作用于 6 逻辑位态矢量</span>
+        </div>
+        <p><span class="${verdictCls}">${esc(enc6.verdict)}</span> ${hostTxt}</p>
+        <table>
+          <thead><tr><th>分支（同随机种子）</th><th>直接分解 21=3×7 (Wilson 95%)</th><th>扩展分解 21=3×7</th><th>每轮错误率</th></tr></thead>
+          <tbody>
+            <tr><td><b>编码 102 原子（Stim + PyMatching）</b></td><td><b>${eD ? `${pct(eD.rate)} (${numFmt(eD.successes)}/${numFmt(eD.total)} · ${pct(eD.wilson95[0])}–${pct(eD.wilson95[1])})` : '—'}</b></td><td>${eE ? pct(eE.rate) : '—'}</td><td>${pct(sd.encoded_round_any_logical_error_rate?.rate)}</td></tr>
+            <tr><td>裸 6 物理原子（等时长同门足迹）</td><td>${bD ? `${pct(bD.rate)} (${numFmt(bD.successes)}/${numFmt(bD.total)} · ${pct(bD.wilson95[0])}–${pct(bD.wilson95[1])})` : '—'}</td><td>${bE ? pct(bE.rate) : '—'}</td><td>${pct(sd.bare_round_any_error_rate?.rate)}</td></tr>
+            <tr><td>未解码 102 原子（关闭 PyMatching 消融）</td><td>${rD ? `${pct(rD.rate)} (${numFmt(rD.successes)}/${numFmt(rD.total)})` : '—'}</td><td>—</td><td>X:${pct(sd.raw_undecoded_round_x_error_rate?.rate)} / Z:${pct(sd.raw_undecoded_round_z_error_rate?.rate)}</td></tr>
+          </tbody>
+        </table>
+        <p class="muted">总探测子触发事件：${numFmt(sd.total_detector_events)} · 光子判读翻转事件：${numFmt(sd.total_photon_disagreements)} · 混合边界：${esc(enc6.hybrid_simulation_boundary)}</p>
+        <hr>
+      `;
+    }
+    if (!mem && !enc6) {
       el.innerHTML = `
-        <p><span class="badge-warn">未在本次运行中启用五逻辑存储对照</span></p>
-        <p class="muted">请在左侧勾选「同步运行独立 5-patch d=3 存储对照」并选择上游物理源后运行。说明：该验证仅模拟 5 个独立 d=3 存储循环（85 物理比特 ≤ 100 原子）与 5 裸原子对照，<b>不会</b>将 Shor 线路标记为纠错执行。</p>`;
+        <p><span class="badge-warn">未在本次运行中启用纠错或编码 Shor-21 对照</span></p>
+        <p class="muted">请在左侧勾选「同步运行 6 逻辑位 (102 物理原子) 装置耦合逐轮纠错 Shor-21」或「同步运行独立 5-patch d=3 存储对照」，选择装置/上游运行源（如 RB5000 或 70S-CE）后运行。</p>`;
+      return;
+    }
+    if (!mem) {
+      el.innerHTML = enc6Html;
       return;
     }
     const rows = [];
@@ -1113,7 +1192,24 @@
         lex.rows.map(r => `<tr><td>${r.is_bare ? 'd=1（裸物理）' : 'd=' + r.distance}</td><td>${numFmt(r.data_patch_physical_qubits_beauregard)}</td><td>${r.effective_logical_2q_error.toExponential(2)}</td><td><b>${r.direct_factor_success ? pct(r.direct_factor_success.rate) : '—'}</b></td><td>${r.extended_factor_success ? pct(r.extended_factor_success.rate) : '—'}</td></tr>`).join('') +
         `</tbody></table><small class="muted">${esc(lex.disclaimer)}</small>`;
     }
+    const ffa = mem.ft_full_architecture;
+    let ffaHtml = '';
+    if (ffa?.architecture_totals) {
+      const at = ffa.architecture_totals;
+      const nc = ffa.nonclifford_audit;
+      const sc = ffa.stim_surface_code_scaling;
+      ffaHtml = `<h3>完整容错 Shor-${ffa.modulus} 架构总账（真实 Stim d=3..7 拟合 + 路由 + 15-to-1 魔态工厂 + 1055 nm 功率）</h3>
+        <table><thead><tr><th>架构项</th><th>数值 / 估算</th></tr></thead><tbody>
+          <tr><td>实测 Stim 压制比 Λ_Stim（p_2Q=${(100 * sc.noise_inputs.p_2q).toFixed(2)}%）</td><td><b>${sc.lambda_stim ?? '—'}</b> → 所需数据码距 <b>d* = ${at.required_data_distance ?? '不可行'}</b></td></tr>
+          <tr><td>非 Clifford 门与 Ross–Selinger 总 T 门数</td><td>精确 T: ${numFmt(nc.exact_t_rotations)} · 任意角: ${numFmt(nc.arbitrary_angle_rotations)} → 总 <b>${numFmt(nc.estimated_total_t_gates)} T</b></td></tr>
+          <tr><td>总物理原子数（数据 + 路由 + 魔态工厂）</td><td><b>${numFmt(at.total_physical_qubits)}</b>（数据 ${numFmt(at.data_physical_qubits)} + 路由 ${numFmt(at.routing_physical_qubits)} + ${esc(at.magic_state_factory_description)}）</td></tr>
+          <tr><td>50% 装载静态阱数 & 1055 nm 源端激光功率 (η=35%)</td><td>${numFmt(at.required_static_traps_at_p50)} 阱 · Rb87 <b>${ffa.nir_1055nm_rb87_budget?.required_source_power_W ?? '—'} W</b> / Cs133 <b>${ffa.nir_1055nm_cs133_budget?.required_source_power_W ?? '—'} W</b></td></tr>
+          <tr><td>估算容错运行总时长（200 μs/轮，单工厂流）</td><td><b>${at.estimated_ft_runtime_s != null ? numFmt(at.estimated_ft_runtime_s) + ' s' : '—'}</b></td></tr>
+        </tbody></table>
+        <small class="muted">${esc(ffa.scientific_boundary_note)}</small>`;
+    }
     el.innerHTML = `
+      ${enc6Html}
       <div class="shorBanner" style="margin-bottom:10px">
         <strong>独立五逻辑存储 Patch 验证（5 × d=3 = 85 物理比特 ≤ 100 原子）</strong>
         <span>coupled_to_shor_circuit = False · shor_is_error_corrected = False（未接入逻辑 Shor 门与跨 patch 译码）</span>
@@ -1127,6 +1223,7 @@
       ${cmpHtml}
       ${ftHtml}
       ${lexHtml}
+      ${ffaHtml}
     `;
   }
 
@@ -1187,8 +1284,8 @@
       renderAllTabs();
       if (!shorViewer) startShor3d();
       else shorViewer.resize();
-      if (!currentShor && shorRuns.length) loadShor(shorRuns[0]);
-      else if (!shorReplay) loadShorPreview();
+      if (!currentShor && shorRuns.length) loadShor(shorRuns[0], true);
+      else if (!shorReplay) loadShorPreview(true);
     }
   }
   const sw = byId('wsSwitch');

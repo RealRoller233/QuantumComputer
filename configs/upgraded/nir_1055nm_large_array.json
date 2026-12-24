@@ -1,0 +1,19 @@
+{
+  "schema": "neutral_atom/nir-large-array-config-v1",
+  "validation": "physical_validation_pending",
+  "model_conditional_upgraded_target": true,
+  "label": "1055 nm 百瓦级远失谐大阵列物理配置（独立于 810-950 nm 极化率模型）",
+  "reference_benchmark": "Manetsch et al., arXiv:2403.12021 (~12,000 sites, >6,100 Cs atoms, ~1.5 mm FOV, ~130 W total power)",
+  "wavelength_nm": 1055.0,
+  "waist_um": 1.0,
+  "depth_mK": 1.0,
+  "pitch_um": 6.0,
+  "optical_throughput": 0.35,
+  "p_load": 0.5,
+  "scales": {
+    "course_100_atoms": 240,
+    "ft_shor21_d7_data_only": 2700,
+    "ft_shor21_with_routing_and_factory": 6500,
+    "rb5000_110x110": 12100
+  }
+}

@@ -55,10 +55,11 @@
           <select id="shorArch">
             <option value="standard_qpe">标准 QPE（全态矢量 m+n ≤ 20，N ≤ 63）</option>
             <option value="semiclassical_qft">半经典 QFT（1 复用控制 + n 工作，N ≤ 4095）</option>
+            <option value="beauregard_gate_by_gate">Beauregard 逐门原生 1Q+CZ（2n+3 比特真实逐门，N ≤ 63）</option>
           </select>
           <div class="shorGrid2">
             <label>控制位数 m<input id="shorM" type="number" min="4" max="24" step="1" value="11"></label>
-            <label>抽样次数 shots<input id="shorShots" type="number" min="50" max="20000" step="50" value="2000"></label>
+            <label>抽样次数 shots<input id="shorShots" type="number" min="5" max="20000" step="5" value="2000"></label>
           </div>
           <div class="shorGrid2">
             <label>随机种子 seed<input id="shorSeed" type="number" min="0" max="2147483647" step="1" value="20261223"></label>
@@ -87,8 +88,10 @@
             </div>
             <label class="caption" for="shorRearrMode">L3 几何重排接入</label>
             <select id="shorRearrMode">
-              <option value="not_connected">未接入（仓库无 16q 专用求解器）</option>
+              <option value="not_connected">未接入（严守全流程 null，不掩盖）</option>
+              <option value="native_shor_planner">原生 Shor 2D 几何重排求解器（L3 planner）</option>
               <option value="d100_p50_extrapolation">外部百原子批次外推（d100 p50）</option>
+              <option value="rb5000_extrapolation">外部 RB5000 五千原子批次外推（PR #26）</option>
             </select>
             <details class="hint" id="shorOvDetails">
               <summary>高级：噪声参数覆盖（探索阈值用）</summary>
@@ -368,9 +371,11 @@
     stopShorPlay();
     shorReplay = rep;
     if (!rep) return;
-    const archTxt = rep.qft_architecture === 'semiclassical_qft'
-      ? `半经典 QFT · 1+${rep.work_qubits}=${rep.rendered_atoms} 示意原子 · ${rep.counting_qubits} 轮迭代`
-      : `标准 QPE · ${rep.work_qubits}+${rep.counting_qubits}=${rep.rendered_atoms} 示意原子`;
+    const archTxt = rep.qft_architecture === 'beauregard_gate_by_gate'
+      ? `Beauregard 逐门原生 · ${rep.rendered_atoms}q (c* + ${rep.work_qubits}w + ${rep.work_qubits + 1}b + anc)`
+      : (rep.qft_architecture === 'semiclassical_qft'
+        ? `半经典 QFT · 1+${rep.work_qubits}=${rep.rendered_atoms} 示意原子 · ${rep.counting_qubits} 轮迭代`
+        : `标准 QPE · ${rep.work_qubits}+${rep.counting_qubits}=${rep.rendered_atoms} 示意原子`);
     byId('shorSceneTitle').textContent = `N = ${rep.modulus}, a = ${rep.base} · Shor 阶段回放`;
     byId('shorReplayMeta').textContent = archTxt + (rep.total_compiled_cz ? ` · 全线路编译 ${numFmt(rep.total_compiled_cz)} CZ` : '');
     const shot = rep.representative_shot;
@@ -590,7 +595,14 @@
   }
   for (const id of ['shorN', 'shorA', 'shorM', 'shorArch']) {
     byId(id).oninput = scheduleEstimate;
-    byId(id).onchange = scheduleEstimate;
+    byId(id).onchange = () => {
+      if (id === 'shorArch') {
+        const sEl = byId('shorShots');
+        if (byId('shorArch').value === 'beauregard_gate_by_gate' && +sEl.value > 200) sEl.value = 20;
+        else if (byId('shorArch').value !== 'beauregard_gate_by_gate' && +sEl.value < 50) sEl.value = 600;
+      }
+      scheduleEstimate();
+    };
   }
 
   function applyPreset(p) {
@@ -860,6 +872,17 @@
       `<tr><td>${st.control_qubit ?? idx}</td><td>2^${st.bit_weight ?? (s.counting_qubits - 1 - idx)}</td><td>${numFmt(st.exponent)}</td><td>${st.multiplier_mod_N}</td></tr>`
     ).join('');
     const dec = currentShor.resource_estimate?.decimal_5digit_estimate;
+    const gbg = s.gate_by_gate_verification;
+    const gbgHtml = gbg ? `
+      <h3>Beauregard 原生 1Q+CZ 逐门执行核验（非代理）</h3>
+      <table>
+        <thead><tr><th>核验项</th><th>实测值</th></tr></thead>
+        <tbody>
+          <tr><td>实际逐门执行物理门总数</td><td><b>${numFmt(gbg.total_cz_executed)} CZ + ${numFmt(gbg.total_1q_executed)} 1Q</b></td></tr>
+          <tr><td>单阶段受控模乘酉验证（×${gbg.stage_unitary_check?.multiplier} mod ${s.modulus}）</td><td>${gbg.stage_unitary_check?.passed ? '<span class="badge-ok">通过</span>' : '<span class="badge-off">失败</span>'} 最大振幅误差 <code>${gbg.stage_unitary_check?.max_amplitude_error?.toExponential(3)}</code></td></tr>
+          <tr><td>辅助/累加寄存器解计算残留概率</td><td><code>${gbg.max_ancilla_residual_probability_ideal != null ? gbg.max_ancilla_residual_probability_ideal.toExponential(3) : '含噪运行（允许非零）'}</code></td></tr>
+        </tbody>
+      </table>` : '';
     el.innerHTML = `
       <h3>资源口径严格区分（杜绝 13 位与 16 位混标）</h3>
       <table>
@@ -873,6 +896,7 @@
           <tr><td>不可直接等同声明</td><td>${esc(ra.non_equivalence_note || '—')}</td></tr>
         </tbody>
       </table>
+      ${gbgHtml}
       <h3>数学核对（阶 r、逆 QFT 位序与受控模乘因子）</h3>
       <p>诊断乘法阶 <b>r = ${oa.base_order_r ?? '—'}</b> · 逆 QFT 校验：<code>${esc(ba.iqft_bit_order || '—')}</code>` +
       (ba.fft_cross_check_max_abs_error != null ? ` · FFT 交叉误差 <code>${ba.fft_cross_check_max_abs_error.toExponential(3)}</code>` : '') + `</p>
@@ -911,6 +935,18 @@
         <td>${esc(p.default_assumptions || '')}</td>
       </tr>`;
     }).join('');
+    const l1f = currentShor.noise_profile.l1_feasibility;
+    const l1fHtml = l1f ? `
+      <h3>L1 光学功率与视场硬门槛审计（${l1f.evaluated_reservoir_sites} 储备阱 → ${l1f.required_atoms} 目标原子）</h3>
+      <table>
+        <thead><tr><th>硬件包络项</th><th>当前光学台</th><th>评估需求 / 尺度</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr><td>静态 SLM 850 nm 总功率</td><td>${l1f.delivered_slm_power_mw != null ? l1f.delivered_slm_power_mw.toFixed(2) + ' mW' : '缺失'}</td><td>${l1f.required_slm_power_mw.toFixed(2)} mW (${l1f.trap_power_per_site_mw} mW/阱)</td><td>${l1f.slm_power_sufficient === true ? '<span class="badge-ok">满足线性包络</span>' : (l1f.slm_power_sufficient === false ? '<span class="badge-off">功率不足需升级</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
+          <tr><td>Rydberg 束腰直径 (2w) vs 门区跨度</td><td>${l1f.rydberg_min_waist_um != null ? (2 * l1f.rydberg_min_waist_um).toFixed(1) + ' μm' : '缺失'}</td><td>${l1f.gate_zone_span_um.toFixed(1)} μm</td><td>${l1f.rydberg_waist_covers_gate_zone === true ? '<span class="badge-ok">覆盖门区</span>' : (l1f.rydberg_waist_covers_gate_zone === false ? '<span class="badge-off">需扩束或分区</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
+          <tr><td>成像束腰直径 (2w) vs 储备阵对角线</td><td>${l1f.imaging_waist_um != null ? (2 * l1f.imaging_waist_um).toFixed(1) + ' μm' : '缺失'}</td><td>${l1f.reservoir_diagonal_um.toFixed(1)} μm (${l1f.reservoir_grid.join('×')})</td><td>${l1f.imaging_covers_reservoir === true ? '<span class="badge-ok">覆盖储备阵</span>' : (l1f.imaging_covers_reservoir === false ? '<span class="badge-off">需扩大视场</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">${(l1f.hardware_upgrade_notes || []).map(esc).join(' ')}</p>` : '';
     el.innerHTML = `
       <h3>L1–L5 逐层输入溯源（未接入层绝不以 1.0 默认值掩盖）</h3>
       <p class="muted">上游物理运行路径：<code>${esc(currentShor.noise_profile.source_run)}</code></p>
@@ -918,6 +954,7 @@
         <thead><tr><th>层级</th><th>Shot 判定状态</th><th>实际消费文件</th><th>消费字段与单位</th><th>默认假设与边界</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
+      ${l1fHtml}
     `;
   }
 
@@ -1008,6 +1045,34 @@
         </tr>`);
       }
     }
+    const ft = mem.ft_bridge;
+    let ftHtml = '';
+    if (ft) {
+      const cur = ft.current_hardware_assessment;
+      const msRows = (ft.subthreshold_milestones || []).map(m => `<tr>
+        <td>${(100 * m.physical_2q_error).toFixed(2)}%</td>
+        <td>Λ = ${m.suppression_factor_lambda ?? '—'}</td>
+        <td><b>d = ${m.required_odd_distance ?? '不可行'}</b></td>
+        <td>${m.physical_qubits_per_patch ?? '—'}</td>
+        <td>${numFmt(m.data_patch_physical_qubits_beauregard)}（13 逻辑位） / ${numFmt(m.data_patch_physical_qubits_standard_qpe)}（16 逻辑位）</td>
+      </tr>`).join('');
+      ftHtml = `
+        <h3>容错 Shor-${ft.modulus} 门槛反推（${numFmt(ft.compiled_cz_count)} CZ · 解析资源外推，非逻辑 Shor 仿真）</h3>
+        <p class="muted">目标每逻辑 CZ 错误上限 <b>${ft.required_logical_error_per_cz.toExponential(2)}</b>（按目标成功率 ${(100 * ft.target_algorithm_success).toFixed(0)}%）；当前 d=3 单 patch 均值 <b>${pct(ft.observed_d3_logical_error_per_cycle)}</b>（距目标差 <b>${ft.d3_to_target_gap_ratio ? ft.d3_to_target_gap_ratio.toFixed(0) + '×' : '—'}</b>）；当前物理 2Q 总误差+泄漏 <b>${cur ? pct(cur.physical_2q_error) : '—'}</b>（${cur?.below_threshold ? '<span class="badge-ok">低于 1% 阈值</span>' : '<span class="badge-off">高于 1% 阈值 · 增大 d 无法压低错误</span>'}）。</p>
+        <table>
+          <thead><tr><th>目标物理 2Q 误差</th><th>亚阈值压制比</th><th>所需奇数码距 d*</th><th>单逻辑位物理数</th><th>数据 patch 总物理原子数（不含魔态工厂）</th></tr></thead>
+          <tbody>${msRows}</tbody>
+        </table>
+        <small class="muted">${esc(ft.scientific_boundary_note)}</small>`;
+    }
+    const cmp = mem.candidate_comparison;
+    let cmpHtml = '';
+    if (cmp?.candidates?.length) {
+      cmpHtml = `<h3>多物理源五逻辑存储横向对比（${cmp.shots} shots/源）</h3>
+        <table><thead><tr><th>物理运行源</th><th>2Q 误差+泄漏</th><th>X 单 patch</th><th>Z 单 patch</th><th>5-patch 联合 X</th><th>是否低于 1% 阈值</th></tr></thead><tbody>` +
+        cmp.candidates.map(c => `<tr><td>${esc(c.candidate)}</td><td>${pct(c.physical_2q_error_plus_leakage)}</td><td>${pct(c.x_single_patch_rate)}</td><td>${pct(c.z_single_patch_rate)}</td><td>${pct(c.x_joint_5patch_rate)}</td><td>${c.below_threshold ? '<span class="badge-ok">低于阈值</span>' : '<span class="badge-off">高于阈值</span>'}</td></tr>`).join('') +
+        '</tbody></table>';
+    }
     el.innerHTML = `
       <div class="shorBanner" style="margin-bottom:10px">
         <strong>独立五逻辑存储 Patch 验证（5 × d=3 = 85 物理比特 ≤ 100 原子）</strong>
@@ -1017,6 +1082,8 @@
         <thead><tr><th>噪声通道</th><th>基底</th><th>单 patch 均值</th><th>5-patch 联合逻辑错误率 (Wilson 95%)</th><th>5 裸原子等时长对照</th></tr></thead>
         <tbody>${rows.join('')}</tbody>
       </table>
+      ${cmpHtml}
+      ${ftHtml}
     `;
   }
 

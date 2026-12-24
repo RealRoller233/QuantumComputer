@@ -81,6 +81,38 @@ SHOR_PRESETS = {
         rearrangement_mode="not_connected",
         include_five_logical=False,
     ),
+    "rsa5_21_beauregard_exact": dict(
+        label="N=21 · 13q Beauregard 真实逐门原生 1Q+CZ (20 shots)",
+        modulus=21,
+        base=2,
+        counting_qubits=11,
+        qft_architecture="beauregard_gate_by_gate",
+        noise_scope="ideal",
+        physics_source="ref:ce",
+        shots=20,
+        seed=42,
+        max_multiplier=4,
+        loading_mode="not_connected",
+        reservoir_sites=None,
+        rearrangement_mode="not_connected",
+        include_five_logical=False,
+    ),
+    "rsa5_21_full_l1_l5_native": dict(
+        label="N=21 · 全流程 L1–L5 + 原生 16q 重排 (qft_only)",
+        modulus=21,
+        base=2,
+        counting_qubits=11,
+        qft_architecture="standard_qpe",
+        noise_scope="qft_only",
+        physics_source="ref:ce",
+        shots=600,
+        seed=20261223,
+        max_multiplier=4,
+        loading_mode="bernoulli_from_l2",
+        reservoir_sites=44,
+        rearrangement_mode="native_shor_planner",
+        include_five_logical=True,
+    ),
     "rsa10_1003_sc": dict(
         label="N=1003 · 10+20 半经典 QFT (11q 态矢量)",
         modulus=1003,
@@ -137,14 +169,28 @@ def list_physics_sources(root: Path = ROOT, reference_dir: Path | None = None, r
         if (path / "L4/mapping.json").is_file():
             sources.append(dict(id=f"ref:{name}", label=label, kind="reference", path=path.as_posix()))
 
-    # Include full local L1-L5 70S-CE run if present (contains L1/L2/L3/L4/L5 artifacts)
-    for local_name, label in (
-        ("phase4-70s-ce", "本机完整 L1–L5 · phase4-70s-ce (70S-CE)"),
-        ("shor21-physics-ce", "本机完整 L1–L5 · shor21-physics-ce (70S-CE)"),
-    ):
-        cand = root / "runs" / local_name
+    # Include full local L1-L5 70S-CE & short-range candidate runs if present (with L4 Raman 1Q + L1/ce)
+    local_candidates = [
+        ("phase4-70s-ce", "本机完整 L1–L5（含 L4 Raman 1Q）· phase4-70s-ce"),
+        ("shor21-physics-ce", "本机完整 L1–L5（含 L4 Raman 1Q）· shor21-physics-ce"),
+        ("short-range-70s", "本机短距候选 70S（PR #27）· short-range-70s"),
+    ]
+    runs_root = root / "runs"
+    if runs_root.is_dir():
+        for extra_dir in sorted(runs_root.glob("*short*")):
+            if extra_dir.is_dir() and extra_dir.name not in {n for n, _ in local_candidates}:
+                local_candidates.append((extra_dir.name, f"本机短距候选 70S · {extra_dir.name}"))
+    for local_name, label in local_candidates:
+        cand = runs_root / local_name
         if (cand / "L4/mapping.json").is_file():
-            sources.append(dict(id=f"local:{local_name}", label=label, kind="local_full", path=cand.as_posix()))
+            has_raman = (cand / "L4/raman_thermal.npz").is_file()
+            sources.append(dict(
+                id=f"local:{local_name}",
+                label=label,
+                kind="local_full",
+                has_l4_raman=has_raman,
+                path=cand.as_posix(),
+            ))
 
     if r_dir.is_dir():
         for ready in sorted(r_dir.glob("*/ready"), reverse=True):
@@ -200,11 +246,12 @@ def estimate_payload(payload: dict) -> dict:
             order_diag = true_multiplicative_order(raw_a, raw_n)
 
     arch = payload.get("qft_architecture", "standard_qpe")
-    if arch not in ("standard_qpe", "semiclassical_qft"):
+    if arch not in ("standard_qpe", "semiclassical_qft", "beauregard_gate_by_gate"):
         arch = "standard_qpe"
 
     std_feasible = raw_n <= 63 and (m_count + n_work) <= 20
     sc_feasible = raw_n <= 4095 and 4 <= m_count <= 24
+    bg_feasible = raw_n <= 63 and (2 * n_work + 3) <= 15 and 4 <= m_count <= 16
     alg_qubits = m_count + n_work
     beau_qubits = 2 * n_work + 3
 
@@ -212,7 +259,7 @@ def estimate_payload(payload: dict) -> dict:
     compiled_cz = None
     compiled_1q = None
     iqft_cz = None
-    if std_feasible and base_error is None:
+    if (std_feasible or bg_feasible) and base_error is None:
         gb = compile_shor_gate_budget(raw_n, raw_a, m_count)
         compiled_cz = gb["full_circuit_totals"]["cz_count"]
         compiled_1q = gb["full_circuit_totals"]["single_qubit_count"]
@@ -222,6 +269,10 @@ def estimate_payload(payload: dict) -> dict:
         sim_qubits = alg_qubits if std_feasible else None
         sim_ram_mib = ((1 << alg_qubits) * 16 / (1024**2)) if alg_qubits <= 40 else None
         can_run = std_feasible and base_error is None
+    elif arch == "beauregard_gate_by_gate":
+        sim_qubits = beau_qubits if bg_feasible else None
+        sim_ram_mib = ((1 << beau_qubits) * 16 / (1024**2)) if beau_qubits <= 30 else None
+        can_run = bg_feasible and base_error is None
     else:
         sim_qubits = (n_work + 1) if sc_feasible else None
         sim_ram_mib = ((1 << (n_work + 1)) * 16 / (1024**2)) if n_work <= 30 else None
@@ -281,8 +332,8 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
     modulus = p.get("modulus", 21)
     base = p.get("base", 2)
     arch = p.get("qft_architecture", "standard_qpe")
-    if arch not in ("standard_qpe", "semiclassical_qft"):
-        raise ValueError("qft_architecture 必须为 standard_qpe 或 semiclassical_qft")
+    if arch not in ("standard_qpe", "semiclassical_qft", "beauregard_gate_by_gate"):
+        raise ValueError("qft_architecture 必须为 standard_qpe、semiclassical_qft 或 beauregard_gate_by_gate")
     if not _is_odd_composite(modulus):
         raise ValueError("模数 N 必须为 ≥ 15 的奇合数")
     if type(base) is not int or not (2 <= base < modulus) or math.gcd(base, modulus) != 1:
@@ -295,19 +346,26 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
     if arch == "standard_qpe":
         if modulus > 63 or m_count < 4 or m_count + n_work > 20:
             raise ValueError("标准 QPE 模式要求 N ≤ 63 且 m + n ≤ 20（更大模数请切换半经典 QFT）")
+    elif arch == "beauregard_gate_by_gate":
+        if modulus > 63 or (2 * n_work + 3) > 15 or not (4 <= m_count <= 16):
+            raise ValueError("Beauregard 逐门原生 1Q+CZ 模式要求 N ≤ 63、2n+3 ≤ 15 且 4 ≤ m ≤ 16")
     else:
         if modulus > 4095 or not (4 <= m_count <= 24):
             raise ValueError("半经典 QFT 模式要求 N ≤ 4095 且 4 ≤ m ≤ 24")
 
     noise_scope = p.get("noise_scope", "ideal")
-    if noise_scope not in ("ideal", "qft_only", "beauregard_gate_budget_surrogate"):
+    if noise_scope not in ("ideal", "qft_only", "beauregard_gate_budget_surrogate", "full_compiled_gate_budget"):
         raise ValueError("无效的噪声模式")
 
-    shots = p.get("shots", 1000)
+    shots = p.get("shots", 20 if arch == "beauregard_gate_by_gate" else 1000)
     seed = p.get("seed", 20261223)
     max_mult = p.get("max_multiplier", 4)
-    if type(shots) is not int or not (50 <= shots <= 20000):
-        raise ValueError("shots 需在 50 至 20,000 之间")
+    if arch == "beauregard_gate_by_gate":
+        if type(shots) is not int or not (5 <= shots <= 200):
+            raise ValueError("Beauregard 逐门原生模式每次执行数万物理门，shots 需在 5 至 200 之间")
+    else:
+        if type(shots) is not int or not (50 <= shots <= 20000):
+            raise ValueError("shots 需在 50 至 20,000 之间")
     if type(seed) is not int or not (0 <= seed <= 2147483647):
         raise ValueError("seed 需为 0 至 2,147,483,647 的整数")
     if type(max_mult) is not int or not (1 <= max_mult <= 16):
@@ -330,7 +388,7 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
         reservoir_sites = None
 
     rearr_mode = p.get("rearrangement_mode", "not_connected")
-    if rearr_mode not in ("not_connected", "d100_p50_extrapolation"):
+    if rearr_mode not in ("not_connected", "d100_p50_extrapolation", "rb5000_extrapolation", "native_shor_planner"):
         raise ValueError("无效的 rearrangement_mode")
 
     include_five_logical = p.get("include_five_logical", False)
@@ -423,9 +481,22 @@ def _run_worker(work_dir: Path) -> None:
     physics_dir = Path(spec["physics_path"]) if spec.get("physics_path") else None
     out_dir = work_dir / "output"
 
-    rearr_mode = "external_batch_report" if p["rearrangement_mode"] == "d100_p50_extrapolation" else "not_connected"
-    rearr_report = str((ROOT / "results/d100_pr22/500us/report.json").resolve()) if rearr_mode == "external_batch_report" else None
-    rearr_scenario = "p50" if rearr_mode == "external_batch_report" else None
+    if p["rearrangement_mode"] == "d100_p50_extrapolation":
+        rearr_mode = "external_batch_report"
+        rearr_report = str((ROOT / "results/d100_pr22/500us/report.json").resolve())
+        rearr_scenario = "p50"
+    elif p["rearrangement_mode"] == "rb5000_extrapolation":
+        rearr_mode = "external_batch_report"
+        rearr_report = str((ROOT / "results/rb5000/summary.json").resolve())
+        rearr_scenario = None
+    elif p["rearrangement_mode"] == "native_shor_planner":
+        rearr_mode = "native_shor_planner"
+        rearr_report = None
+        rearr_scenario = None
+    else:
+        rearr_mode = "not_connected"
+        rearr_report = None
+        rearr_scenario = None
 
     shor_cfg = dict(
         schema="neutral_atom/shor-config-v1",
@@ -443,6 +514,7 @@ def _run_worker(work_dir: Path) -> None:
         rearrangement_mode=rearr_mode,
         rearrangement_report=rearr_report,
         rearrangement_scenario=rearr_scenario,
+        rearrangement_trials=60 if rearr_mode == "native_shor_planner" else None,
         decimal_resource_modulus=10403,
     )
     cfg_path = work_dir / "shor_config.json"
@@ -459,6 +531,11 @@ def _run_worker(work_dir: Path) -> None:
 
     # Optional independent 5-patch d=3 logical storage verification (explicitly decoupled from Shor)
     if p["include_five_logical"] and physics_dir is not None:
+        from neutral_atom.layers.l5_circuit.shor.qec_bridge import (
+            compare_qec_memory_candidates,
+            estimate_ft_shor_bridge,
+        )
+
         mapping = read(physics_dir / "L4/mapping.json")
         comp_path = physics_dir / "L5/comparison.json"
         comp_ref = read(comp_path) if comp_path.is_file() else read(physics_dir / "report.json").get("comparison", {})
@@ -503,6 +580,38 @@ def _run_worker(work_dir: Path) -> None:
             extended_noise=ext_noise,
             n_patches=5,
         )
+        res_est_out = read(out_dir / "resource_estimate.json") if (out_dir / "resource_estimate.json").is_file() else {}
+        gb_for_bridge = res_est_out.get("rsa5_compiled") or {}
+        mean_d3_ext = 0.5 * (
+            float(ext_rep["bases"]["x"]["mean_single_patch_encoded_rate"])
+            + float(ext_rep["bases"]["z"]["mean_single_patch_encoded_rate"])
+        )
+        p_cz_tot = float(
+            sum(mapping["cz_conditional_pauli_probabilities"].values())
+            - mapping["cz_conditional_pauli_probabilities"]["II"]
+        ) + float(mapping["leakage_probability_excluded"])
+        ft_bridge = estimate_ft_shor_bridge(
+            gb_for_bridge,
+            observed_d3_logical_error_per_cycle=mean_d3_ext,
+            observed_physical_2q_error=min(1.0, p_cz_tot),
+        )
+        cand_map: dict[str, Path] = {}
+        for cname, cpath in (
+            ("70S-CE", ROOT / "results/week2/d_handoff/ce"),
+            ("70S-Cold-5uK", ROOT / "results/week2/d_handoff/ce_cold"),
+        ):
+            if (cpath / "L4/mapping.json").is_file():
+                cand_map[cname] = cpath
+        if physics_dir not in cand_map.values():
+            cand_map["selected_source"] = physics_dir
+        cand_cmp = compare_qec_memory_candidates(
+            cand_map,
+            gate_budget=gb_for_bridge,
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"],
+            n_patches=5,
+            work_dir=mem_dir / "candidates",
+        )
         write(
             mem_dir / "summary.json",
             dict(
@@ -517,6 +626,8 @@ def _run_worker(work_dir: Path) -> None:
                 fits_within_100_atom_target=True,
                 conditional_pauli=cond_rep,
                 extended_leakage_bound=ext_rep,
+                ft_bridge=ft_bridge,
+                candidate_comparison=cand_cmp,
             ),
         )
 
@@ -659,7 +770,12 @@ def simulate_shor(
 
 def _compact_spectrum(shor_dir: Path) -> dict:
     """Build a compact UI-friendly spectrum payload (<= 512 bins + exact top peaks)."""
-    for fname in ("noisy_distribution.json", "ideal_distribution.json", "semiclassical_distribution.json"):
+    for fname in (
+        "beauregard_distribution.json",
+        "noisy_distribution.json",
+        "ideal_distribution.json",
+        "semiclassical_distribution.json",
+    ):
         path = shor_dir / fname
         if not path.is_file():
             continue
@@ -760,7 +876,8 @@ def build_shor_replay(
     m_count = int(shor_data.get("counting_qubits") or (2 * n_work))
     arch = str(shor_data.get("qft_architecture") or "standard_qpe")
     Q = 1 << m_count
-    is_semi = arch == "semiclassical_qft"
+    is_semi = arch in ("semiclassical_qft", "beauregard_gate_by_gate")
+    is_beauregard = arch == "beauregard_gate_by_gate"
 
     # Schematic register coordinates in micrometres (centered around origin).
     ctrl_pitch = 4.2 if m_count <= 12 else max(3.0, 48.0 / max(1, m_count - 1))
@@ -773,7 +890,34 @@ def build_shor_replay(
     work_ids: list[str] = []
     batch_moves: list[dict] = []
 
-    if is_semi:
+    if is_beauregard:
+        cid = "c_reuse"
+        control_ids.append(cid)
+        sites.append(dict(
+            atom_id=cid, label="c*", role="reuse_ctrl", register="control", qubit_index=0,
+            x_um=0.0, y_um=y_ctrl_start, target_x_um=0.0, target_y_um=5.8,
+        ))
+        batch_moves.append(dict(atom_id=cid, start_xyz_m=[0.0, y_ctrl_start * 1e-6, 0.0], end_xyz_m=[0.0, 5.8e-6, 0.0]))
+        # Work (n) + Fourier accumulator b (n+1) + carry ancilla (1) = 2n+2 lower-register atoms
+        n_lower = 2 * n_work + 2
+        low_pitch = 3.8 if n_lower <= 12 else max(2.8, 46.0 / max(1, n_lower - 1))
+        x0_low = -0.5 * (n_lower - 1) * low_pitch
+        for j in range(n_lower):
+            if j < n_work:
+                aid, lbl, role = f"w{j}", f"w{j}", "work"
+            elif j < 2 * n_work + 1:
+                bi = j - n_work
+                aid, lbl, role = f"b{bi}", f"b{bi}", "control"
+            else:
+                aid, lbl, role = "anc", "anc", "reuse_ctrl"
+            wx = round(x0_low + j * low_pitch, 4)
+            work_ids.append(aid)
+            sites.append(dict(
+                atom_id=aid, label=lbl, role=role, register="work", qubit_index=j,
+                x_um=wx, y_um=y_work_start, target_x_um=wx, target_y_um=-4.8,
+            ))
+            batch_moves.append(dict(atom_id=aid, start_xyz_m=[wx * 1e-6, y_work_start * 1e-6, 0.0], end_xyz_m=[wx * 1e-6, -4.8e-6, 0.0]))
+    elif is_semi:
         cid = "c_reuse"
         control_ids.append(cid)
         sites.append(
@@ -823,31 +967,32 @@ def build_shor_replay(
                 )
             )
 
-    x0_work = -0.5 * (n_work - 1) * work_pitch
-    for j in range(n_work):
-        wid = f"w{j}"
-        wx = round(x0_work + j * work_pitch, 4)
-        work_ids.append(wid)
-        sites.append(
-            dict(
-                atom_id=wid,
-                label=wid,
-                role="work",
-                register="work",
-                qubit_index=j,
-                x_um=wx,
-                y_um=y_work_start,
-                target_x_um=wx,
-                target_y_um=y_work_gate,
+    if not is_beauregard:
+        x0_work = -0.5 * (n_work - 1) * work_pitch
+        for j in range(n_work):
+            wid = f"w{j}"
+            wx = round(x0_work + j * work_pitch, 4)
+            work_ids.append(wid)
+            sites.append(
+                dict(
+                    atom_id=wid,
+                    label=wid,
+                    role="work",
+                    register="work",
+                    qubit_index=j,
+                    x_um=wx,
+                    y_um=y_work_start,
+                    target_x_um=wx,
+                    target_y_um=y_work_gate,
+                )
             )
-        )
-        batch_moves.append(
-            dict(
-                atom_id=wid,
-                start_xyz_m=[wx * 1e-6, y_work_start * 1e-6, 0.0],
-                end_xyz_m=[wx * 1e-6, y_work_gate * 1e-6, 0.0],
+            batch_moves.append(
+                dict(
+                    atom_id=wid,
+                    start_xyz_m=[wx * 1e-6, y_work_start * 1e-6, 0.0],
+                    end_xyz_m=[wx * 1e-6, y_work_gate * 1e-6, 0.0],
+                )
             )
-        )
 
     all_ids = control_ids + work_ids
     compiled_stages: dict[int, dict] = {}
@@ -902,7 +1047,11 @@ def build_shor_replay(
         t_s += duration_s
 
     # 1. Load & register arrangement
-    arch_desc = f"1 复用控制 + {n_work} 工作（半经典 QFT）" if is_semi else f"{m_count} 控制 + {n_work} 工作（标准 QPE）"
+    arch_desc = (
+        f"1 复用控制 + {n_work} 工作 + {n_work + 1} 累加 + 1 辅助（Beauregard {2 * n_work + 3}q 原生 1Q+CZ）"
+        if is_beauregard
+        else (f"1 复用控制 + {n_work} 工作（半经典 QFT）" if is_semi else f"{m_count} 控制 + {n_work} 工作（标准 QPE）")
+    )
     push(
         "shor-load",
         "load",
@@ -922,12 +1071,13 @@ def build_shor_replay(
         moves=batch_moves,
         stage_meta=dict(phase="move"),
     )
+    init_work_target = f"w{n_work - 1}" if f"w{n_work - 1}" in work_ids else work_ids[-1]
     push(
         "shor-init-x",
         "x",
-        f"工作寄存器置 |1⟩（X 作用于 {work_ids[-1]}）",
+        f"工作寄存器置 |1⟩（X 作用于 {init_work_target}）",
         f"准备初始本征叠加输入态 |0…01⟩（N={modulus}, a={base}）。",
-        [work_ids[-1]],
+        [init_work_target],
         1.0e-6,
         stage_meta=dict(phase="init_work"),
     )
@@ -1120,11 +1270,13 @@ def preview_shor_replay(payload: dict) -> dict:
     arch = str(est["qft_architecture"])
     if arch == "standard_qpe" and m_count > 20:
         raise ValueError("标准 QPE 预览控制位数过多，请切换半经典 QFT 或减小控制位数 m")
+    if arch == "beauregard_gate_by_gate" and (modulus > 63 or m_count > 16):
+        raise ValueError("Beauregard 逐门原生预览支持 N ≤ 63 且 4 ≤ m ≤ 16")
     if arch == "semiclassical_qft" and m_count > 24:
         raise ValueError("半经典 QFT 预览支持 4 ≤ m ≤ 24")
 
     res_est: dict = {}
-    if est.get("standard_qpe_feasible"):
+    if est.get("standard_qpe_feasible") or (arch == "beauregard_gate_by_gate" and modulus <= 63):
         res_est["rsa5_compiled"] = compile_shor_gate_budget(modulus, base, m_count)
     shor_stub = dict(
         modulus=modulus,

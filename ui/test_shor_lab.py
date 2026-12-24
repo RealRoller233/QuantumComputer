@@ -114,6 +114,47 @@ class ShorLabTest(unittest.TestCase):
         self.assertTrue(all(v == -1 for v in ro_ev["measured_map"].values()))
         self.assertIn("gate_leakage", ro_ev["title"])
 
+        # 4. Beauregard 13q gate-by-gate preview renders 13 register atoms (c* + 5w + 6b + anc)
+        p21_bg = shor_service.preview_shor_replay(
+            dict(modulus=21, base=2, counting_qubits=11, qft_architecture="beauregard_gate_by_gate")
+        )
+        self.assertEqual(p21_bg["rendered_atoms"], 13)
+        self.assertEqual(len(p21_bg["sites"]), 13)
+        self.assertIn("anc", {s["atom_id"] for s in p21_bg["sites"]})
+
+        # 5. Estimate and check_shor accept P1-P2 options
+        e_bg = shor_service.estimate_payload(
+            dict(modulus=21, base=2, counting_qubits=11, qft_architecture="beauregard_gate_by_gate")
+        )
+        self.assertTrue(e_bg["can_run_simulation"])
+        self.assertEqual(e_bg["actually_simulated_statevector_qubits"], 13)
+        clean_native = shor_service.check_shor(
+            dict(
+                modulus=21,
+                base=2,
+                counting_qubits=11,
+                qft_architecture="standard_qpe",
+                noise_scope="qft_only",
+                physics_source="ref:ce",
+                shots=100,
+                rearrangement_mode="native_shor_planner",
+            )
+        )
+        self.assertEqual(clean_native["rearrangement_mode"], "native_shor_planner")
+        clean_rb = shor_service.check_shor(
+            dict(
+                modulus=21,
+                base=2,
+                counting_qubits=11,
+                qft_architecture="standard_qpe",
+                noise_scope="qft_only",
+                physics_source="ref:ce",
+                shots=100,
+                rearrangement_mode="rb5000_extrapolation",
+            )
+        )
+        self.assertEqual(clean_rb["rearrangement_mode"], "rb5000_extrapolation")
+
     def test_http_shor_estimate_run_result_and_scan(self):
         with tempfile.TemporaryDirectory() as tmp:
             runs = Path(tmp) / "runs"
@@ -191,6 +232,9 @@ class ShorLabTest(unittest.TestCase):
                         self.assertEqual(sum(res["shor"]["terminal_counts"].values()), 120)
                         self.assertIsNotNone(res["five_logical_memory"])
                         self.assertFalse(res["five_logical_memory"]["shor_is_error_corrected"])
+                        self.assertIsNotNone(res["five_logical_memory"]["ft_bridge"])
+                        self.assertFalse(res["five_logical_memory"]["ft_bridge"]["shor_is_error_corrected"])
+                        self.assertIsNotNone(res["five_logical_memory"]["candidate_comparison"])
                         self.assertTrue(res["replay"]["shor_layout"])
                         self.assertFalse(res["replay"]["is_preview"])
                         self.assertEqual(res["replay"]["rendered_atoms"], 16)

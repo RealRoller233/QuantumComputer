@@ -29,6 +29,20 @@ def _post_json(url, payload, host):
 
 
 class ShorLabTest(unittest.TestCase):
+    def test_build_encoded_6logical_102_atom_replay(self):
+        # 102-atom 6-logical RB5000 apparatus real replay check
+        from neutral_atom.layers.l5_circuit.shor.apparatus_bridge import run_rb5000_encoded_shor21
+
+        rb_enc = run_rb5000_encoded_shor21(n_apparatus_trials=1, shots_per_trial=20, seed=20261224)
+        rep102 = shor_service.build_encoded_6logical_replay(rb_enc, is_preview=False)
+        self.assertTrue(rep102["encoded_6logical_layout"])
+        self.assertEqual(rep102["rendered_atoms"], 102)
+        self.assertEqual(len(rep102["sites"]), 102)
+        self.assertEqual(len(rep102["patch_boxes"]), 6)
+        self.assertEqual(len(rep102["events"]), 37)  # load + move + init + 11*3 rounds + postprocess
+        self.assertTrue(any(e.get("fired_ancillas") for e in rep102["events"] if e["kind"] == "syndrome"))
+        self.assertTrue(any(e.get("measured_map") for e in rep102["events"] if e["kind"] == "readout"))
+
     def test_estimate_payload_covers_standard_semiclassical_and_analytic(self):
         e21 = shor_service.estimate_payload(dict(modulus=21, base=2, counting_qubits=11, qft_architecture="standard_qpe"))
         self.assertTrue(e21["valid"])
@@ -217,6 +231,16 @@ class ShorLabTest(unittest.TestCase):
                     self.assertEqual(code, 200)
                     self.assertTrue(prev["shor_layout"])
                     self.assertEqual(prev["rendered_atoms"], 16)
+                    code, prev102 = _post_json(
+                        f"{base_url}/shor/preview",
+                        dict(modulus=21, base=2, counting_qubits=11, qft_architecture="semiclassical_qft", include_encoded_6logical=True),
+                        host,
+                    )
+                    self.assertEqual(code, 200)
+                    self.assertTrue(prev102["encoded_6logical_layout"])
+                    self.assertEqual(prev102["rendered_atoms"], 102)
+                    self.assertEqual(len(prev102["patch_boxes"]), 6)
+                    self.assertTrue(any(e["kind"] == "syndrome" for e in prev102["events"]))
 
                     # 3. Invalid POST /shor/run returns 400
                     with self.assertRaises(urllib.error.HTTPError) as ctx:

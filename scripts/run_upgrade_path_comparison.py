@@ -247,12 +247,13 @@ def main() -> None:
         seed=args.seed,
     )
     for k, v in rep["tiers"].items():
+        full_process = v["shor21_16q_qft_only"]["full_process_extended"]
         print(
             f"{k}: L1={v['l1_feasibility_240sites']['status']} | "
             f"100atom_e2e={_pct(v['funnel_100atom']['full_e2e_all_retained_and_read']['rate'])} | "
             f"QEC={v['qec_acceptance']['verdict']} | "
             f"5L_tx={v['five_logical_transversal']['verdict']} | "
-            f"Shor_qft_full={_pct(v['shor21_16q_qft_only']['full_process_extended']['rate'])}"
+            f"Shor_qft_full={_pct(full_process['rate'] if full_process else None)}"
         )
 
 

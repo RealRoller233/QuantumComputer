@@ -50,20 +50,21 @@ PR #21 增加了三档距离为 3 的模型扫描：无泄漏条件 CZ、加入 
 
 ## 器件候选与采购状态
 
-这是用于询价和兼容性筛选的候选表，不代表视频中实际器件，也不是完整可下单 BOM。网页复核日期为 2026-12-22。未在当前厂商页面取得可确认的现行库存、交期或正式报价时记为“询价”。按现有模型，850 nm 俘获光总功率基线为 32.65 mW（20 个阱）；工程设计余量、光路损耗和功率放大器规格应在整机光功率预算后确认。
+这是用于询价和兼容性筛选的候选表，不代表视频中实际器件，也不是完整可下单 BOM。当前价格表见 [docs/procurement-price-optimized-2026-12-15.md](procurement-price-optimized-2026-12-15.md)。网页复核日期为 2026-12-15。未在当前厂商页面取得可确认的现行库存、交期或正式报价时记为“询价”。按现有模型，850 nm 俘获光总功率基线为 32.65 mW（20 个阱）；工程设计余量、光路损耗和功率放大器规格应在整机光功率预算后确认。
 
 | 子系统/候选 | 数量与规格依据 | 价格、交期状态 | 兼容性风险 |
 |---|---|---|---|
 | 冷却/成像参考种子 Thorlabs L780P010 | 1 个候选，780 nm、10 mW、单模、Ø5.6 mm 裸二极管；用于低功率参考或种子，不足以直接承担 MOT 冷却功率 | Thorlabs 约 2025 年目录快照列 1–5 个 $21.90；不能当当前可执行报价，当前库存、价格和交期询价 | 波长可调范围、锁频、线宽、隔离器、放大和频率偏置均需另配。不可据此充当完整冷却激光器 |
 | 窄线宽可调激光 TOPTICA DL pro | 冷却、再泵浦/门光各按波长配置，暂列 2–4 套候选；厂商列波长覆盖 369–519 nm、628–1770 nm，最高 400 mW，最低自由运行线宽 0.6 kHz | 询价，逐个波长/配置确认交期 | 功率未必满足 780 nm MOT 与 850 nm 阱光，需评估 TA/放大、AOM 偏移、锁定和隔离 |
-| 2D AOD AA Opto-Electronic DTSXY-400-780 | 1 套，双轴；780±15 nm，7.5×7.5 mm²，332×332 分辨方向，43 mrad 扫描角，标称最低效率 50% | 官网询价，当前交期待询 | **波长不兼容 850 nm 搬运光镊**：780±15 nm 仅覆盖 780/795 nm 成像或 Raman 寻址，850 nm 搬运需另选 850 nm 波段 AOD 型号；配套 RF 驱动器及扫描角映射到物面后的覆盖范围亦需另行核验 |
-| ORCA-Quest C15550-20UP 相机 | 1 台候选；厂商公布 4096×2304、超静扫描读出噪声 0.27 e⁻ rms；技术说明曲线在 780 nm 附近 QE 约 50% | 询价，厂商 2021-05 发布，当前供货/交期未核实 | 780 nm QE 数值是从厂商曲线读出的近似值；视场、像素映射、曝光速度、真空窗/物镜和荧光通量匹配仍需核验；可能超出课程预算 |
+| 850 nm 静态阵列 SLM HOLOEYE ERIS-1.1-NIR-153 | 1 台；1920×1200，8 μm 像素，420–1100 nm | 公开成交参考 ¥96,000/台；当前库存和交期需询价 | 240 位点课程阵列空间分辨率足够。110×110 阵列仍需实测相位标定、功率均匀性和热负载 |
+| 850 nm 双轴 AOD AA Opto-Electronic DTSXY-400-850 | 1 套，双轴；851±1 nm，7.5×7.5 mm²，332×332 分辨方向，47 mrad 扫描角 | 公开成交参考 ¥85,320/套；当前库存和交期仍需询价 | 规格与 850 nm 搬运光镊匹配。物面扫描范围仍需由继像倍率和物镜焦距实测标定 |
+| ORCA-Quest C15550-20UP 相机 | 1 台候选；厂商公布 4096×2304、超静扫描读出噪声 0.27 e⁻ rms；技术说明曲线在 780 nm 附近 QE 约 50% | 历史公开价 ¥5,170,000 JPY，按 2026-12-15 汇率约 ¥213,720 CNY；当前供货和交期需重新确认 | 780 nm QE 数值是从厂商曲线读出的近似值；视场、像素映射、曝光速度、真空窗/物镜和荧光通量匹配仍需核验；可能超出课程预算 |
 | 780 nm 冷却激光频率锁定/参考腔 | 1 套需求项，无唯一型号 | 询价 | 需按 ⁸⁷Rb D2 线、偏置频率、短/长期线宽和漂移要求选型，不能只凭激光波长确定 |
 | 850 nm 光镊功率放大器、整形与分光 | 至少 1 套；模型基线仅给 20 阱总功率约 32.65 mW | 询价 | RF/AOD 损耗、扩展到 235 储备阱（p=50%，原子面约 384 mW / 源端约 1.53 W，按 η_opt=0.25）或 1,841 储备阱（p=6.728%，原子面约 3.01 W / 源端约 12.02 W）时的均匀性、功率余量（已远超 400 mW 窄线宽种子源）、偏振及光损伤尚未计入模型 |
 | 真空腔、离子泵、规管、Rb 源、线圈和电源 | 各 1 套装置级需求项，按设计图纸询价 | 定制/询价 | 腔体视窗、烘烤、泵速、磁场均匀性、MOT 光路及安全联锁需集成设计 |
 | 高 NA 物镜、滤光片、继像镜组 | 1 套成像需求项 | 询价 | NA、工作距离、视场、780 nm 荧光带宽、真空窗像差及相机像素尺寸要联立验算 |
 
-官方候选来源： [Thorlabs L780P010 目录，约 2025 年快照列 $21.90（1–5 件）](https://www.thorlabs.com/images/Catalog/V20/V20_5_Light.pdf)；[TOPTICA DL pro 规格](https://www.toptica.com/products/narrow-linewidth-lasers/dl-pro)；[AA Opto-Electronic 高分辨 AOD 型号表](https://aaoptoelectronic.com/ao-devices/high-resolution-deflectors/)；[Hamamatsu ORCA-Quest 技术规格](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/sys/SCAS0154E_C15550-20UP_tec.pdf)。没有将任何候选称为视频中的实际品牌/型号。Thorlabs 数字为目录价而非当前可执行报价；其余未公开价格均标“询价”。
+官方候选来源： [Thorlabs L780P010 目录，约 2025 年快照列 $21.90（1–5 件）](https://www.thorlabs.com/images/Catalog/V20/V20_5_Light.pdf)；[TOPTICA DL pro 规格](https://www.toptica.com/products/narrow-linewidth-lasers/dl-pro)；[AA Opto-Electronic 高分辨 AOD 型号表](https://aaoptoelectronic.com/ao-devices/high-resolution-deflectors/)；[Hamamatsu ORCA-Quest 技术规格](https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/sys/SCAS0154E_C15550-20UP_tec.pdf)。成交价和换算口径见 [价格优化采购表](procurement-price-optimized-2026-12-15.md)。没有将任何候选称为视频中的实际品牌/型号。Thorlabs 数字为目录价而非当前可执行报价；其余未公开价格均标“询价”。
 
 ## 复现命令与目录
 

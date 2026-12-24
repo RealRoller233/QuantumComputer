@@ -73,6 +73,8 @@ Manetsch 等人的公开实验在约 12,000 个光镊位点中捕获超过 6,100
 
 ## 一手来源
 
+价格优化采购表见 [docs/procurement-price-optimized-2026-12-15.md](procurement-price-optimized-2026-12-15.md)。该表按 100 原子课程升级包络计算，核心光链已核验公开价小计为 ¥395,040，询价项目没有被填成虚假的精确报价。
+
 - [Manetsch et al., *A tweezer array with 6100 highly coherent atomic qubits*](https://arxiv.org/abs/2403.12021)
 - [HOLOEYE ERIS/SLM 产品页](https://holoeye.com/products/spatial-light-modulators/eris-1-1/)
 - [Meadowlark E19x12 SLM 产品页](https://www.meadowlark.com/e19x12)

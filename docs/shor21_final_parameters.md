@@ -68,3 +68,16 @@ $env:PYTHONPATH = "$PWD/code"
 采购清单和兼容性检查见 [`docs/procurement-price-optimized-2026-12-15.md`](procurement-price-optimized-2026-12-15.md)。当前三项有历史公开价格的核心光链小计为 **¥395,040**。这个小计不包括放大器、780 nm 激光链、RF 驱动、物镜和继像、真空腔与泵组、MOT 线圈、电源、控制时序、成像滤光、安装、税费和运输。上述项目必须取得正式报价和兼容性签字后，才有整机采购总价。
 
 搭建步骤、L1–L5 验收顺序和标定门槛见 [`docs/ft_shor21_apparatus_build_manual.md`](ft_shor21_apparatus_build_manual.md)。
+
+## 已有仓库装置套件对照
+
+以下是本机执行 `scripts/run_apparatus_encoded_shor21.py --shots 8 --rb5000-trials 2` 的模型输出。它使用 6 逻辑位、102 物理位的混合 Stim/PyMatching 线路，不是完整 13 逻辑位、含路由和蒸馏的容错 Shor-21 实验。
+
+| 装置模型 | 可用主位点 | 是否能放下 102 物理位 | 编码直接恢复 | 轮级编码任意逻辑错误率 | 判定 |
+|---|---:|---|---:|---:|---|
+| 70S-CE | 16 | 否 | 1/8 = 12.5% | 69/88 = 78.41% | `NO_ENCODED_SHOR_GAIN` |
+| RB5000 原生配置 | 4096 | 是 | 4/8 = 50.0% | 13/88 = 14.77% | `NO_ENCODED_SHOR_GAIN` |
+| RB5000 亚阈值门假设 | 4096 | 是 | 2/8 = 25.0% | 1/88 = 1.14% | `NO_ENCODED_SHOR_GAIN` |
+| 升级目标假设 | 1350 | 是 | 1/8 = 12.5% | 5/88 = 5.68% | `NO_ENCODED_SHOR_GAIN` |
+
+这些数值只能说明代码路径和资源接口能运行。它们没有使用真实装置的原始光学标定数据，也没有实现完整非 Clifford 蒸馏，因此不能作为实验错误率、实验装载率或真实容错收益。

@@ -235,6 +235,15 @@ class ShorLabTest(unittest.TestCase):
                         self.assertIsNotNone(res["five_logical_memory"]["ft_bridge"])
                         self.assertFalse(res["five_logical_memory"]["ft_bridge"]["shor_is_error_corrected"])
                         self.assertIsNotNone(res["five_logical_memory"]["candidate_comparison"])
+                        self.assertIsNotNone(res["five_logical_memory"]["qec_acceptance"])
+                        self.assertEqual(res["five_logical_memory"]["qec_acceptance"]["verdict"], "NO_QEC_GAIN")
+                        self.assertIsNotNone(res["five_logical_memory"]["transversal_clifford"])
+                        self.assertEqual(
+                            res["five_logical_memory"]["transversal_clifford"]["current"]["bases"]["z"]["effective_distance_verified"],
+                            3,
+                        )
+                        self.assertIsNotNone(res["five_logical_memory"]["logical_shor_extrapolation"])
+                        self.assertFalse(res["five_logical_memory"]["logical_shor_extrapolation"]["shor_is_error_corrected"])
                         self.assertTrue(res["replay"]["shor_layout"])
                         self.assertFalse(res["replay"]["is_preview"])
                         self.assertEqual(res["replay"]["rendered_atoms"], 16)

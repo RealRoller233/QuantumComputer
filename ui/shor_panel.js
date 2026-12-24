@@ -936,14 +936,17 @@
       </tr>`;
     }).join('');
     const l1f = currentShor.noise_profile.l1_feasibility;
+    const bhb = l1f?.bench_hard_bounds;
     const l1fHtml = l1f ? `
-      <h3>L1 光学功率与视场硬门槛审计（${l1f.evaluated_reservoir_sites} 储备阱 → ${l1f.required_atoms} 目标原子）</h3>
+      <h3>L1 光学功率、视场与器件硬约束审计（${l1f.evaluated_reservoir_sites} 储备阱 → ${l1f.required_atoms} 目标原子）</h3>
       <table>
         <thead><tr><th>硬件包络项</th><th>当前光学台</th><th>评估需求 / 尺度</th><th>判定</th></tr></thead>
         <tbody>
-          <tr><td>静态 SLM 850 nm 总功率</td><td>${l1f.delivered_slm_power_mw != null ? l1f.delivered_slm_power_mw.toFixed(2) + ' mW' : '缺失'}</td><td>${l1f.required_slm_power_mw.toFixed(2)} mW (${l1f.trap_power_per_site_mw} mW/阱)</td><td>${l1f.slm_power_sufficient === true ? '<span class="badge-ok">满足线性包络</span>' : (l1f.slm_power_sufficient === false ? '<span class="badge-off">功率不足需升级</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
+          <tr><td>静态 SLM 850 nm 总功率</td><td>${l1f.delivered_slm_power_mw != null ? l1f.delivered_slm_power_mw.toFixed(2) + ' mW' : '缺失'}（源端上限 ${bhb?.source_850nm_ceiling_mw ?? 400} mW）</td><td>${l1f.required_slm_power_mw.toFixed(2)} mW (${l1f.trap_power_per_site_mw} mW/阱)</td><td>${l1f.slm_power_sufficient === true ? '<span class="badge-ok">满足线性包络</span>' : (l1f.slm_power_sufficient === false ? '<span class="badge-off">功率不足需升级</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
+          ${bhb ? `<tr><td>相机 ROI 与物镜 NA</td><td>${bhb.camera_roi_um.join('×')} μm (NA≈${bhb.objective_na})</td><td>储备阵 ${l1f.reservoir_extent_um.join('×')} μm (${l1f.reservoir_grid.join('×')})</td><td>${bhb.roi_covers_reservoir ? '<span class="badge-ok">ROI 覆盖</span>' : '<span class="badge-off">超出 ROI 需改造</span>'}</td></tr>
+          <tr><td>850 nm 搬运 AOD 扫描范围</td><td>${bhb.moving_aod_scan_um} μm</td><td>储备阵跨度 ${Math.max(...l1f.reservoir_extent_um).toFixed(1)} μm</td><td>${bhb.aod_covers_reservoir ? '<span class="badge-ok">AOD 覆盖</span>' : '<span class="badge-off">超出 AOD 需更换</span>'}</td></tr>` : ''}
           <tr><td>Rydberg 束腰直径 (2w) vs 门区跨度</td><td>${l1f.rydberg_min_waist_um != null ? (2 * l1f.rydberg_min_waist_um).toFixed(1) + ' μm' : '缺失'}</td><td>${l1f.gate_zone_span_um.toFixed(1)} μm</td><td>${l1f.rydberg_waist_covers_gate_zone === true ? '<span class="badge-ok">覆盖门区</span>' : (l1f.rydberg_waist_covers_gate_zone === false ? '<span class="badge-off">需扩束或分区</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
-          <tr><td>成像束腰直径 (2w) vs 储备阵对角线</td><td>${l1f.imaging_waist_um != null ? (2 * l1f.imaging_waist_um).toFixed(1) + ' μm' : '缺失'}</td><td>${l1f.reservoir_diagonal_um.toFixed(1)} μm (${l1f.reservoir_grid.join('×')})</td><td>${l1f.imaging_covers_reservoir === true ? '<span class="badge-ok">覆盖储备阵</span>' : (l1f.imaging_covers_reservoir === false ? '<span class="badge-off">需扩大视场</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
+          <tr><td>成像束腰直径 (2w) vs 储备阵对角线</td><td>${l1f.imaging_waist_um != null ? (2 * l1f.imaging_waist_um).toFixed(1) + ' μm' : '缺失'}</td><td>${l1f.reservoir_diagonal_um.toFixed(1)} μm</td><td>${l1f.imaging_covers_reservoir === true ? '<span class="badge-ok">覆盖储备阵</span>' : (l1f.imaging_covers_reservoir === false ? '<span class="badge-off">需扩大视场</span>' : '<span class="badge-warn">待提供 L1</span>')}</td></tr>
         </tbody>
       </table>
       <p class="muted">${(l1f.hardware_upgrade_notes || []).map(esc).join(' ')}</p>` : '';
@@ -1073,6 +1076,39 @@
         cmp.candidates.map(c => `<tr><td>${esc(c.candidate)}</td><td>${pct(c.physical_2q_error_plus_leakage)}</td><td>${pct(c.x_single_patch_rate)}</td><td>${pct(c.z_single_patch_rate)}</td><td>${pct(c.x_joint_5patch_rate)}</td><td>${c.below_threshold ? '<span class="badge-ok">低于阈值</span>' : '<span class="badge-off">高于阈值</span>'}</td></tr>`).join('') +
         '</tbody></table>';
     }
+    const qa = mem.qec_acceptance;
+    let qaHtml = '';
+    if (qa) {
+      const bx = qa.bases.x, bz = qa.bases.z;
+      qaHtml = `<h3>纠错收益 5 条验收核查（当前运行源：d=3 vs d=5 vs 等时长裸原子）</h3>
+        <p><span class="${qa.verdict === 'MODEL_CONDITIONAL_QEC_GAIN_PASS' ? 'badge-ok' : 'badge-off'}">${esc(qa.verdict)}</span>
+        <small class="muted"> · 更高码距压制(d=5&lt;d=3): ${String(qa.criteria.c3_higher_distance_suppresses_error)} · 优于裸原子: ${String(qa.criteria.c5_beats_equal_duration_bare_idle)}</small></p>
+        <table><thead><tr><th>基底</th><th>d=3 编码错误率</th><th>d=5 编码错误率</th><th>等时长裸原子</th></tr></thead><tbody>
+          <tr><td>X</td><td>${pct(bx.by_distance.d3.logical_error?.rate)}</td><td>${pct(bx.by_distance.d5.logical_error?.rate)}</td><td>${pct(bx.bare_idle_only.rate)}</td></tr>
+          <tr><td>Z</td><td>${pct(bz.by_distance.d3.logical_error?.rate)}</td><td>${pct(bz.by_distance.d5.logical_error?.rate)}</td><td>${pct(bz.bare_idle_only.rate)}</td></tr>
+        </tbody></table>`;
+    }
+    const tx = mem.transversal_clifford;
+    let txHtml = '';
+    if (tx?.current && tx?.model_conditional_target) {
+      const txRows = [tx.current, tx.model_conditional_target].map(item => `<tr>
+        <td>${esc(item.label)}</td>
+        <td><span class="${item.verdict === 'MODEL_CONDITIONAL_TRANSVERSAL_GAIN_PASS' ? 'badge-ok' : 'badge-off'}">${esc(item.verdict)}</span></td>
+        <td>X:${item.bases.x.effective_distance_verified} / Z:${item.bases.z.effective_distance_verified}</td>
+        <td>${pct(item.bases.x.joint_encoded.rate)} vs ${pct(item.bases.x.joint_bare.rate)}</td>
+        <td>${pct(item.bases.z.joint_encoded.rate)} vs ${pct(item.bases.z.joint_bare.rate)}</td>
+      </tr>`).join('');
+      txHtml = `<h3>五逻辑位跨 Patch 横向逻辑门（85 物理原子：2 对逻辑 Bell + 1 逻辑存储，非 Shor 线路）</h3>
+        <table><thead><tr><th>场景</th><th>判定</th><th>核验码距 d_eff</th><th>X 联合编码 vs 5 裸原子</th><th>Z 联合编码 vs 5 裸原子</th></tr></thead><tbody>${txRows}</tbody></table>`;
+    }
+    const lex = mem.logical_shor_extrapolation;
+    let lexHtml = '';
+    if (lex?.rows?.length) {
+      lexHtml = `<h3>逻辑级 Shor-${lex.modulus} 纠错收益外推（p_2Q=${(100 * lex.physical_2q_error).toFixed(2)}% · ${lex.shots_per_distance} shots/点 · 非物理级 Stim Shor）</h3>
+        <table><thead><tr><th>码距 d</th><th>数据 patch 物理数 (13 逻辑位)</th><th>等效每逻辑 CZ 误差 p_L(d)</th><th>直接分解率（无倍增）</th><th>扩展分解率</th></tr></thead><tbody>` +
+        lex.rows.map(r => `<tr><td>${r.is_bare ? 'd=1（裸物理）' : 'd=' + r.distance}</td><td>${numFmt(r.data_patch_physical_qubits_beauregard)}</td><td>${r.effective_logical_2q_error.toExponential(2)}</td><td><b>${r.direct_factor_success ? pct(r.direct_factor_success.rate) : '—'}</b></td><td>${r.extended_factor_success ? pct(r.extended_factor_success.rate) : '—'}</td></tr>`).join('') +
+        `</tbody></table><small class="muted">${esc(lex.disclaimer)}</small>`;
+    }
     el.innerHTML = `
       <div class="shorBanner" style="margin-bottom:10px">
         <strong>独立五逻辑存储 Patch 验证（5 × d=3 = 85 物理比特 ≤ 100 原子）</strong>
@@ -1082,8 +1118,11 @@
         <thead><tr><th>噪声通道</th><th>基底</th><th>单 patch 均值</th><th>5-patch 联合逻辑错误率 (Wilson 95%)</th><th>5 裸原子等时长对照</th></tr></thead>
         <tbody>${rows.join('')}</tbody>
       </table>
+      ${qaHtml}
+      ${txHtml}
       ${cmpHtml}
       ${ftHtml}
+      ${lexHtml}
     `;
   }
 

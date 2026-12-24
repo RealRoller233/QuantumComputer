@@ -473,7 +473,11 @@ def _run_worker(work_dir: Path) -> None:
         run_noisy_shor,
     )
     from neutral_atom.layers.l5_circuit.shor.semiclassical import run_semiclassical_shor
-    from neutral_atom.qec import compare_multi_patch_memory
+    from neutral_atom.qec import (
+        compare_multi_patch_memory,
+        five_logical_transversal_clifford,
+        verify_qec_gain_acceptance,
+    )
     from neutral_atom.qec_mapping import build_extended_noise
 
     spec = read(work_dir / "job_spec.json")
@@ -534,6 +538,7 @@ def _run_worker(work_dir: Path) -> None:
         from neutral_atom.layers.l5_circuit.shor.qec_bridge import (
             compare_qec_memory_candidates,
             estimate_ft_shor_bridge,
+            simulate_logical_extrapolated_shor,
         )
 
         mapping = read(physics_dir / "L4/mapping.json")
@@ -612,6 +617,54 @@ def _run_worker(work_dir: Path) -> None:
             n_patches=5,
             work_dir=mem_dir / "candidates",
         )
+        # Track A: 5-point QEC gain acceptance check on selected source (honest d=3 vs d=5 vs bare)
+        qec_accept = verify_qec_gain_acceptance(
+            distances=(3, 5),
+            rounds=max(3, rounds),
+            round_time_s=round_time_s,
+            idle_flip_rate_hz=idle_rate,
+            pauli2=ext_noise["cx_pauli_channel_2"],
+            p_1q=float(ext_noise["single_qubit_y_error"]),
+            p_ro=float(ext_noise["readout_flip_probability"]),
+            loss_handling="depolarize_bound",
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"] + 50,
+            label=f"selected_source:{physics_dir.name}",
+            calibrated_hardware=False,
+        )
+        # Track B: 5-logical (85 physical qubits) cross-patch transversal Clifford (current vs 0.15% target)
+        tx_cur = five_logical_transversal_clifford(
+            rounds=3,
+            round_time_s=round_time_s,
+            idle_flip_rate_hz=idle_rate,
+            pauli2=ext_noise["cx_pauli_channel_2"],
+            p_1q=float(ext_noise["single_qubit_y_error"]),
+            p_ro=float(ext_noise["readout_flip_probability"]),
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"] + 60,
+            label=f"current:{physics_dir.name}",
+        )
+        tx_tgt = five_logical_transversal_clifford(
+            rounds=3,
+            round_time_s=200e-6,
+            idle_flip_rate_hz=25.0,
+            p_2q=0.001,
+            p_1q=0.0002,
+            p_ro=0.001,
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"] + 70,
+            label="model_conditional_target_0.1pct_2Q",
+        )
+        # Track C: Logical-level Shor QEC extrapolation (bare d=1 vs d=3,5,7,9 at 0.1% physical 2Q error)
+        logical_shor_ext = simulate_logical_extrapolated_shor(
+            N=p["modulus"] if p["modulus"] <= 63 else 21,
+            a=p["base"] if p["modulus"] <= 63 else 2,
+            m=p["counting_qubits"] if p["modulus"] <= 63 else 11,
+            physical_2q_error=1e-3,
+            distances=(1, 3, 5, 7, 9),
+            shots_per_distance=120,
+            seed=p["seed"] + 80,
+        )
         write(
             mem_dir / "summary.json",
             dict(
@@ -628,6 +681,9 @@ def _run_worker(work_dir: Path) -> None:
                 extended_leakage_bound=ext_rep,
                 ft_bridge=ft_bridge,
                 candidate_comparison=cand_cmp,
+                qec_acceptance=qec_accept,
+                transversal_clifford=dict(current=tx_cur, model_conditional_target=tx_tgt),
+                logical_shor_extrapolation=logical_shor_ext,
             ),
         )
 

@@ -201,3 +201,120 @@ def compare_qec_memory_candidates(
         shots=shots,
         candidates=rows,
     )
+
+
+def simulate_logical_extrapolated_shor(
+    N: int = 21,
+    a: int = 2,
+    m: int = 11,
+    *,
+    physical_2q_error: float = 1e-3,
+    threshold_2q_error: float = 0.01,
+    prefactor_c: float = 0.1,
+    distances: tuple[int, ...] = (1, 3, 5, 7, 9),
+    shots_per_distance: int = 200,
+    seed: int = 42,
+) -> dict:
+    """Track C: Logical-level Shor QEC extrapolation comparing bare (d=1) vs surface-code d=3,5,7,9.
+
+    Feeds projected surface-code logical error p_L(d) into the non-cheating semi-classical Shor
+    simulator (beauregard_gate_budget_surrogate). Explicitly labeled as logical-rate extrapolation
+    only (NOT physical-level Stim execution of fault-tolerant Shor).
+    """
+    from .arithmetic import compile_shor_gate_budget
+    from .semiclassical import run_semiclassical_shor
+
+    gb = compile_shor_gate_budget(N, a, m)
+    n_logical_beau = int(gb["beauregard_total_qubits"])
+    lam = (threshold_2q_error / physical_2q_error) if physical_2q_error > 0 else float("inf")
+    below_th = bool(physical_2q_error < threshold_2q_error)
+
+    rows = []
+    for idx, d in enumerate(distances):
+        if d == 1:
+            p_eff = float(physical_2q_error)
+            q_per_patch = 1
+        else:
+            if not below_th:
+                p_eff = min(0.5, float(physical_2q_error))
+            else:
+                p_eff = min(0.5, float(prefactor_c) * (float(physical_2q_error) / float(threshold_2q_error)) ** ((d + 1) / 2.0))
+            q_per_patch = 2 * d * d - 1
+
+        # Build a synthetic logical-gate-rate noise profile (no unheralded physical transport/loading loss)
+        p15 = [p_eff / 15.0] * 15
+        logical_prof = dict(
+            schema="neutral_atom/shor-logical-extrapolation-profile-v1",
+            validation="physical_validation_pending",
+            source_run=f"logical_extrapolation:p_phys={physical_2q_error}:d={d}",
+            loading=dict(connected=False, mode="not_connected", p_load=None, reservoir_sites=None, source="not_connected"),
+            rearrangement=dict(connected=False, mode="not_connected", failure_rate=None, source="not_connected"),
+            transport=dict(connected=True, per_atom_initially_bound=1.0, per_atom_conditional_retention=1.0, source="logical_level_no_transport"),
+            cz_gate=dict(
+                connected=True,
+                conditional_pauli_15=p15,
+                conditional_error_probability=p_eff,
+                leakage_probability=0.0,
+                total_error_plus_leakage=p_eff,
+                duration_s=302.4e-9,
+                source=f"surface_code_d{d}_extrapolation",
+            ),
+            single_qubit_gate=dict(connected=True, y_error_probability=p_eff * 0.1, duration_s=100e-9, source=f"surface_code_d{d}_extrapolation"),
+            readout=dict(
+                connected=True,
+                dark_survival_per_atom=1.0,
+                bright_survival_per_atom=1.0,
+                flip_0_to_1=min(0.5, p_eff),
+                flip_1_to_0=min(0.5, p_eff),
+                symmetric_flip_rate=min(0.5, p_eff),
+                exposure_s=150e-6,
+                source=f"surface_code_d{d}_extrapolation",
+            ),
+            assumptions=["Logical-level error-rate extrapolation only; excludes physical-level routing and magic-state distillation."],
+            excluded=["physical_level_stim_shor_execution", "magic_state_distillation"],
+        )
+        out = run_semiclassical_shor(
+            N,
+            a,
+            m,
+            noise_profile=logical_prof,
+            noise_scope="beauregard_gate_budget_surrogate",
+            shots=shots_per_distance,
+            seed=seed + idx * 17,
+        )["result"]
+        gl_e = out["given_layout_factor_success_extended"]
+        gl_d = out["given_layout_factor_success_direct"]
+        rows.append(
+            dict(
+                distance=int(d),
+                is_bare=(d == 1),
+                physical_qubits_per_patch=q_per_patch,
+                data_patch_physical_qubits_beauregard=n_logical_beau * q_per_patch,
+                effective_logical_2q_error=p_eff,
+                extended_factor_success=gl_e,
+                direct_factor_success=gl_d,
+            )
+        )
+
+    return dict(
+        schema="neutral_atom/shor-logical-qec-extrapolation-v1",
+        validation="physical_validation_pending",
+        model_kind="logical_error_rate_extrapolation_only",
+        coupled_to_physical_stim_shor=False,
+        shor_is_error_corrected=False,
+        modulus=N,
+        base=a,
+        counting_qubits=m,
+        compiled_cz_count=int(gb["full_circuit_totals"]["cz_count"]),
+        beauregard_logical_qubits=n_logical_beau,
+        physical_2q_error=float(physical_2q_error),
+        threshold_2q_error=float(threshold_2q_error),
+        below_threshold=below_th,
+        suppression_factor_lambda=round(lam, 3) if math.isfinite(lam) else None,
+        shots_per_distance=int(shots_per_distance),
+        rows=rows,
+        disclaimer=(
+            "逻辑错误率外推模型（将表面码每逻辑门错误率 p_L(d) 代入非作弊半经典 Shor 线路），"
+            "并非物理级逐原子表面码 Shor 执行，不含魔态蒸馏开销，结果待硬件标定。"
+        ),
+    )

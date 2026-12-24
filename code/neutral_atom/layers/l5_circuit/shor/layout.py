@@ -14,6 +14,17 @@ from ...l3_rearrangement.planner import plan_rearrangement
 # 850 nm tweezer, ~1 um waist, 1 mK trap depth -> ~1.6324 mW per simultaneous trap.
 DEFAULT_TRAP_POWER_PER_SITE_MW = 1.6324
 
+# Current C/D bench optical hard bounds from docs/feasibility-5000-atoms-and-qec-gain.md:
+REPO_BENCH_OPTICAL_BOUNDS = dict(
+    objective_na=0.233,
+    camera_roi_um=(12.3, 9.2),
+    moving_aod_scan_um=16.2,
+    source_850nm_ceiling_mw=400.0,
+    rb5000_array_sites=12100,
+    rb5000_span_um=660.0,
+    rb5000_source_power_w=96.808,
+)
+
 
 def assess_l1_feasibility(
     l1_values: dict | None,
@@ -24,10 +35,10 @@ def assess_l1_feasibility(
     trap_pitch_um: float = 6.0,
     gate_pitch_um: float = 4.2,
 ) -> dict:
-    """Assess L1 static SLM power and Rydberg/imaging beam waist coverage for a Shor array.
+    """Assess L1 static SLM power, beam waists, and repo C/D optical hard bounds for a Shor array.
 
     Explicitly separates what current bench optics deliver from what a multi-qubit
-    Shor array requires; never silently assumes hardware sufficiency.
+    Shor array (or 100-atom / 5000-atom scale-up) requires; never silently assumes hardware sufficiency.
     """
     vals = l1_values or {}
     slm_delivered = vals.get("static_slm_delivered_mW")
@@ -50,6 +61,14 @@ def assess_l1_feasibility(
     slm_ok = None if slm_delivered is None else (float(slm_delivered) >= req_slm_mw)
     slm_ratio = None if (slm_delivered is None or req_slm_mw <= 0) else (float(slm_delivered) / req_slm_mw)
 
+    # Compare against repo C/D bench hard bounds (ROI 12.3x9.2 um, AOD 16.2 um, 850nm 400 mW ceiling)
+    roi_x, roi_y = REPO_BENCH_OPTICAL_BOUNDS["camera_roi_um"]
+    aod_scan_um = REPO_BENCH_OPTICAL_BOUNDS["moving_aod_scan_um"]
+    source_ceiling_mw = REPO_BENCH_OPTICAL_BOUNDS["source_850nm_ceiling_mw"]
+    roi_covers_reservoir = (reservoir_span_x_um <= roi_x and reservoir_span_y_um <= roi_y)
+    aod_covers_reservoir = (max(reservoir_span_x_um, reservoir_span_y_um) <= aod_scan_um)
+    within_400mw_source_ceiling = (req_slm_mw <= source_ceiling_mw)
+
     # Compare 2*waist diameter against gate zone span / reservoir diagonal
     rydberg_min_waist = min(v for v in (w420, w1013) if v is not None) if any(v is not None for v in (w420, w1013)) else None
     rydberg_covers_gate = None if rydberg_min_waist is None else (2.0 * float(rydberg_min_waist) >= gate_zone_span_um)
@@ -62,6 +81,18 @@ def assess_l1_feasibility(
         notes.append(
             f"当前静态 SLM 交付功率 {slm_delivered:.2f} mW 低于 {n_sites_eval} 阱估算需求 {req_slm_mw:.2f} mW"
             f"（按 {trap_power_per_site_mw:.4f} mW/阱线性叠加，不含光学损耗与均匀化余量），需升级 850 nm 阱光放大器。"
+        )
+    if not within_400mw_source_ceiling:
+        notes.append(
+            f"估算阱光需求 {req_slm_mw:.1f} mW 超出仓库当前 850 nm 光源 {source_ceiling_mw:.0f} mW 上限，需瓦级/百瓦级多通道光源改造。"
+        )
+    if not roi_covers_reservoir:
+        notes.append(
+            f"储备阵跨度 {reservoir_span_x_um:.1f}×{reservoir_span_y_um:.1f} μm 超出当前相机 ROI ({roi_x}×{roi_y} μm, NA≈{REPO_BENCH_OPTICAL_BOUNDS['objective_na']})，无法单帧覆盖全阵读出。"
+        )
+    if not aod_covers_reservoir:
+        notes.append(
+            f"储备阵跨度 {max(reservoir_span_x_um, reservoir_span_y_um):.1f} μm 超出当前 850 nm 搬运 AOD 扫描上限 ({aod_scan_um} μm)，需更换大扫描角双轴 AOD（如 DTSXY-400-850）并重标定继像物镜。"
         )
     if rydberg_min_waist is not None and not rydberg_covers_gate:
         notes.append(
@@ -76,7 +107,14 @@ def assess_l1_feasibility(
         notes.append("线性功率与束腰包络满足当前示意阵列尺度（仍未验证高 NA 视场像差、多能级极化率与动态 AOD 带宽）。")
 
     checks = [c for c in (slm_ok, rydberg_covers_gate, imaging_covers_array) if c is not None]
-    status = "unknown_missing_l1" if not checks else ("envelope_met_uncalibrated" if all(checks) else "hardware_upgrade_required")
+    bench_checks = [roi_covers_reservoir, aod_covers_reservoir, within_400mw_source_ceiling]
+    if not checks and all(bench_checks):
+        status = "unknown_missing_l1"
+    elif all(checks) and all(bench_checks):
+        status = "envelope_met_uncalibrated"
+    else:
+        status = "hardware_upgrade_required"
+
     return dict(
         schema="neutral_atom/shor-l1-feasibility-v1",
         validation="physical_validation_pending",
@@ -96,6 +134,19 @@ def assess_l1_feasibility(
         rydberg_waist_covers_gate_zone=rydberg_covers_gate,
         imaging_waist_um=float(w_img) if w_img is not None else None,
         imaging_covers_reservoir=imaging_covers_array,
+        bench_hard_bounds=dict(
+            objective_na=REPO_BENCH_OPTICAL_BOUNDS["objective_na"],
+            camera_roi_um=list(REPO_BENCH_OPTICAL_BOUNDS["camera_roi_um"]),
+            moving_aod_scan_um=aod_scan_um,
+            source_850nm_ceiling_mw=source_ceiling_mw,
+            roi_covers_reservoir=roi_covers_reservoir,
+            aod_covers_reservoir=aod_covers_reservoir,
+            within_400mw_source_ceiling=within_400mw_source_ceiling,
+        ),
+        scale_verdicts=dict(
+            target_100_atoms_240_sites="design_target_requires_2W_AOD_and_120um_FOV_upgrade",
+            target_5000_atoms_110x110="infeasible_on_current_bench_requires_96.8W_and_700um_custom_objective",
+        ),
         hardware_upgrade_notes=notes,
     )
 

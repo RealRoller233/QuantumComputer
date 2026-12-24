@@ -34,6 +34,7 @@ from .noise import (
 from .qec_bridge import (
     compare_qec_memory_candidates,
     estimate_ft_shor_bridge,
+    simulate_logical_extrapolated_shor,
 )
 from .report import plot_shor_scan, render_shor_run
 from .semiclassical import (
@@ -67,6 +68,7 @@ __all__ = [
     "run_noisy_shor",
     "run_semiclassical_shor",
     "semiclassical_exact_distribution",
+    "simulate_logical_extrapolated_shor",
     "validate_beauregard_sim_inputs",
     "validate_semiclassical_inputs",
     "verify_beauregard_stage_unitary",

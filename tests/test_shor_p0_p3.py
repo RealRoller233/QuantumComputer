@@ -42,7 +42,7 @@ def test_p1_l1_feasibility_flags_power_and_waist_gaps():
     assert f["imaging_covers_reservoir"] is True
     assert f["required_slm_power_mw"] == pytest.approx(44 * 1.6324, rel=1e-4)
 
-    # Upgraded bench envelope passes linear check (still marked uncalibrated)
+    # Upgraded bench envelope for a compact 2x2 array (within 12.3x9.2 um ROI & 16.2 um AOD) passes linear check
     f_ok = assess_l1_feasibility(
         dict(
             static_slm_delivered_mW=500.0,
@@ -50,11 +50,23 @@ def test_p1_l1_feasibility_flags_power_and_waist_gaps():
             infrared1013_waist_um=40.0,
             local_imaging_waist_um=120.0,
         ),
-        required_atoms=16,
-        reservoir_sites=44,
+        required_atoms=4,
+        reservoir_sites=4,
     )
     assert f_ok["status"] == "envelope_met_uncalibrated"
     assert f_ok["slm_power_sufficient"] is True
+    assert f_ok["bench_hard_bounds"]["roi_covers_reservoir"] is True
+    assert f_ok["bench_hard_bounds"]["aod_covers_reservoir"] is True
+
+    # 44-site reservoir exceeds repo 12.3x9.2 um ROI & 16.2 um AOD hard bounds even with 500 mW SLM
+    f_large = assess_l1_feasibility(
+        dict(static_slm_delivered_mW=500.0, blue420_waist_um=40.0, infrared1013_waist_um=40.0, local_imaging_waist_um=120.0),
+        required_atoms=16,
+        reservoir_sites=44,
+    )
+    assert f_large["status"] == "hardware_upgrade_required"
+    assert f_large["bench_hard_bounds"]["roi_covers_reservoir"] is False
+    assert f_large["bench_hard_bounds"]["aod_covers_reservoir"] is False
 
 
 def test_p1_native_shor_rearrangement_and_rb5000_adapter():

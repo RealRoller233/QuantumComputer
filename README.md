@@ -63,6 +63,26 @@ python ui/lab.py --open
 
 工作台支持在模型树或三维装置中选择器件、修改参数、按控制时序回放操作，以及扫描单个参数并导出 CSV。53S 可调整尝试次数，70S 的 Bell 和 Grover 线路各固定为 20,000 次。本地运行保存在 `runs/ui/`。详见 [AtomLab 使用说明](ui/README.md)。
 
+### 逐门容错 Shor-21 本地仿真
+
+项目提供一个不依赖图形界面的逐门 Shor-21 执行器，用于演示 `21 = 3 × 7` 的完整 QEC 闭环。它编译 Beauregard 半经典线路中的全部 `H`、`X`、`P`、`Rz` 和 `CZ` 门。每个门后都执行 d=3 表面码 X/Z 综合征循环，使用 PyMatching 解码，再把解码后的逻辑 Pauli frame 更新回 13 量子比特逻辑态矢量。控制位在每个半经典轮次测量、反馈和复位，最后用连分数恢复因子。
+
+```powershell
+$env:PYTHONPATH = "$PWD/code"
+python scripts/run_fault_tolerant_shor21.py `
+  --out runs/ft_shor21_formal `
+  --shots 8 `
+  --seed 20261224 `
+  --p-2q 0.001 `
+  --p-1q 0.0002 `
+  --idle-p 0.0002 `
+  --p-ro 0.001
+```
+
+结果写入 `runs/ft_shor21_formal/report.json`。报告会记录逐门 QEC 周期、解码残差、门故障、泄漏、因子恢复率和 Wilson 置信区间。完整说明见[逐门容错 Shor-21 执行说明](docs/ft_shor21_per_gate_execution.md)。
+
+该入口的 `MODEL_CONDITIONAL_FULL_ALGORITHM_QEC_LOOP` 表示所有编译算法门都经过本地 QEC 执行循环。逻辑算法态矢量按精确门计算，物理综合征由 Stim/PyMatching 噪声模型产生，因此 `validation` 仍为 `physical_validation_pending`。d=3 模型的 13 个逻辑 patch 至少需要 221 个物理量子位，还不包括路由、备用装载和魔态蒸馏资源，当前 100 原子装置不能直接承载这条完整编码线路。逻辑 `P/Rz` 门的非 Clifford 资源仍使用参数化残差故障模型，报告中的 `full_physical_nonclifford_simulated` 保持为 `false`。
+
 ### 用命令行运行 53S 双原子实验台
 
 以下命令会模拟装载过程，并生成可供逐帧查看的相机数据。

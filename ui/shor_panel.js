@@ -1113,6 +1113,22 @@
         lex.rows.map(r => `<tr><td>${r.is_bare ? 'd=1（裸物理）' : 'd=' + r.distance}</td><td>${numFmt(r.data_patch_physical_qubits_beauregard)}</td><td>${r.effective_logical_2q_error.toExponential(2)}</td><td><b>${r.direct_factor_success ? pct(r.direct_factor_success.rate) : '—'}</b></td><td>${r.extended_factor_success ? pct(r.extended_factor_success.rate) : '—'}</td></tr>`).join('') +
         `</tbody></table><small class="muted">${esc(lex.disclaimer)}</small>`;
     }
+    const ffa = mem.ft_full_architecture;
+    let ffaHtml = '';
+    if (ffa?.architecture_totals) {
+      const at = ffa.architecture_totals;
+      const nc = ffa.nonclifford_audit;
+      const sc = ffa.stim_surface_code_scaling;
+      ffaHtml = `<h3>完整容错 Shor-${ffa.modulus} 架构总账（真实 Stim d=3..7 拟合 + 路由 + 15-to-1 魔态工厂 + 1055 nm 功率）</h3>
+        <table><thead><tr><th>架构项</th><th>数值 / 估算</th></tr></thead><tbody>
+          <tr><td>实测 Stim 压制比 Λ_Stim（p_2Q=${(100 * sc.noise_inputs.p_2q).toFixed(2)}%）</td><td><b>${sc.lambda_stim ?? '—'}</b> → 所需数据码距 <b>d* = ${at.required_data_distance ?? '不可行'}</b></td></tr>
+          <tr><td>非 Clifford 门与 Ross–Selinger 总 T 门数</td><td>精确 T: ${numFmt(nc.exact_t_rotations)} · 任意角: ${numFmt(nc.arbitrary_angle_rotations)} → 总 <b>${numFmt(nc.estimated_total_t_gates)} T</b></td></tr>
+          <tr><td>总物理原子数（数据 + 路由 + 魔态工厂）</td><td><b>${numFmt(at.total_physical_qubits)}</b>（数据 ${numFmt(at.data_physical_qubits)} + 路由 ${numFmt(at.routing_physical_qubits)} + ${esc(at.magic_state_factory_description)}）</td></tr>
+          <tr><td>50% 装载静态阱数 & 1055 nm 源端激光功率 (η=35%)</td><td>${numFmt(at.required_static_traps_at_p50)} 阱 · Rb87 <b>${ffa.nir_1055nm_rb87_budget?.required_source_power_W ?? '—'} W</b> / Cs133 <b>${ffa.nir_1055nm_cs133_budget?.required_source_power_W ?? '—'} W</b></td></tr>
+          <tr><td>估算容错运行总时长（200 μs/轮，单工厂流）</td><td><b>${at.estimated_ft_runtime_s != null ? numFmt(at.estimated_ft_runtime_s) + ' s' : '—'}</b></td></tr>
+        </tbody></table>
+        <small class="muted">${esc(ffa.scientific_boundary_note)}</small>`;
+    }
     el.innerHTML = `
       <div class="shorBanner" style="margin-bottom:10px">
         <strong>独立五逻辑存储 Patch 验证（5 × d=3 = 85 物理比特 ≤ 100 原子）</strong>
@@ -1127,6 +1143,7 @@
       ${cmpHtml}
       ${ftHtml}
       ${lexHtml}
+      ${ffaHtml}
     `;
   }
 

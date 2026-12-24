@@ -1,0 +1,54 @@
+{
+  "schema": "neutral_atom/upgraded-hardware-profile-v1",
+  "profile_id": "ft_shor21_target",
+  "label": "容错 Shor-21 远期目标（≥2700 阱 · 0.1% 2Q / 0.1% 读出 · d=7/9 外推）",
+  "validation": "physical_validation_pending",
+  "model_conditional_upgraded_target": true,
+  "calibrated_hardware": false,
+  "hardware_basis": "docs/feasibility-5000-atoms-and-qec-gain.md (large-FOV custom objective, high-power multi-channel/1055nm-class array architecture, sub-0.1% Rydberg gates & readout)",
+  "l1_optics": {
+    "static_slm_delivered_mW": 6000.0,
+    "source_850nm_ceiling_mw": 10000.0,
+    "objective_na": 0.7,
+    "camera_roi_um": [700.0, 700.0],
+    "moving_aod_scan_um": 700.0,
+    "blue420_waist_um": 120.0,
+    "infrared1013_waist_um": 120.0,
+    "local_imaging_waist_um": 500.0,
+    "trap_power_per_site_mw": 1.6324
+  },
+  "l2_preparation": {
+    "temperature_final_uK": 5.0,
+    "tweezer_depth_mK": 1.0,
+    "p_load": 0.5,
+    "default_reservoir_sites": 2700,
+    "pitch_um": 6.0,
+    "cooling_assumption": "5 uK deep-trap extra cooling assumption (uncalibrated)"
+  },
+  "l3_transport": {
+    "per_atom_initially_bound": 0.9999,
+    "per_atom_conditional_retention": 0.9998,
+    "min_separation_um": 2.0,
+    "source_note": "Sub-threshold transport target envelope"
+  },
+  "l4_gates": {
+    "cz_conditional_error_probability": 0.001,
+    "cz_leakage_probability": 0.0001,
+    "cz_duration_s": 3.02417633892e-07,
+    "single_qubit_y_error": 0.0002,
+    "single_qubit_duration_s": 1e-07
+  },
+  "l5_readout": {
+    "dark_survival_per_atom": 0.9995,
+    "bright_survival_per_atom": 0.999,
+    "flip_0_to_1": 0.001,
+    "flip_1_to_0": 0.001,
+    "exposure_s": 0.00015
+  },
+  "qec_target": {
+    "rounds": 5,
+    "round_time_s": 0.0002,
+    "idle_flip_rate_hz": 25.0,
+    "loss_handling": "depolarize_bound"
+  }
+}

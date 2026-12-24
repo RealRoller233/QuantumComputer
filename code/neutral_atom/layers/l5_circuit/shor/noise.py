@@ -142,6 +142,244 @@ def _load_external_rearrangement_rate(
     raise ValueError(f"unsupported rearrangement_report format: {path}")
 
 
+def load_upgraded_target_noise_profile(
+    profile_path: Path,
+    *,
+    loading_mode: str = "not_connected",
+    reservoir_sites: int | None = None,
+    rearrangement_mode: str = "not_connected",
+    rearrangement_report: Path | None = None,
+    rearrangement_scenario: str | None = None,
+    rearrangement_trials: int = 60,
+    required_atoms: int = 16,
+    rearrangement_seed: int = 42,
+) -> dict:
+    """Load an explicit upgraded-hardware target profile JSON into the standard Shor noise schema.
+
+    Always tagged as `model_conditional_upgraded_target = True` and `validation = physical_validation_pending`
+    so upgraded hardware assumptions are never confused with calibrated current-bench data.
+    """
+    path = Path(profile_path)
+    spec = read(path)
+    if spec.get("schema") != "neutral_atom/upgraded-hardware-profile-v1":
+        raise ValueError(f"unsupported upgraded hardware profile schema: {spec.get('schema')}")
+
+    l1 = spec["l1_optics"]
+    l2 = spec["l2_preparation"]
+    l3 = spec["l3_transport"]
+    l4 = spec["l4_gates"]
+    l5 = spec["l5_readout"]
+
+    l1_summary = dict(
+        static_slm_delivered_mW=float(l1["static_slm_delivered_mW"]),
+        blue420_waist_um=float(l1["blue420_waist_um"]),
+        infrared1013_waist_um=float(l1["infrared1013_waist_um"]),
+        local_imaging_waist_um=float(l1["local_imaging_waist_um"]),
+    )
+    bench_bounds = dict(
+        objective_na=float(l1["objective_na"]),
+        camera_roi_um=list(l1["camera_roi_um"]),
+        moving_aod_scan_um=float(l1["moving_aod_scan_um"]),
+        source_850nm_ceiling_mw=float(l1["source_850nm_ceiling_mw"]),
+    )
+    eval_res_sites = int(reservoir_sites) if reservoir_sites is not None else int(l2["default_reservoir_sites"])
+    l1_feasibility = assess_l1_feasibility(
+        l1_summary,
+        required_atoms=required_atoms,
+        reservoir_sites=eval_res_sites,
+        trap_power_per_site_mw=float(l1.get("trap_power_per_site_mw", 1.6324)),
+        trap_pitch_um=float(l2.get("pitch_um", 6.0)),
+        bench_bounds=bench_bounds,
+    )
+
+    p_load_spec = float(l2["p_load"])
+    if loading_mode == "bernoulli_from_l2":
+        l2_connected = True
+        l2_res_sites = int(reservoir_sites) if reservoir_sites is not None else int(l2["default_reservoir_sites"])
+        l2_conn_status = "upgraded_target_bernoulli_from_l2"
+    else:
+        l2_connected = False
+        l2_res_sites = None
+        l2_conn_status = "not_connected"
+
+    if rearrangement_mode == "external_batch_report":
+        if rearrangement_report is None:
+            raise ValueError("rearrangement_mode='external_batch_report' requires rearrangement_report path")
+        ext_rearr = _load_external_rearrangement_rate(rearrangement_report, rearrangement_scenario)
+        rearr_connected = True
+        rearr_fail_rate = ext_rearr["failure_rate"]
+        rearr_conn_status = "connected_external_l3_batch_extrapolation"
+        l3_rearr_values = dict(ext_rearr)
+        l3_rearr_files = [ext_rearr["source_file"]]
+        l3_rearr_fields = ext_rearr["fields_consumed"]
+        l3_rearr_note = ext_rearr["note"]
+    elif rearrangement_mode == "native_shor_planner":
+        res_for_rearr = int(reservoir_sites) if reservoir_sites is not None else max(int(required_atoms) * 3, 44)
+        native_rearr = run_native_shor_rearrangement_benchmark(
+            required_atoms,
+            res_for_rearr,
+            p_load=p_load_spec,
+            trials=int(rearrangement_trials),
+            seed=int(rearrangement_seed),
+            pitch_um=float(l2.get("pitch_um", 6.0)),
+            min_separation_um=float(l3.get("min_separation_um", 2.0)),
+        )
+        rearr_connected = True
+        rearr_fail_rate = native_rearr["failure_rate"]
+        rearr_conn_status = "connected_native_shor_l3_planner"
+        l3_rearr_values = dict(native_rearr)
+        l3_rearr_files = ["code/neutral_atom/layers/l3_rearrangement/planner.py"]
+        l3_rearr_fields = [f"plan_rearrangement({res_for_rearr}->{required_atoms}, trials={rearrangement_trials})"]
+        l3_rearr_note = native_rearr["note"]
+    else:
+        rearr_connected = False
+        rearr_fail_rate = None
+        rearr_conn_status = "not_connected"
+        l3_rearr_values = {}
+        l3_rearr_files = []
+        l3_rearr_fields = []
+        l3_rearr_note = "L3 geometric rearrangement not connected (never masked with 1.0)."
+
+    cz_cond_err = float(l4["cz_conditional_error_probability"])
+    cz_leak = float(l4["cz_leakage_probability"])
+    cz_pauli_15 = [cz_cond_err / 15.0] * 15
+    p_1q_y = float(l4["single_qubit_y_error"])
+    r0 = float(l5["dark_survival_per_atom"])
+    r1 = float(l5["bright_survival_per_atom"])
+    p01 = float(l5["flip_0_to_1"])
+    p10 = float(l5["flip_1_to_0"])
+    sym_flip = 0.5 * (p01 + p10)
+
+    src_file = path.as_posix()
+    tag = "upgraded_hardware_target_assumption"
+    return dict(
+        schema="neutral_atom/shor-noise-profile-v2",
+        validation="physical_validation_pending",
+        model_conditional_upgraded_target=True,
+        upgraded_profile_id=spec["profile_id"],
+        upgraded_profile_label=spec["label"],
+        hardware_basis=spec["hardware_basis"],
+        source_run=src_file,
+        l1_feasibility=l1_feasibility,
+        loading=dict(connected=l2_connected, mode=loading_mode, p_load=p_load_spec, reservoir_sites=l2_res_sites, source=l2_conn_status),
+        rearrangement=dict(connected=rearr_connected, mode=rearrangement_mode, failure_rate=rearr_fail_rate, source=rearr_conn_status),
+        transport=dict(
+            connected=True,
+            per_atom_initially_bound=float(l3["per_atom_initially_bound"]),
+            per_atom_conditional_retention=float(l3["per_atom_conditional_retention"]),
+            source=tag,
+        ),
+        cz_gate=dict(
+            connected=True,
+            conditional_pauli_labels=NONIDENTITY_2Q,
+            conditional_pauli_15=cz_pauli_15,
+            conditional_error_probability=cz_cond_err,
+            leakage_probability=cz_leak,
+            total_error_plus_leakage=min(1.0, cz_cond_err + cz_leak),
+            duration_s=float(l4.get("cz_duration_s", 302.417633892e-9)),
+            source=tag,
+        ),
+        single_qubit_gate=dict(
+            connected=True,
+            y_error_probability=p_1q_y,
+            duration_s=float(l4.get("single_qubit_duration_s", 100e-9)),
+            source=tag,
+            status="upgraded_hardware_target_assumption",
+        ),
+        readout=dict(
+            connected=True,
+            dark_survival_per_atom=r0,
+            bright_survival_per_atom=r1,
+            flip_0_to_1=p01,
+            flip_1_to_0=p10,
+            symmetric_flip_rate=sym_flip,
+            exposure_s=float(l5.get("exposure_s", 150e-6)),
+            source=tag,
+        ),
+        qec_target=dict(spec.get("qec_target", {})),
+        l1_l5_provenance=dict(
+            L1_optics_and_control=dict(
+                layer="L1_optics_and_control",
+                enters_shor_shot_decision=False,
+                connection_status="upgraded_target_envelope_audited",
+                source_files=[src_file],
+                fields_consumed=["l1_optics.* (SLM mW, ROI um, AOD um, NA, waists)"],
+                values=l1_summary,
+                feasibility=l1_feasibility,
+                default_assumptions=f"UPGRADED HARDWARE TARGET ASSUMPTION ({spec['hardware_basis']}); uncalibrated.",
+            ),
+            L2_preparation_and_loading=dict(
+                layer="L2_preparation_and_loading",
+                enters_shor_shot_decision=l2_connected,
+                connection_status=l2_conn_status,
+                source_files=[src_file],
+                fields_consumed=["l2_preparation.p_load", "l2_preparation.temperature_final_uK"],
+                values=dict(l2),
+                default_assumptions=f"UPGRADED TARGET: {l2.get('cooling_assumption')}",
+            ),
+            L3_rearrangement=dict(
+                layer="L3_rearrangement",
+                enters_shor_shot_decision=rearr_connected,
+                connection_status=rearr_conn_status,
+                source_files=l3_rearr_files or [src_file],
+                fields_consumed=l3_rearr_fields,
+                values=l3_rearr_values,
+                default_assumptions=l3_rearr_note,
+            ),
+            L3_transport=dict(
+                layer="L3_transport",
+                enters_shor_shot_decision=True,
+                connection_status=tag,
+                source_files=[src_file],
+                fields_consumed=["l3_transport.per_atom_initially_bound", "l3_transport.per_atom_conditional_retention"],
+                values=dict(l3),
+                default_assumptions=l3.get("source_note", tag),
+            ),
+            L4_single_qubit_gate=dict(
+                layer="L4_single_qubit_gate",
+                enters_shor_shot_decision=True,
+                connection_status=tag,
+                source_files=[src_file],
+                fields_consumed=["l4_gates.single_qubit_y_error"],
+                values=dict(y_error_probability=p_1q_y),
+                default_assumptions="Upgraded sub-threshold 1Q gate target assumption (uncalibrated).",
+            ),
+            L4_two_qubit_gate=dict(
+                layer="L4_two_qubit_gate",
+                enters_shor_shot_decision=True,
+                connection_status=tag,
+                source_files=[src_file],
+                fields_consumed=["l4_gates.cz_conditional_error_probability", "l4_gates.cz_leakage_probability"],
+                values=dict(conditional_error_probability=cz_cond_err, leakage_probability=cz_leak),
+                default_assumptions="Upgraded sub-threshold 2Q depolarizing + absorbing leakage target assumption (uncalibrated).",
+            ),
+            L5_readout=dict(
+                layer="L5_readout",
+                enters_shor_shot_decision=True,
+                connection_status=tag,
+                source_files=[src_file],
+                fields_consumed=["l5_readout.*"],
+                values=dict(l5),
+                default_assumptions="Upgraded high-NA ORCA-Quest readout target assumption (uncalibrated).",
+            ),
+            L5_qec_memory=dict(
+                layer="L5_qec_memory",
+                enters_shor_shot_decision=False,
+                connection_status="independent_memory_benchmark_not_coupled_to_shor",
+                source_files=[src_file],
+                fields_consumed=["qec_target.*"],
+                values=dict(spec.get("qec_target", {})),
+                default_assumptions="Upgraded target QEC benchmark only; Shor-21 itself remains unencoded physical simulation unless explicitly extrapolated.",
+            ),
+        ),
+        assumptions=[
+            f"UPGRADED HARDWARE TARGET ASSUMPTION ({spec['label']}); NOT calibrated on current bench hardware.",
+            "All parameters represent the post-upgrade target envelope documented in docs/feasibility-5000-atoms-and-qec-gain.md.",
+        ],
+        excluded=["hardware_experimental_calibration", "correlated_crosstalk_and_laser_phase_noise"],
+    )
+
+
 def load_l1_l5_noise_profile(
     run_dir: Path,
     *,
@@ -161,6 +399,18 @@ def load_l1_l5_noise_profile(
         raise ValueError(f"unsupported rearrangement_mode: {rearrangement_mode}")
 
     run_dir = Path(run_dir)
+    if run_dir.is_file() and run_dir.suffix == ".json":
+        return load_upgraded_target_noise_profile(
+            run_dir,
+            loading_mode=loading_mode,
+            reservoir_sites=reservoir_sites,
+            rearrangement_mode=rearrangement_mode,
+            rearrangement_report=rearrangement_report,
+            rearrangement_scenario=rearrangement_scenario,
+            rearrangement_trials=rearrangement_trials,
+            required_atoms=required_atoms,
+            rearrangement_seed=rearrangement_seed,
+        )
     report_path = run_dir / "report.json"
     mapping_path = run_dir / "L4/mapping.json"
     if not mapping_path.is_file():

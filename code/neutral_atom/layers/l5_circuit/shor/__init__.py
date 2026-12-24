@@ -23,12 +23,14 @@ from .layout import (
     assess_l1_feasibility,
     build_shor_rearrangement_grid,
     load_rb5000_rearrangement_summary,
+    run_100atom_end_to_end_benchmark,
     run_native_shor_rearrangement_benchmark,
 )
 from .noise import (
     apply_noise_overrides,
     execute_shor,
     load_l1_l5_noise_profile,
+    load_upgraded_target_noise_profile,
     run_noisy_shor,
 )
 from .qec_bridge import (
@@ -59,9 +61,11 @@ __all__ = [
     "inverse_qft_native_ops",
     "load_l1_l5_noise_profile",
     "load_rb5000_rearrangement_summary",
+    "load_upgraded_target_noise_profile",
     "plot_shor_scan",
     "random_baseline_stats",
     "render_shor_run",
+    "run_100atom_end_to_end_benchmark",
     "run_beauregard_gate_by_gate",
     "run_ideal_shor",
     "run_native_shor_rearrangement_benchmark",

@@ -34,13 +34,18 @@ def assess_l1_feasibility(
     trap_power_per_site_mw: float = DEFAULT_TRAP_POWER_PER_SITE_MW,
     trap_pitch_um: float = 6.0,
     gate_pitch_um: float = 4.2,
+    bench_bounds: dict | None = None,
 ) -> dict:
-    """Assess L1 static SLM power, beam waists, and repo C/D optical hard bounds for a Shor array.
+    """Assess L1 static SLM power, beam waists, and optical hard bounds for a Shor array.
 
     Explicitly separates what current bench optics deliver from what a multi-qubit
     Shor array (or 100-atom / 5000-atom scale-up) requires; never silently assumes hardware sufficiency.
+    When `bench_bounds` is omitted, defaults to the repo's current C/D bench hard bounds.
     """
     vals = l1_values or {}
+    bounds = dict(REPO_BENCH_OPTICAL_BOUNDS)
+    if bench_bounds:
+        bounds.update(bench_bounds)
     slm_delivered = vals.get("static_slm_delivered_mW")
     w420 = vals.get("blue420_waist_um")
     w1013 = vals.get("infrared1013_waist_um")
@@ -53,18 +58,23 @@ def assess_l1_feasibility(
     reservoir_span_y_um = (rows - 1) * trap_pitch_um
     reservoir_diag_um = math.hypot(reservoir_span_x_um, reservoir_span_y_um)
 
-    # Gate zone span assuming two-row register (control row <= required_atoms)
-    gate_row_count = max(1, int(math.ceil(required_atoms * 0.7)))
-    gate_zone_span_um = (gate_row_count - 1) * gate_pitch_um
+    # Gate zone span: two-row register for <=20 atoms; compact 2D gate array for >20 atoms (e.g. 10x10 for 100)
+    if required_atoms <= 20:
+        gate_row_count = max(1, int(math.ceil(required_atoms * 0.7)))
+        gate_zone_span_um = (gate_row_count - 1) * gate_pitch_um
+    else:
+        g_cols = max(1, int(math.ceil(math.sqrt(required_atoms))))
+        g_rows = max(1, int(math.ceil(required_atoms / g_cols)))
+        gate_zone_span_um = math.hypot((g_cols - 1) * gate_pitch_um, (g_rows - 1) * gate_pitch_um)
 
     req_slm_mw = n_sites_eval * float(trap_power_per_site_mw)
     slm_ok = None if slm_delivered is None else (float(slm_delivered) >= req_slm_mw)
     slm_ratio = None if (slm_delivered is None or req_slm_mw <= 0) else (float(slm_delivered) / req_slm_mw)
 
-    # Compare against repo C/D bench hard bounds (ROI 12.3x9.2 um, AOD 16.2 um, 850nm 400 mW ceiling)
-    roi_x, roi_y = REPO_BENCH_OPTICAL_BOUNDS["camera_roi_um"]
-    aod_scan_um = REPO_BENCH_OPTICAL_BOUNDS["moving_aod_scan_um"]
-    source_ceiling_mw = REPO_BENCH_OPTICAL_BOUNDS["source_850nm_ceiling_mw"]
+    # Compare against bench hard bounds (current C/D bench by default, or upgraded target bounds)
+    roi_x, roi_y = bounds["camera_roi_um"]
+    aod_scan_um = float(bounds["moving_aod_scan_um"])
+    source_ceiling_mw = float(bounds["source_850nm_ceiling_mw"])
     roi_covers_reservoir = (reservoir_span_x_um <= roi_x and reservoir_span_y_um <= roi_y)
     aod_covers_reservoir = (max(reservoir_span_x_um, reservoir_span_y_um) <= aod_scan_um)
     within_400mw_source_ceiling = (req_slm_mw <= source_ceiling_mw)
@@ -135,13 +145,14 @@ def assess_l1_feasibility(
         imaging_waist_um=float(w_img) if w_img is not None else None,
         imaging_covers_reservoir=imaging_covers_array,
         bench_hard_bounds=dict(
-            objective_na=REPO_BENCH_OPTICAL_BOUNDS["objective_na"],
-            camera_roi_um=list(REPO_BENCH_OPTICAL_BOUNDS["camera_roi_um"]),
+            objective_na=float(bounds["objective_na"]),
+            camera_roi_um=[float(roi_x), float(roi_y)],
             moving_aod_scan_um=aod_scan_um,
             source_850nm_ceiling_mw=source_ceiling_mw,
             roi_covers_reservoir=roi_covers_reservoir,
             aod_covers_reservoir=aod_covers_reservoir,
             within_400mw_source_ceiling=within_400mw_source_ceiling,
+            uses_upgraded_target_bounds=bool(bench_bounds),
         ),
         scale_verdicts=dict(
             target_100_atoms_240_sites="design_target_requires_2W_AOD_and_120um_FOV_upgrade",
@@ -308,4 +319,72 @@ def load_rb5000_rearrangement_summary(summary_path: Path) -> dict:
             f"(full success {succ}/{total} = {rate:.3%}); includes RB5000 batch transport/background loss "
             "and is NOT a dedicated 16-atom Shor geometric rearrangement solver."
         ),
+    )
+
+
+def run_100atom_end_to_end_benchmark(
+    *,
+    reservoir_sites: int = 240,
+    target_atoms: int = 100,
+    p_load: float = 0.5,
+    per_atom_initially_bound: float = 0.9995,
+    per_atom_conditional_retention: float = 0.999,
+    per_atom_readout_survival: float = 0.9985,
+    rearrangement_failure_rate: float = 0.0,
+    trials: int = 1000,
+    seed: int = 20261224,
+    label: str = "100atom_e2e",
+) -> dict:
+    """Independent-seed end-to-end 240-site -> 100-atom funnel (load + geometry + bind + transport + readout).
+
+    Explicitly separates initial loading (>=100) from full 100-atom survival through transport and readout.
+    """
+    rng = np.random.default_rng(seed)
+    counts = dict(
+        insufficient_atoms=0,
+        rearrangement_failed=0,
+        initially_unbound=0,
+        transport_loss=0,
+        readout_loss=0,
+        all_100_retained_and_read=0,
+    )
+    p_bound_100 = float(per_atom_initially_bound) ** int(target_atoms)
+    p_ret_100 = float(per_atom_conditional_retention) ** int(target_atoms)
+    p_ro_100 = float(per_atom_readout_survival) ** int(target_atoms)
+
+    for _ in range(trials):
+        loaded = int(rng.binomial(int(reservoir_sites), float(p_load)))
+        if loaded < target_atoms:
+            counts["insufficient_atoms"] += 1
+            continue
+        if rearrangement_failure_rate > 0.0 and rng.random() < rearrangement_failure_rate:
+            counts["rearrangement_failed"] += 1
+            continue
+        if rng.random() >= p_bound_100:
+            counts["initially_unbound"] += 1
+            continue
+        if rng.random() >= p_ret_100:
+            counts["transport_loss"] += 1
+            continue
+        if rng.random() >= p_ro_100:
+            counts["readout_loss"] += 1
+            continue
+        counts["all_100_retained_and_read"] += 1
+
+    assert sum(counts.values()) == trials
+    init_ok = trials - counts["insufficient_atoms"]
+    post_transport_ok = counts["all_100_retained_and_read"] + counts["readout_loss"]
+    return dict(
+        schema="neutral_atom/100atom-e2e-funnel-v1",
+        validation="physical_validation_pending",
+        label=label,
+        reservoir_sites=int(reservoir_sites),
+        target_atoms=int(target_atoms),
+        p_load=float(p_load),
+        trials=int(trials),
+        seed=int(seed),
+        terminal_counts=counts,
+        initial_load_ge_target=interval(init_ok, trials),
+        after_transport_all_retained=interval(post_transport_ok, trials),
+        full_e2e_all_retained_and_read=interval(counts["all_100_retained_and_read"], trials),
     )

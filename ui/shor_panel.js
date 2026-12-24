@@ -950,8 +950,12 @@
         </tbody>
       </table>
       <p class="muted">${(l1f.hardware_upgrade_notes || []).map(esc).join(' ')}</p>` : '';
+    const upBanner = currentShor.noise_profile.model_conditional_upgraded_target
+      ? `<p><span class="badge-warn">升级硬件目标假设（非现行 70S-CE 台面实测）</span> ${esc(currentShor.noise_profile.upgraded_profile_label || '')}</p>`
+      : '';
     el.innerHTML = `
       <h3>L1–L5 逐层输入溯源（未接入层绝不以 1.0 默认值掩盖）</h3>
+      ${upBanner}
       <p class="muted">上游物理运行路径：<code>${esc(currentShor.noise_profile.source_run)}</code></p>
       <table>
         <thead><tr><th>层级</th><th>Shot 判定状态</th><th>实际消费文件</th><th>消费字段与单位</th><th>默认假设与边界</th></tr></thead>

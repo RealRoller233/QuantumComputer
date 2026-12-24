@@ -113,6 +113,22 @@ SHOR_PRESETS = {
         rearrangement_mode="native_shor_planner",
         include_five_logical=True,
     ),
+    "rsa5_21_upgraded_100atom": dict(
+        label="N=21 · 升级目标假设：100 原子课程改造版 (L1–L5 + 五逻辑验收)",
+        modulus=21,
+        base=2,
+        counting_qubits=11,
+        qft_architecture="standard_qpe",
+        noise_scope="qft_only",
+        physics_source="target:course_100atom",
+        shots=600,
+        seed=20261224,
+        max_multiplier=4,
+        loading_mode="bernoulli_from_l2",
+        reservoir_sites=240,
+        rearrangement_mode="native_shor_planner",
+        include_five_logical=True,
+    ),
     "rsa10_1003_sc": dict(
         label="N=1003 · 10+20 半经典 QFT (11q 态矢量)",
         modulus=1003,
@@ -168,6 +184,15 @@ def list_physics_sources(root: Path = ROOT, reference_dir: Path | None = None, r
         path = ref_dir / "d_handoff" / name
         if (path / "L4/mapping.json").is_file():
             sources.append(dict(id=f"ref:{name}", label=label, kind="reference", path=path.as_posix()))
+
+    # Upgraded hardware target assumption profiles (strictly tagged non-calibrated targets)
+    for tid, fname, label in (
+        ("target:course_100atom", "course_100atom_subthreshold.json", "目标假设 · 100 原子课程改造版 (240 阱 · 2 W · 0.2% 2Q/读出 · 非实测)"),
+        ("target:ft_shor21", "ft_shor21_target.json", "目标假设 · 容错 Shor-21 远期包络 (0.1% 2Q/读出 · 非实测)"),
+    ):
+        cand = root / "configs/upgraded" / fname
+        if cand.is_file():
+            sources.append(dict(id=tid, label=label, kind="upgraded_target", path=cand.as_posix()))
 
     # Include full local L1-L5 70S-CE & short-range candidate runs if present (with L4 Raman 1Q + L1/ce)
     local_candidates = [
@@ -541,17 +566,61 @@ def _run_worker(work_dir: Path) -> None:
             simulate_logical_extrapolated_shor,
         )
 
-        mapping = read(physics_dir / "L4/mapping.json")
-        comp_path = physics_dir / "L5/comparison.json"
-        comp_ref = read(comp_path) if comp_path.is_file() else read(physics_dir / "report.json").get("comparison", {})
-        rounds = int(comp_ref.get("rounds", 3))
-        duration_s = float(comp_ref.get("duration_s", 60e-6))
-        round_time_s = duration_s / rounds if rounds > 0 else 20e-6
-        bare_exact = comp_ref.get("bare_exact")
-        if bare_exact is not None and 0.0 < float(bare_exact) < 0.5 and duration_s > 0:
-            idle_rate = -math.log1p(-2.0 * float(bare_exact)) / (2.0 * duration_s)
+        is_upgraded_target = physics_dir.is_file() and physics_dir.suffix == ".json"
+        if is_upgraded_target:
+            up_prof = load_l1_l5_noise_profile(physics_dir)
+            qec_t = up_prof.get("qec_target") or {}
+            rounds = int(qec_t.get("rounds", 5))
+            round_time_s = float(qec_t.get("round_time_s", 200e-6))
+            idle_rate = float(qec_t.get("idle_flip_rate_hz", 25.0))
+            p_leak_u = float(up_prof["cz_gate"]["leakage_probability"])
+            pauli_cond = list(up_prof["cz_gate"]["conditional_pauli_15"])
+            surv_u = max(0.0, 1.0 - p_leak_u)
+            pauli_ext = [v * surv_u + p_leak_u / 15.0 for v in pauli_cond]
+            ext_noise = dict(
+                cx_pauli_channel_2=pauli_ext,
+                cx_total_error_probability=float(sum(pauli_ext)),
+                leakage_probability_applied=p_leak_u,
+                single_qubit_y_error=float(up_prof["single_qubit_gate"]["y_error_probability"]),
+                readout_flip_probability=float(up_prof["readout"]["symmetric_flip_rate"]),
+                loss_mode="depolarize_bound",
+                model_status="upgraded_hardware_target_assumption",
+                assumptions=up_prof["assumptions"],
+                limitations=["Upgraded hardware target assumption; uncalibrated."],
+            )
+            p_cz_tot = float(up_prof["cz_gate"]["total_error_plus_leakage"])
+            cond_pauli_gate = dict(pauli2=pauli_cond)
         else:
-            idle_rate = 20.0
+            mapping = read(physics_dir / "L4/mapping.json")
+            comp_path = physics_dir / "L5/comparison.json"
+            comp_ref = read(comp_path) if comp_path.is_file() else read(physics_dir / "report.json").get("comparison", {})
+            rounds = int(comp_ref.get("rounds", 3))
+            duration_s = float(comp_ref.get("duration_s", 60e-6))
+            round_time_s = duration_s / rounds if rounds > 0 else 20e-6
+            bare_exact = comp_ref.get("bare_exact")
+            if bare_exact is not None and 0.0 < float(bare_exact) < 0.5 and duration_s > 0:
+                idle_rate = -math.log1p(-2.0 * float(bare_exact)) / (2.0 * duration_s)
+            else:
+                idle_rate = 20.0
+            optics = None
+            for cand in (physics_dir / "L4/raman_schedule.json", physics_dir / "L1/optical_schedule.json"):
+                if cand.is_file():
+                    optics = read(cand)
+                    break
+            raman_npz = None
+            npz_path = physics_dir / "L4/raman_thermal.npz"
+            if npz_path.is_file():
+                with np.load(npz_path, allow_pickle=False) as z:
+                    raman_npz = {k: z[k].copy() for k in z.files}
+            cam_path = physics_dir / "L5/camera.json"
+            camera = read(cam_path) if cam_path.is_file() else read(physics_dir / "report.json").get("camera")
+            ext_noise = build_extended_noise(mapping, optics=optics, raman_npz=raman_npz, camera=camera, loss_mode="depolarize_bound")
+            p_cz_tot = float(
+                sum(mapping["cz_conditional_pauli_probabilities"].values())
+                - mapping["cz_conditional_pauli_probabilities"]["II"]
+            ) + float(mapping["leakage_probability_excluded"])
+            cond_pauli_gate = dict(pauli2=mapping["cx_pauli_channel_2"])
+
         phys_q = dict(rounds=rounds, idle_flip_rate_hz=idle_rate)
         mach_q = dict(round_time_s=round_time_s)
         prec_q = dict(shots=p["qec_shots"], seed=p["seed"])
@@ -561,22 +630,9 @@ def _run_worker(work_dir: Path) -> None:
             phys_q,
             mach_q,
             prec_q,
-            gate_p=dict(pauli2=mapping["cx_pauli_channel_2"]),
+            gate_p=cond_pauli_gate,
             n_patches=5,
         )
-        optics = None
-        for cand in (physics_dir / "L4/raman_schedule.json", physics_dir / "L1/optical_schedule.json"):
-            if cand.is_file():
-                optics = read(cand)
-                break
-        raman_npz = None
-        npz_path = physics_dir / "L4/raman_thermal.npz"
-        if npz_path.is_file():
-            with np.load(npz_path, allow_pickle=False) as z:
-                raman_npz = {k: z[k].copy() for k in z.files}
-        cam_path = physics_dir / "L5/camera.json"
-        camera = read(cam_path) if cam_path.is_file() else read(physics_dir / "report.json").get("camera")
-        ext_noise = build_extended_noise(mapping, optics=optics, raman_npz=raman_npz, camera=camera, loss_mode="depolarize_bound")
         ext_rep = compare_multi_patch_memory(
             mem_dir / "extended_leakage_bound",
             phys_q,
@@ -591,10 +647,6 @@ def _run_worker(work_dir: Path) -> None:
             float(ext_rep["bases"]["x"]["mean_single_patch_encoded_rate"])
             + float(ext_rep["bases"]["z"]["mean_single_patch_encoded_rate"])
         )
-        p_cz_tot = float(
-            sum(mapping["cz_conditional_pauli_probabilities"].values())
-            - mapping["cz_conditional_pauli_probabilities"]["II"]
-        ) + float(mapping["leakage_probability_excluded"])
         ft_bridge = estimate_ft_shor_bridge(
             gb_for_bridge,
             observed_d3_logical_error_per_cycle=mean_d3_ext,
@@ -607,7 +659,7 @@ def _run_worker(work_dir: Path) -> None:
         ):
             if (cpath / "L4/mapping.json").is_file():
                 cand_map[cname] = cpath
-        if physics_dir not in cand_map.values():
+        if not is_upgraded_target and physics_dir not in cand_map.values():
             cand_map["selected_source"] = physics_dir
         cand_cmp = compare_qec_memory_candidates(
             cand_map,
@@ -617,7 +669,7 @@ def _run_worker(work_dir: Path) -> None:
             n_patches=5,
             work_dir=mem_dir / "candidates",
         )
-        # Track A: 5-point QEC gain acceptance check on selected source (honest d=3 vs d=5 vs bare)
+        # Track A: 5-point QEC gain acceptance check on selected source (d=3 vs d=5 vs bare)
         qec_accept = verify_qec_gain_acceptance(
             distances=(3, 5),
             rounds=max(3, rounds),
@@ -627,12 +679,12 @@ def _run_worker(work_dir: Path) -> None:
             p_1q=float(ext_noise["single_qubit_y_error"]),
             p_ro=float(ext_noise["readout_flip_probability"]),
             loss_handling="depolarize_bound",
-            shots=min(p["qec_shots"], 2000),
+            shots=min(p["qec_shots"], 4000 if is_upgraded_target else 2000),
             seed=p["seed"] + 50,
-            label=f"selected_source:{physics_dir.name}",
+            label=f"selected_source:{physics_dir.stem if is_upgraded_target else physics_dir.name}",
             calibrated_hardware=False,
         )
-        # Track B: 5-logical (85 physical qubits) cross-patch transversal Clifford (current vs 0.15% target)
+        # Track B: 5-logical (85 physical qubits) cross-patch transversal Clifford (selected vs 0.1% target)
         tx_cur = five_logical_transversal_clifford(
             rounds=3,
             round_time_s=round_time_s,
@@ -640,9 +692,9 @@ def _run_worker(work_dir: Path) -> None:
             pauli2=ext_noise["cx_pauli_channel_2"],
             p_1q=float(ext_noise["single_qubit_y_error"]),
             p_ro=float(ext_noise["readout_flip_probability"]),
-            shots=min(p["qec_shots"], 2000),
+            shots=min(p["qec_shots"], 2500),
             seed=p["seed"] + 60,
-            label=f"current:{physics_dir.name}",
+            label=f"selected:{physics_dir.stem if is_upgraded_target else physics_dir.name}",
         )
         tx_tgt = five_logical_transversal_clifford(
             rounds=3,
@@ -651,16 +703,16 @@ def _run_worker(work_dir: Path) -> None:
             p_2q=0.001,
             p_1q=0.0002,
             p_ro=0.001,
-            shots=min(p["qec_shots"], 2000),
+            shots=min(p["qec_shots"], 2500),
             seed=p["seed"] + 70,
             label="model_conditional_target_0.1pct_2Q",
         )
-        # Track C: Logical-level Shor QEC extrapolation (bare d=1 vs d=3,5,7,9 at 0.1% physical 2Q error)
+        # Track C: Logical-level Shor QEC extrapolation
         logical_shor_ext = simulate_logical_extrapolated_shor(
             N=p["modulus"] if p["modulus"] <= 63 else 21,
             a=p["base"] if p["modulus"] <= 63 else 2,
             m=p["counting_qubits"] if p["modulus"] <= 63 else 11,
-            physical_2q_error=1e-3,
+            physical_2q_error=min(1.0, p_cz_tot) if (is_upgraded_target and p_cz_tot < 0.01) else 1e-3,
             distances=(1, 3, 5, 7, 9),
             shots_per_distance=120,
             seed=p["seed"] + 80,
@@ -670,6 +722,7 @@ def _run_worker(work_dir: Path) -> None:
             dict(
                 schema="neutral_atom/five-logical-memory-audit-v1",
                 validation="physical_validation_pending",
+                model_conditional_upgraded_target=is_upgraded_target,
                 source_physics_run=physics_dir.as_posix(),
                 coupled_to_shor_circuit=False,
                 shor_is_error_corrected=False,

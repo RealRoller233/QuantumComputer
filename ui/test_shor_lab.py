@@ -176,7 +176,9 @@ class ShorLabTest(unittest.TestCase):
                         st = json.loads(resp.read().decode("utf-8"))
                         self.assertEqual(st["version"], "studio-2")
                         self.assertIn("rsa5_21_5plus11", st["shorPresets"])
+                        self.assertIn("rsa5_21_upgraded_100atom", st["shorPresets"])
                         self.assertTrue(any(s["id"] == "ref:ce" for s in st["shorPhysicsSources"]))
+                        self.assertTrue(any(s["id"] == "target:course_100atom" for s in st["shorPhysicsSources"]))
 
                     # 2. POST /shor/estimate and /shor/preview
                     code, est = _post_json(f"{base_url}/shor/estimate", dict(modulus=21, base=2, counting_qubits=11), host)

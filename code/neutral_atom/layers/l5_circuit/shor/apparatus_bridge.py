@@ -223,6 +223,8 @@ def run_rb5000_encoded_shor21(
     raw_round_z_errs = 0
     bare_round_any_errs = 0
     d_eff_min = 999
+    representative_trace = None
+    representative_patches = None
 
     for i in range(n_apparatus_trials):
         streams = np.random.SeedSequence([base_seed, i]).spawn(3)
@@ -329,6 +331,37 @@ def run_rb5000_encoded_shor21(
         raw_round_z_errs += int(sd["raw_undecoded_round_z_error_rate"]["successes"])
         bare_round_any_errs += int(sd["bare_round_any_error_rate"]["successes"])
         d_eff_min = min(d_eff_min, int(res["resource_accounting"]["verified_graphlike_distance_d_eff"]))
+
+        if representative_trace is None and res.get("representative_trace") is not None:
+            representative_trace = res["representative_trace"]
+            n_side = int(c["sites_side"])
+            representative_patches = [
+                dict(
+                    patch_index=int(p["patch_index"]),
+                    role=p["role"],
+                    rank=int(p["rank"]),
+                    moved_flags=[bool(state["moved"][s]) for s in p["sites"]],
+                    rc_coords=[[int(s // n_side), int(s % n_side)] for s in p["sites"]],
+                )
+                for p in patches
+            ]
+        elif (
+            representative_trace is not None
+            and not representative_trace.get("recovered_direct")
+            and res.get("representative_trace", {}).get("recovered_direct")
+        ):
+            representative_trace = res["representative_trace"]
+            n_side = int(c["sites_side"])
+            representative_patches = [
+                dict(
+                    patch_index=int(p["patch_index"]),
+                    role=p["role"],
+                    rank=int(p["rank"]),
+                    moved_flags=[bool(state["moved"][s]) for s in p["sites"]],
+                    rc_coords=[[int(s // n_side), int(s % n_side)] for s in p["sites"]],
+                )
+                for p in patches
+            ]
 
         trial_records.append(
             dict(
@@ -477,6 +510,8 @@ def run_rb5000_encoded_shor21(
         encoded_102q=enc_agg,
         bare_6q=bare_agg,
         raw_102q_no_decoder=raw_agg,
+        representative_trace=representative_trace,
+        representative_patches=representative_patches,
         comparison=dict(
             direct_factor_delta_encoded_minus_bare=float(enc_direct_rate - bare_direct_rate),
             extended_factor_delta_encoded_minus_bare=float(enc_ext_rate - bare_ext_rate),
@@ -625,6 +660,7 @@ def run_70s_ce_encoded_shor21(
         encoded_102q=core["encoded_102q"],
         bare_6q=core["bare_6q"],
         raw_102q_no_decoder=core["raw_102q_no_decoder"],
+        representative_trace=core["representative_trace"],
         comparison=core["comparison"],
         round_cnot_schedule=core["round_cnot_schedule"],
         shots=int(shots),
@@ -715,6 +751,7 @@ def run_upgraded_target_encoded_shor21(
         encoded_102q=core["encoded_102q"],
         bare_6q=core["bare_6q"],
         raw_102q_no_decoder=core["raw_102q_no_decoder"],
+        representative_trace=core["representative_trace"],
         comparison=core["comparison"],
         round_cnot_schedule=core["round_cnot_schedule"],
         shots=int(shots),

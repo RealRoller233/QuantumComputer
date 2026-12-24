@@ -372,6 +372,12 @@ def _sample_six_patch_round_errors(
     n_cx_z = 0
     n_meas_z = 0
 
+    trace_cap = min(n_samples, 32)
+    fired_z_mask = np.zeros((trace_cap, N_LOGICAL_SHOR21, 4), dtype=bool)
+    fired_x_mask = np.zeros((trace_cap, N_LOGICAL_SHOR21, 4), dtype=bool)
+    det_counts_trace = np.zeros(trace_cap, dtype=np.int32)
+    photon_flips_trace = np.zeros(trace_cap, dtype=np.int32)
+
     for basis, key_prefix in (("z", "x_err"), ("x", "z_err")):
         actual, _, converter, matching, n_cx, n_meas, d_eff = build_six_patch_stim_model(
             basis=basis,
@@ -397,11 +403,34 @@ def _sample_six_patch_round_errors(
                 np.where(truth, float(noise.photon_bright), float(noise.photon_dark))
             )
             observed = photons >= int(noise.photon_threshold)
-            total_photon_disagreements += int((observed != truth).sum())
+            flips = observed != truth
+            total_photon_disagreements += int(flips.sum())
+            photon_flips_trace += flips[:trace_cap].sum(axis=1).astype(np.int32)
         else:
             observed = truth
         events, obs_raw = converter.convert(measurements=observed, separate_observables=True)
         total_det_events += int(events.sum())
+        ev_head = events[:trace_cap]
+        det_counts_trace += ev_head.sum(axis=1).astype(np.int32)
+        # Map Stim detector indices back to (patch 0..5, stabilizer 0..3)
+        n_inter = max(0, int(noise.syndrome_rounds) - 1)
+        r0 = ev_head[:, :24].reshape(trace_cap, N_LOGICAL_SHOR21, 4)
+        if basis == "z":
+            fired_z_mask |= r0
+        else:
+            fired_x_mask |= r0
+        off = 24
+        for _ in range(n_inter):
+            inter = ev_head[:, off : off + 48].reshape(trace_cap, N_LOGICAL_SHOR21, 4, 2)
+            fired_z_mask |= inter[:, :, :, 0]
+            fired_x_mask |= inter[:, :, :, 1]
+            off += 48
+        if off + 24 <= ev_head.shape[1]:
+            rf = ev_head[:, off : off + 24].reshape(trace_cap, N_LOGICAL_SHOR21, 4)
+            if basis == "z":
+                fired_z_mask |= rf
+            else:
+                fired_x_mask |= rf
         pred = matching.decode_batch(events)
         decoded_err = pred != obs_raw
         out[f"decoded_{key_prefix}"] = decoded_err  # shape (n_samples, 6)
@@ -423,6 +452,10 @@ def _sample_six_patch_round_errors(
     out["d_eff"] = int(d_eff_min)
     out["n_cx_per_round"] = int(n_cx_z)
     out["n_meas_per_round"] = int(n_meas_z)
+    out["fired_z_mask_head"] = fired_z_mask
+    out["fired_x_mask_head"] = fired_x_mask
+    out["det_counts_head"] = det_counts_trace
+    out["photon_flips_head"] = photon_flips_trace
     return out
 
 
@@ -637,6 +670,8 @@ def _simulate_semiclassical_shor21_shots(
     total_non_clifford_faults = 0
     max_norm_err = 0.0
     measured_y_counts: dict[int, int] = {}
+    head_cap = min(shots, 32)
+    head_traces: list[dict] = []
 
     for s in range(shots):
         # Initial state |ctrl=0, work=1>
@@ -646,6 +681,7 @@ def _simulate_semiclassical_shor21_shots(
         shot_lost = False
         shot_had_err = False
         shot_had_flip = False
+        shot_bits: list[int] = []
 
         for t in range(m_count):
             if heralded_loss_by_round[t, s]:
@@ -719,6 +755,8 @@ def _simulate_semiclassical_shor21_shots(
             if flip:
                 shot_had_flip = True
             b_obs = b_true ^ (1 if flip else 0)
+            if s < head_cap:
+                shot_bits.append(int(b_obs))
             if b_obs:
                 y_val |= 1 << t
 
@@ -729,6 +767,18 @@ def _simulate_semiclassical_shor21_shots(
 
         if shot_lost:
             buckets["heralded_loss_rejected"] += 1
+            if s < head_cap:
+                head_traces.append(
+                    dict(
+                        shot_index=int(s),
+                        terminal_status="heralded_loss_rejected",
+                        measured_y=None,
+                        bits_by_round=shot_bits,
+                        convergent_r=None,
+                        direct_factors=None,
+                        extended_factors=None,
+                    )
+                )
             continue
 
         measured_y_counts[y_val] = measured_y_counts.get(y_val, 0) + 1
@@ -751,11 +801,26 @@ def _simulate_semiclassical_shor21_shots(
             direct_factor_hits += 1
             extended_factor_hits += 1
             buckets["factor_recovered_direct"] += 1
+            status_s = "factor_recovered_direct"
         elif ext_ok:
             extended_factor_hits += 1
             buckets["factor_recovered_extended_only"] += 1
+            status_s = "factor_recovered_extended_only"
         else:
             buckets["continued_fraction_failed"] += 1
+            status_s = "continued_fraction_failed"
+        if s < head_cap:
+            head_traces.append(
+                dict(
+                    shot_index=int(s),
+                    terminal_status=status_s,
+                    measured_y=int(y_val),
+                    bits_by_round=shot_bits,
+                    convergent_r=post.get("convergent_denominator"),
+                    direct_factors=post.get("direct_factors"),
+                    extended_factors=post.get("extended_factors"),
+                )
+            )
 
     readable = shots - buckets["heralded_loss_rejected"]
     assert sum(buckets.values()) == shots, "mutually exclusive terminal counts must sum to shots"
@@ -780,6 +845,7 @@ def _simulate_semiclassical_shor21_shots(
         non_clifford_faults_injected=int(total_non_clifford_faults),
         max_statevector_norm_error=float(max_norm_err),
         top_outcomes=top_outcomes,
+        _head_traces=head_traces,
     )
 
 
@@ -823,6 +889,11 @@ def run_encoded_shor21_hybrid(
     n_cx_per_round = 0
     n_meas_per_round = 0
     round_cnot_schedule: list[dict] = []
+    trace_cap = min(shots, 32)
+    fired_z_by_round = np.zeros((m_count, trace_cap, N_LOGICAL_SHOR21, 4), dtype=bool)
+    fired_x_by_round = np.zeros((m_count, trace_cap, N_LOGICAL_SHOR21, 4), dtype=bool)
+    det_counts_by_round = np.zeros((m_count, trace_cap), dtype=np.int32)
+    photon_flips_by_round = np.zeros((m_count, trace_cap), dtype=np.int32)
 
     for t in range(m_count):
         target_patch = 1 + (t % 5)  # Cycle across all 5 work patches L_work[0..4]
@@ -843,6 +914,10 @@ def run_encoded_shor21_hybrid(
         raw_x[t] = es["raw_x_err"]
         raw_z[t] = es["raw_z_err"]
         enc_loss[t] = es["heralded_loss"]
+        fired_z_by_round[t] = es["fired_z_mask_head"]
+        fired_x_by_round[t] = es["fired_x_mask_head"]
+        det_counts_by_round[t] = es["det_counts_head"]
+        photon_flips_by_round[t] = es["photon_flips_head"]
         total_det_events += int(es["detector_events_total"])
         total_photon_disagreements += int(es["photon_disagreements_total"])
         d_eff_observed = min(d_eff_observed, int(es["d_eff"]))
@@ -909,6 +984,72 @@ def run_encoded_shor21_hybrid(
             heralded_loss_by_round=enc_loss,
             non_clifford_logical_error_per_round=noise.non_clifford_logical_error_per_round,
             max_multiplier=max_multiplier,
+        )
+
+    enc_head_traces = encoded_res.pop("_head_traces", [])
+    bare_res.pop("_head_traces", None)
+    if raw_ablation_res is not None:
+        raw_ablation_res.pop("_head_traces", None)
+
+    # Pick an honest representative real shot from the encoded 102-atom run for 3D/2D replay
+    rep_trace = None
+    if enc_head_traces:
+        chosen = next(
+            (r for r in enc_head_traces if r["terminal_status"] == "factor_recovered_direct"),
+            None,
+        )
+        if chosen is None:
+            chosen = next(
+                (r for r in enc_head_traces if r["terminal_status"] == "factor_recovered_extended_only"),
+                enc_head_traces[0],
+            )
+        si = int(chosen["shot_index"])
+        bits_list = chosen["bits_by_round"]
+        round_traces = []
+        bits_acc = ""
+        for t in range(m_count):
+            exp = 1 << (m_count - 1 - t)
+            mult = pow(DEFAULT_BASE, exp, DEFAULT_MODULUS)
+            target_patch = 1 + (t % 5)
+            fz = [[int(p), int(k)] for p in range(N_LOGICAL_SHOR21) for k in range(4) if fired_z_by_round[t, si, p, k]]
+            fx = [[int(p), int(k)] for p in range(N_LOGICAL_SHOR21) for k in range(4) if fired_x_by_round[t, si, p, k]]
+            raw_err_p = [int(p) for p in range(N_LOGICAL_SHOR21) if raw_x[t, si, p] or raw_z[t, si, p]]
+            dec_err_p = [int(p) for p in range(N_LOGICAL_SHOR21) if dec_x[t, si, p] or dec_z[t, si, p]]
+            corr_p = [p for p in raw_err_p if p not in dec_err_p]
+            b_t = int(bits_list[t]) if t < len(bits_list) else None
+            if b_t is not None:
+                bits_acc = str(b_t) + bits_acc  # MSB-first accumulation for y
+            round_traces.append(
+                dict(
+                    round_index=t,
+                    exponent=exp,
+                    multiplier=mult,
+                    target_work_patch=target_patch,
+                    fired_z_ancillas=fz,
+                    fired_x_ancillas=fx,
+                    detector_event_count=int(det_counts_by_round[t, si]),
+                    photon_flip_count=int(photon_flips_by_round[t, si]),
+                    raw_error_patches=raw_err_p,
+                    decoded_error_patches=dec_err_p,
+                    pymatching_corrected_patches=corr_p,
+                    measured_bit=b_t,
+                    bits_so_far=bits_acc,
+                    heralded_loss=bool(enc_loss[t, si]),
+                )
+            )
+        rep_trace = dict(
+            shot_index=si,
+            terminal_status=chosen["terminal_status"],
+            recovered_direct=bool(chosen["terminal_status"] == "factor_recovered_direct"),
+            recovered_extended=bool(
+                chosen["terminal_status"] in ("factor_recovered_direct", "factor_recovered_extended_only")
+            ),
+            measured_y=chosen["measured_y"],
+            measured_bits=bits_acc,
+            convergent_r=chosen["convergent_r"],
+            direct_factors=chosen["direct_factors"],
+            extended_factors=chosen["extended_factors"],
+            rounds=round_traces,
         )
 
     # Per-round syndrome decoding diagnostics (averaged over all shots x 11 rounds)
@@ -1019,6 +1160,7 @@ def run_encoded_shor21_hybrid(
         encoded_102q=encoded_res,
         bare_6q=bare_res,
         raw_102q_no_decoder=raw_ablation_res,
+        representative_trace=rep_trace,
         comparison=dict(
             direct_factor_delta_encoded_minus_bare=float(enc_direct - bare_direct),
             extended_factor_delta_encoded_minus_bare=float(enc_ext - bare_ext),

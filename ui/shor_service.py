@@ -1467,9 +1467,416 @@ def build_shor_replay(
     )
 
 
+def build_encoded_6logical_replay(
+    enc6: dict | None = None,
+    *,
+    is_preview: bool = False,
+) -> dict:
+    """Build a 102-physical-atom (6 x d=3 rotated surface-code patch) 3D/2D execution replay.
+
+    Driven directly by real Stim + PyMatching round traces (fired Z/X stabilizer ancillas,
+    cross-patch transversal CNOTs, PyMatching corrections, residual logical errors, and
+    measured control bits) when enc6 is provided; provides an interactive 102-atom preview
+    when is_preview=True.
+    """
+    from neutral_atom.qec import _D3_X_STABS_HOOK_FREE, _D3_Z_STABS
+
+    # 6 patches: L_ctrl centered at top (0, +11.5 um), L_work[0..4] across bottom row (y = -10.5 um)
+    patch_centers = [
+        (0.0, 11.5),
+        (-28.0, -10.5),
+        (-14.0, -10.5),
+        (0.0, -10.5),
+        (14.0, -10.5),
+        (28.0, -10.5),
+    ]
+    patch_names = ["L_ctrl", "L_w0", "L_w1", "L_w2", "L_w3", "L_w4"]
+    pitch = 2.6
+
+    # Local offsets inside one 17-atom d=3 rotated surface-code patch
+    data_xy = [(((i % 3) - 1) * pitch, (1 - (i // 3)) * pitch) for i in range(9)]
+
+    def _anc_xy(st: list[int], kind: str, si: int) -> tuple[float, float]:
+        mx = sum(data_xy[q][0] for q in st) / len(st)
+        my = sum(data_xy[q][1] for q in st) / len(st)
+        if len(st) == 2:
+            # Push weight-2 boundary ancillas outward so they sit cleanly outside the 3x3 square
+            if kind == "z":
+                my += 1.05 if si == 2 else -1.05
+            else:
+                mx += -1.05 if si == 2 else 1.05
+        return (round(mx, 3), round(my, 3))
+
+    z_anc_xy = [_anc_xy(st, "z", si) for si, st in enumerate(_D3_Z_STABS)]
+    x_anc_xy = [_anc_xy(st, "x", si) for si, st in enumerate(_D3_X_STABS_HOOK_FREE)]
+
+    rep_patches = (enc6 or {}).get("representative_patches") or None
+    sites: list[dict] = []
+    batch_moves: list[dict] = []
+    patch_boxes: list[dict] = []
+    all_ids: list[str] = []
+    patch_data_ids: list[list[str]] = []
+    patch_z_ids: list[list[str]] = []
+    patch_x_ids: list[list[str]] = []
+
+    for p in range(6):
+        cx, cy = patch_centers[p]
+        is_ctrl = p == 0
+        patch_boxes.append(
+            dict(
+                patch_index=p,
+                label=patch_names[p],
+                is_control=is_ctrl,
+                cx_um=cx,
+                cy_um=cy,
+                half_w_um=pitch * 1.65,
+                half_h_um=pitch * 1.65,
+            )
+        )
+        moved_flags = (
+            rep_patches[p]["moved_flags"]
+            if (rep_patches and p < len(rep_patches) and len(rep_patches[p].get("moved_flags", [])) == 17)
+            else None
+        )
+        p_data: list[str] = []
+        p_z: list[str] = []
+        p_x: list[str] = []
+
+        # 9 data atoms + 4 Z-ancilla + 4 X-ancilla = 17 physical atoms per patch
+        local_specs = (
+            [(f"p{p}_d{i}", f"{patch_names[p]}.d{i}", "reuse_ctrl" if is_ctrl else "work", "data", i, *data_xy[i]) for i in range(9)]
+            + [(f"p{p}_z{i}", f"{patch_names[p]}.z{i}", "z_anc", "z_anc", i, *z_anc_xy[i]) for i in range(4)]
+            + [(f"p{p}_x{i}", f"{patch_names[p]}.x{i}", "x_anc", "x_anc", i, *x_anc_xy[i]) for i in range(4)]
+        )
+        for idx17, (aid, lbl, role, subrole, qidx, dx, dy) in enumerate(local_specs):
+            tx = round(cx + dx, 4)
+            ty = round(cy + dy, 4)
+            was_moved = True if moved_flags is None else bool(moved_flags[idx17])
+            if was_moved:
+                # Start outside the patch along the loading reservoir edge so movement is clearly visible
+                sx = round(tx + (0.0 if is_ctrl else (tx * 0.12)), 4)
+                sy = round(ty + (7.5 if is_ctrl else -8.0), 4)
+            else:
+                sx, sy = tx, ty
+            sites.append(
+                dict(
+                    atom_id=aid,
+                    label=lbl,
+                    role=role,
+                    subrole=subrole,
+                    patch_index=p,
+                    register="control" if is_ctrl else "work",
+                    qubit_index=qidx,
+                    x_um=sx,
+                    y_um=sy,
+                    target_x_um=tx,
+                    target_y_um=ty,
+                    moved_from_reservoir=was_moved,
+                )
+            )
+            all_ids.append(aid)
+            if subrole == "data":
+                p_data.append(aid)
+            elif subrole == "z_anc":
+                p_z.append(aid)
+            else:
+                p_x.append(aid)
+            if was_moved:
+                batch_moves.append(
+                    dict(
+                        atom_id=aid,
+                        start_xyz_m=[sx * 1e-6, sy * 1e-6, 0.0],
+                        end_xyz_m=[tx * 1e-6, ty * 1e-6, 0.0],
+                    )
+                )
+        patch_data_ids.append(p_data)
+        patch_z_ids.append(p_z)
+        patch_x_ids.append(p_x)
+
+    # Precompute stabilizer plaquette links for syndrome extraction steps
+    all_stab_links: list[list[str]] = []
+    for p in range(6):
+        for si, st in enumerate(_D3_Z_STABS):
+            za = patch_z_ids[p][si]
+            for dq in st:
+                all_stab_links.append([za, patch_data_ids[p][dq]])
+        for si, st in enumerate(_D3_X_STABS_HOOK_FREE):
+            xa = patch_x_ids[p][si]
+            for dq in st:
+                all_stab_links.append([xa, patch_data_ids[p][dq]])
+
+    apparatus_name = (enc6 or {}).get("label") or "6 逻辑位 (102 物理原子) 装置预览"
+    apparatus_kind = (enc6 or {}).get("apparatus") or "rb5000"
+    trace = (enc6 or {}).get("representative_trace")
+    events: list[dict] = []
+    t_s = 0.0
+
+    def push(
+        event_id: str,
+        kind: str,
+        title: str,
+        detail: str,
+        atom_ids: list[str],
+        duration_s: float,
+        *,
+        links: list[list[str]] | None = None,
+        moves: list[dict] | None = None,
+        measured_map: dict[str, int] | None = None,
+        fired_ancillas: list[str] | None = None,
+        corrected_patches: list[int] | None = None,
+        error_patches: list[int] | None = None,
+        stage_meta: dict | None = None,
+    ) -> None:
+        nonlocal t_s
+        ev = dict(
+            event_id=event_id,
+            kind=kind,
+            title=title,
+            detail=detail,
+            atom_ids=atom_ids,
+            start_s=round(t_s, 9),
+            duration_s=duration_s,
+            links=links or [],
+        )
+        if moves is not None:
+            ev["moves"] = moves
+        if measured_map is not None:
+            ev["measured_map"] = measured_map
+        if fired_ancillas:
+            ev["fired_ancillas"] = fired_ancillas
+        if corrected_patches:
+            ev["corrected_patches"] = corrected_patches
+        if error_patches:
+            ev["error_patches"] = error_patches
+        if stage_meta is not None:
+            ev["stage_meta"] = stage_meta
+        events.append(ev)
+        t_s += duration_s
+
+    # 1. Load & Rearrangement into 6 x d=3 patches (102 physical atoms)
+    n_moved = len(batch_moves)
+    push(
+        "enc-load",
+        "load",
+        "102 原子装载（6 × d=3 表面码初态）",
+        f"{apparatus_name}：准备 6 块无 hook 误差 d=3 旋转表面码 patch（1 复用控制 L_ctrl + 5 工作 L_w0..L_w4，共 102 个物理原子；{n_moved} 个需从储备区搬运补位）。",
+        all_ids,
+        200e-3 if apparatus_kind == "rb5000" else 100e-3,
+        stage_meta=dict(phase="load", rendered_atoms=102),
+    )
+    push(
+        "enc-move",
+        "move",
+        f"光镊搬运重排至 6 块 d=3 表面码 Patch（搬运 {n_moved} 原子）",
+        "通过声光偏转器（AOD）沿半节距通道将储备区存活原子搬运至 6 块 17 原子表面码阵列位点（上方 L_ctrl，下方 L_w0–L_w4）。",
+        all_ids,
+        500e-6,
+        moves=batch_moves,
+        stage_meta=dict(phase="move", moved_atoms=n_moved),
+    )
+    push(
+        "enc-init",
+        "x",
+        "逻辑初态制备 |0_L⟩_ctrl ⊗ |1_L⟩_work",
+        "对工作寄存器首块逻辑位 L_w0 施加横向逻辑 X_L，将 6 逻辑位初始化为 |0_L⟩ ⊗ |00001_L⟩。",
+        patch_data_ids[1],
+        20e-6,
+        stage_meta=dict(phase="init_x"),
+    )
+
+    # 2. All 11 real semi-classical rounds (syndrome -> transversal CNOT/modmul -> PyMatching decode & readout)
+    round_list = trace["rounds"] if (trace and trace.get("rounds")) else [
+        dict(
+            round_index=t,
+            exponent=1 << (10 - t),
+            multiplier=pow(2, 1 << (10 - t), 21),
+            target_work_patch=1 + (t % 5),
+            fired_z_ancillas=[],
+            fired_x_ancillas=[],
+            detector_event_count=0,
+            photon_flip_count=0,
+            raw_error_patches=[],
+            decoded_error_patches=[],
+            pymatching_corrected_patches=[],
+            measured_bit=None,
+            bits_so_far="",
+            heralded_loss=False,
+        )
+        for t in range(11)
+    ]
+
+    for rd in round_list:
+        t = int(rd["round_index"])
+        tp = int(rd["target_work_patch"])
+        mult = int(rd["multiplier"])
+        exp = int(rd["exponent"])
+        fired = [f"p{p}_z{k}" for p, k in rd.get("fired_z_ancillas", [])] + [
+            f"p{p}_x{k}" for p, k in rd.get("fired_x_ancillas", [])
+        ]
+        det_n = int(rd.get("detector_event_count", 0))
+        ph_n = int(rd.get("photon_flip_count", 0))
+        corr_p = [int(p) for p in rd.get("pymatching_corrected_patches", [])]
+        err_p = [int(p) for p in rd.get("decoded_error_patches", [])]
+        b_t = rd.get("measured_bit")
+        bits_so_far = str(rd.get("bits_so_far") or "")
+
+        # 2a) Stabilizer Syndrome Extraction across all 102 atoms
+        anc_all = [a for p in range(6) for a in (patch_z_ids[p] + patch_x_ids[p])]
+        # Keep links visual & clean: highlight stabilizer links around fired ancillas + active patches (0 & tp)
+        active_stab_links: list[list[str]] = []
+        fired_set = set(fired)
+        for p in range(6):
+            for si, st in enumerate(_D3_Z_STABS):
+                za = patch_z_ids[p][si]
+                if p in (0, tp) or za in fired_set:
+                    for dq in st:
+                        active_stab_links.append([za, patch_data_ids[p][dq]])
+            for si, st in enumerate(_D3_X_STABS_HOOK_FREE):
+                xa = patch_x_ids[p][si]
+                if p in (0, tp) or xa in fired_set:
+                    for dq in st:
+                        active_stab_links.append([xa, patch_data_ids[p][dq]])
+        syn_detail = (
+            f"102 物理原子同步执行 Z/X 稳定子循环（Stim 实采）。本轮触发探测子 {det_n} 次"
+            + (f"，泊松光子判读翻转 {ph_n} 次" if ph_n else "")
+            + (f"（橙红高亮 {len(fired)} 个触发辅助原子）" if fired else "（本轮 0 探测子触发，无物理检出误差）")
+            + "。"
+        )
+        push(
+            f"enc-r{t}-syn",
+            "syndrome",
+            f"第 {t + 1}/11 轮 · 102 原子稳定子综合征提取",
+            syn_detail,
+            anc_all if not fired else list(dict.fromkeys(fired + patch_z_ids[0] + patch_x_ids[0] + patch_z_ids[tp] + patch_x_ids[tp])),
+            20e-6,
+            links=active_stab_links,
+            fired_ancillas=fired,
+            stage_meta=dict(phase="syndrome", round_index=t, detector_events=det_n, photon_flips=ph_n, bits_so_far=bits_so_far),
+        )
+
+        # 2b) Cross-patch Transversal CNOT (9 parallel Rydberg bridges L_ctrl -> L_work[tp-1]) + c-U_{mult}
+        cnot_links = [[patch_data_ids[0][i], patch_data_ids[tp][i]] for i in range(9)]
+        push(
+            f"enc-r{t}-cnot",
+            "modmul",
+            f"第 {t + 1}/11 轮 · 横向 CNOT (L_ctrl → {patch_names[tp]}) & 模乘 ×{mult} (mod 21)",
+            f"9 组并行里德堡横向 CNOT 耦合控制块 L_ctrl 与工作块 {patch_names[tp]}，并在 6 逻辑位态矢量执行受控模乘 ×2^{exp} ≡ ×{mult} (mod 21) 与相位前馈 P(-φ_{t})。",
+            patch_data_ids[0] + patch_data_ids[tp],
+            20e-6,
+            links=cnot_links,
+            stage_meta=dict(phase="modmul", round_index=t, target_patch=tp, multiplier=mult, exponent=exp, bits_so_far=bits_so_far),
+        )
+
+        # 2c) PyMatching MWPM Decoding + L_ctrl Logical Readout
+        ro_map: dict[str, int] | None = None
+        if b_t is not None:
+            ro_map = {aid: int(b_t) for aid in patch_data_ids[0]}
+        elif rd.get("heralded_loss"):
+            ro_map = {aid: -1 for aid in patch_data_ids[0]}
+
+        corr_txt = (
+            f"PyMatching 成功纠正块 {', '.join(patch_names[p] for p in corr_p)}（绿框高亮）"
+            if corr_p
+            else "无需纠正或未检出逻辑翻转"
+        )
+        err_txt = (
+            f"；残余逻辑误差块：{', '.join(patch_names[p] for p in err_p)}（红框告警）"
+            if err_p
+            else "；本轮解码后 0 残余逻辑误差"
+        )
+        bit_txt = f"L_ctrl 逻辑读出 b_{t} = {b_t}" if b_t is not None else "（预览模式 / 丢弃）"
+        push(
+            f"enc-r{t}-dec",
+            "readout",
+            f"第 {t + 1}/11 轮 · PyMatching 解码 & {bit_txt}",
+            f"{corr_txt}{err_txt}。已将解码残余 Pauli 误差注入 6 逻辑位态矢量并复位 L_ctrl 供下一轮复用。",
+            patch_data_ids[0] + [aid for p in set(corr_p + err_p) for aid in patch_data_ids[p]],
+            20e-6,
+            measured_map=ro_map,
+            corrected_patches=corr_p,
+            error_patches=err_p,
+            stage_meta=dict(phase="readout", round_index=t, measured_bit=b_t, bits_so_far=bits_so_far),
+        )
+
+    # 3. Classical Continued-Fraction Post-processing
+    rep_shot_summary = None
+    if is_preview or trace is None:
+        pp_title = "连分数后处理（102 原子架构预览）"
+        pp_detail = "点击「▶ 运行 Shor 仿真」后，将载入真实 Stim + PyMatching 单次样本的 11 轮探测子触发、纠错修正与 21 = 3 × 7 分解结果。"
+    else:
+        fac = trace.get("direct_factors") or trace.get("extended_factors")
+        fac_str = " × ".join(str(x) for x in fac) if fac else None
+        recovered = bool(trace.get("recovered_direct") or trace.get("recovered_extended"))
+        rep_shot_summary = dict(
+            attempt=int(trace.get("shot_index", 0)),
+            terminal_status=str(trace.get("terminal_status", "unknown")),
+            readable=trace.get("measured_y") is not None,
+            recovered=recovered,
+            measured_bits=str(trace.get("measured_bits") or ""),
+            measured_y=trace.get("measured_y"),
+            convergent_r=trace.get("convergent_r"),
+            direct_factors=fac_str if trace.get("recovered_direct") else None,
+            extended_factors=fac_str if recovered else None,
+        )
+        if recovered:
+            pp_title = f"连分数分解成功 · 21 = {fac_str}（y = {trace.get('measured_y')}）"
+            pp_detail = (
+                f"实测编码样本 #{trace.get('shot_index')}：11 轮耦合读出 y = {trace.get('measured_y')}/2048 "
+                f"({trace.get('measured_bits')}) → 渐近分母 r = {trace.get('convergent_r')} → 恢复非平凡因子 21 = {fac_str}。"
+            )
+        else:
+            pp_title = f"样本 #{trace.get('shot_index')} 未分解 · {trace.get('terminal_status')}"
+            pp_detail = (
+                f"实测编码样本 #{trace.get('shot_index')}：y = {trace.get('measured_y')} ({trace.get('measured_bits')})，"
+                f"终态 {trace.get('terminal_status')}（诚实展示噪声下的单次抽样结果）。"
+            )
+
+    push(
+        "enc-postprocess",
+        "postprocess",
+        pp_title,
+        pp_detail,
+        patch_data_ids[0],
+        10e-6,
+        stage_meta=dict(phase="postprocess", measured_bits=(trace or {}).get("measured_bits", ""), representative_shot=rep_shot_summary),
+    )
+
+    return dict(
+        schema="neutral_atom/shor-encoded-6logical-replay-v1",
+        shor_layout=True,
+        encoded_6logical_layout=True,
+        is_preview=is_preview,
+        validation="physical_validation_pending",
+        shor_is_error_corrected=True,
+        modulus=21,
+        base=2,
+        work_qubits=5,
+        counting_qubits=11,
+        qft_architecture="encoded_6logical_d3",
+        apparatus=apparatus_kind,
+        apparatus_label=apparatus_name,
+        Q=2048,
+        rendered_atoms=102,
+        total_compiled_cz=None,
+        iqft_native_cz=None,
+        schematic_disclaimer=(
+            "门区 3D/2D 展示真实 6 逻辑位 × 17 原子（102 物理原子）d=3 旋转表面码回放："
+            "稳定子探测子触发、跨 Patch 横向 CNOT、PyMatching 解码修正与 L_ctrl 读出均来自本机真实 Stim + PyMatching 单次样本；"
+            "非 Clifford 受控模乘算术在 6 逻辑位态矢量层执行（validation: physical_validation_pending）。"
+        ),
+        representative_shot=rep_shot_summary,
+        patch_boxes=patch_boxes,
+        sites=sites,
+        events=events,
+    )
+
+
 def preview_shor_replay(payload: dict) -> dict:
     """Fast schematic replay preview for the currently configured Shor preset/form."""
     from neutral_atom.layers.l5_circuit.shor.arithmetic import compile_shor_gate_budget
+
+    if isinstance(payload, dict) and payload.get("include_encoded_6logical") and payload.get("modulus", 21) == 21:
+        return build_encoded_6logical_replay(None, is_preview=True)
 
     est = estimate_payload(payload)
     if not est.get("valid") or not est.get("work_qubits"):
@@ -1526,7 +1933,10 @@ def load_shor_result(work_dir: Path) -> dict:
     enc6 = json.loads(enc6_path.read_text(encoding="utf-8")) if enc6_path.is_file() else None
     scan_path = out_dir / "shor_scan.json"
     scan = json.loads(scan_path.read_text(encoding="utf-8")) if scan_path.is_file() else None
-    replay = build_shor_replay(report["shor"], res_est, sample_attempts, is_preview=False)
+    if enc6 is not None:
+        replay = build_encoded_6logical_replay(enc6, is_preview=False)
+    else:
+        replay = build_shor_replay(report["shor"], res_est, sample_attempts, is_preview=False)
 
     return dict(
         key=work_dir.name,

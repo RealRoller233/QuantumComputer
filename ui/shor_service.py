@@ -703,6 +703,439 @@ def _compact_spectrum(shor_dir: Path) -> dict:
     return dict(source_file=None, Q=0, readable_shots=0, bins_ideal=None, bins_obs=None, top_peaks=[])
 
 
+SHOR_REPLAY_DISCLAIMER = (
+    "整机为 Blender 53S 参考装置示意；门区 3D/2D 为阶段级架构回放"
+    "（非 28,351 门逐门动画，亦非经物理标定的多原子光学硬件设计；"
+    "validation: physical_validation_pending；非纠错执行）。"
+)
+
+
+def _select_representative_shot(sample_attempts: list[dict] | None) -> dict | None:
+    """Pick an honest representative shot: first factor recovery if any, else first observed/failed attempt."""
+    if not sample_attempts:
+        return None
+    chosen = None
+    for row in sample_attempts:
+        if row.get("terminal_status") == "factor_recovered":
+            chosen = row
+            break
+    if chosen is None:
+        for row in sample_attempts:
+            if row.get("measured_bits"):
+                chosen = row
+                break
+    if chosen is None:
+        chosen = sample_attempts[0]
+
+    bits = str(chosen.get("measured_bits") or "").strip()
+    raw_y = chosen.get("measured_y")
+    raw_r = chosen.get("convergent_r")
+    ext_f = str(chosen.get("extended_factors") or "").strip()
+    dir_f = str(chosen.get("direct_factors") or "").strip()
+    status = str(chosen.get("terminal_status") or "unknown")
+    return dict(
+        attempt=int(chosen["attempt"]) if str(chosen.get("attempt", "")).isdigit() else 0,
+        terminal_status=status,
+        readable=bool(bits),
+        recovered=(status == "factor_recovered"),
+        measured_bits=bits,
+        measured_y=int(raw_y) if str(raw_y or "").isdigit() else None,
+        convergent_r=int(raw_r) if str(raw_r or "").isdigit() else None,
+        direct_factors=dir_f or None,
+        extended_factors=ext_f or None,
+    )
+
+
+def build_shor_replay(
+    shor_data: dict,
+    res_est: dict | None = None,
+    sample_attempts: list[dict] | None = None,
+    *,
+    is_preview: bool = False,
+) -> dict:
+    """Build a stage-level 3D/2D schematic replay timeline for AtomLab Shor workspace."""
+    modulus = int(shor_data["modulus"])
+    base = int(shor_data["base"])
+    n_work = int(shor_data.get("work_qubits") or modulus.bit_length())
+    m_count = int(shor_data.get("counting_qubits") or (2 * n_work))
+    arch = str(shor_data.get("qft_architecture") or "standard_qpe")
+    Q = 1 << m_count
+    is_semi = arch == "semiclassical_qft"
+
+    # Schematic register coordinates in micrometres (centered around origin).
+    ctrl_pitch = 4.2 if m_count <= 12 else max(3.0, 48.0 / max(1, m_count - 1))
+    work_pitch = 4.6 if n_work <= 8 else max(3.2, 40.0 / max(1, n_work - 1))
+    y_ctrl_start, y_ctrl_gate = 14.5, 4.8
+    y_work_start, y_work_gate = -14.5, -4.8
+
+    sites: list[dict] = []
+    control_ids: list[str] = []
+    work_ids: list[str] = []
+    batch_moves: list[dict] = []
+
+    if is_semi:
+        cid = "c_reuse"
+        control_ids.append(cid)
+        sites.append(
+            dict(
+                atom_id=cid,
+                label="c*",
+                role="reuse_ctrl",
+                register="control",
+                qubit_index=0,
+                x_um=0.0,
+                y_um=y_ctrl_start,
+                target_x_um=0.0,
+                target_y_um=y_ctrl_gate,
+            )
+        )
+        batch_moves.append(
+            dict(
+                atom_id=cid,
+                start_xyz_m=[0.0, y_ctrl_start * 1e-6, 0.0],
+                end_xyz_m=[0.0, y_ctrl_gate * 1e-6, 0.0],
+            )
+        )
+    else:
+        x0_ctrl = -0.5 * (m_count - 1) * ctrl_pitch
+        for k in range(m_count):
+            cid = f"c{k}"
+            cx = round(x0_ctrl + k * ctrl_pitch, 4)
+            control_ids.append(cid)
+            sites.append(
+                dict(
+                    atom_id=cid,
+                    label=cid,
+                    role="control",
+                    register="control",
+                    qubit_index=k,
+                    x_um=cx,
+                    y_um=y_ctrl_start,
+                    target_x_um=cx,
+                    target_y_um=y_ctrl_gate,
+                )
+            )
+            batch_moves.append(
+                dict(
+                    atom_id=cid,
+                    start_xyz_m=[cx * 1e-6, y_ctrl_start * 1e-6, 0.0],
+                    end_xyz_m=[cx * 1e-6, y_ctrl_gate * 1e-6, 0.0],
+                )
+            )
+
+    x0_work = -0.5 * (n_work - 1) * work_pitch
+    for j in range(n_work):
+        wid = f"w{j}"
+        wx = round(x0_work + j * work_pitch, 4)
+        work_ids.append(wid)
+        sites.append(
+            dict(
+                atom_id=wid,
+                label=wid,
+                role="work",
+                register="work",
+                qubit_index=j,
+                x_um=wx,
+                y_um=y_work_start,
+                target_x_um=wx,
+                target_y_um=y_work_gate,
+            )
+        )
+        batch_moves.append(
+            dict(
+                atom_id=wid,
+                start_xyz_m=[wx * 1e-6, y_work_start * 1e-6, 0.0],
+                end_xyz_m=[wx * 1e-6, y_work_gate * 1e-6, 0.0],
+            )
+        )
+
+    all_ids = control_ids + work_ids
+    compiled_stages: dict[int, dict] = {}
+    iqft_native_cz = None
+    total_compiled_cz = None
+    if isinstance(res_est, dict):
+        rsa_c = res_est.get("rsa5_compiled")
+        if isinstance(rsa_c, dict) and rsa_c.get("counting_qubits") == m_count and rsa_c.get("modulus") == modulus:
+            for st in rsa_c.get("stages") or []:
+                compiled_stages[int(st["stage_index"])] = st
+            iqft_native_cz = rsa_c.get("iqft_totals", {}).get("cz_count")
+            total_compiled_cz = rsa_c.get("full_circuit_totals", {}).get("cz_count")
+
+    audit_stages = (shor_data.get("order_and_bit_order_audit") or {}).get("stage_multipliers") or []
+    rep_shot = None if is_preview else _select_representative_shot(sample_attempts)
+    bits_str = rep_shot["measured_bits"] if (rep_shot and rep_shot["readable"] and len(rep_shot["measured_bits"]) == m_count) else ""
+
+    events: list[dict] = []
+    t_s = 0.0
+
+    def push(
+        event_id: str,
+        kind: str,
+        title: str,
+        detail: str,
+        atom_ids: list[str],
+        duration_s: float,
+        *,
+        links: list[list[str]] | None = None,
+        moves: list[dict] | None = None,
+        measured_map: dict[str, int] | None = None,
+        stage_meta: dict | None = None,
+    ) -> None:
+        nonlocal t_s
+        ev = dict(
+            event_id=event_id,
+            kind=kind,
+            title=title,
+            detail=detail,
+            atom_ids=atom_ids,
+            start_s=round(t_s, 9),
+            duration_s=duration_s,
+            links=links or [],
+        )
+        if moves is not None:
+            ev["moves"] = moves
+        if measured_map is not None:
+            ev["measured_map"] = measured_map
+        if stage_meta is not None:
+            ev["stage_meta"] = stage_meta
+        events.append(ev)
+        t_s += duration_s
+
+    # 1. Load & register arrangement
+    arch_desc = f"1 复用控制 + {n_work} 工作（半经典 QFT）" if is_semi else f"{m_count} 控制 + {n_work} 工作（标准 QPE）"
+    push(
+        "shor-load",
+        "load",
+        "MOT 装载与阵列初态",
+        f"装载 {len(all_ids)} 个示意原子（{arch_desc}），待搬运至门区。",
+        all_ids,
+        100e-3,
+        stage_meta=dict(phase="load", rendered_atoms=len(all_ids)),
+    )
+    push(
+        "shor-move",
+        "move",
+        "光镊排布至控制/工作寄存器",
+        f"将 {len(control_ids)} 个控制位与 {len(work_ids)} 个工作位平滑移入双行门区（示意布局）。",
+        all_ids,
+        205e-6,
+        moves=batch_moves,
+        stage_meta=dict(phase="move"),
+    )
+    push(
+        "shor-init-x",
+        "x",
+        f"工作寄存器置 |1⟩（X 作用于 {work_ids[-1]}）",
+        f"准备初始本征叠加输入态 |0…01⟩（N={modulus}, a={base}）。",
+        [work_ids[-1]],
+        1.0e-6,
+        stage_meta=dict(phase="init_work"),
+    )
+    if not is_semi:
+        push(
+            "shor-h-ctrl",
+            "h",
+            f"控制寄存器全局叠加 H^⊗{m_count}",
+            f"将全部 {m_count} 个控制原子置为均匀叠加态，准备受控模乘。",
+            control_ids,
+            1.0e-6,
+            stage_meta=dict(phase="hadamard"),
+        )
+
+    # 2. m controlled modular multiplication stages
+    for k in range(m_count):
+        bit_weight = m_count - 1 - k
+        if k < len(audit_stages):
+            exponent = int(audit_stages[k].get("exponent", 1 << bit_weight))
+            mult = int(audit_stages[k].get("multiplier_mod_N", pow(base, exponent, modulus)))
+        else:
+            exponent = 1 << bit_weight
+            mult = pow(base, exponent, modulus)
+        c_stage = compiled_stages.get(k)
+        st_cz = int(c_stage["cz_count"]) if c_stage else None
+        st_1q = int(c_stage["single_qubit_count"]) if c_stage else None
+        active_ctrl = control_ids[0] if is_semi else control_ids[k]
+        links = [[active_ctrl, wid] for wid in work_ids]
+        cz_note = f" · Beauregard 编译本阶段 {st_cz:,} CZ / {st_1q:,} 1Q" if st_cz is not None else ""
+        if is_semi:
+            round_bit = int(bits_str[k]) if bits_str else None
+            bits_so_far = bits_str[: k + 1] if bits_str else ""
+            bit_note = f" → 中间测量 b{k}={round_bit}（累计 {bits_so_far}）" if round_bit is not None else " → 相位前馈 + 中间测量与重置"
+            detail = f"第 {k + 1}/{m_count} 轮半经典迭代：H → 受控 ×{mult} (mod {modulus}) → Rz(φ_{k}) → H{bit_note}{cz_note}"
+            meas_map = {active_ctrl: round_bit} if round_bit is not None else None
+        else:
+            bits_so_far = ""
+            round_bit = None
+            detail = f"控制位 {active_ctrl}（位权 2^{bit_weight}）驱动受控模乘 U_{{a^(2^{bit_weight})}} = ×{mult} (mod {modulus}){cz_note}"
+            meas_map = None
+        dur_s = (st_cz * 302.4e-9) if st_cz else 20e-6
+        push(
+            f"shor-modmul-{k}",
+            "modmul",
+            f"受控模乘 {k + 1}/{m_count} · ×{mult} mod {modulus}",
+            detail,
+            [active_ctrl, *work_ids],
+            round(max(dur_s, 1e-6), 9),
+            links=links,
+            measured_map=meas_map,
+            stage_meta=dict(
+                phase="modmul",
+                stage_index=k,
+                bit_weight=bit_weight,
+                exponent=exponent,
+                multiplier_mod_N=mult,
+                compiled_cz=st_cz,
+                compiled_1q=st_1q,
+                round_bit=round_bit,
+                bits_so_far=bits_so_far,
+            ),
+        )
+
+    # 3. Inverse QFT (standard QPE only; semi-classical folds iQFT into per-round feed-forward)
+    if not is_semi:
+        for j in range(m_count):
+            target = control_ids[j]
+            prev_ctrls = control_ids[:j]
+            links = [[target, p] for p in prev_ctrls]
+            pair_note = f"{len(prev_ctrls)} 组受控相位 + H" if prev_ctrls else "首比特 H 门"
+            iqft_total_note = f"（全逆 QFT 原生 {iqft_native_cz} CZ）" if iqft_native_cz is not None else ""
+            push(
+                f"shor-iqft-{j}",
+                "iqft",
+                f"逆 QFT 层 {j + 1}/{m_count} · {target}",
+                f"对控制位 {target} 执行 {pair_note}{iqft_total_note}，将周期相位映射为频率峰值。",
+                [target, *prev_ctrls],
+                round((2 * len(prev_ctrls) * 302.4e-9) + 1e-6, 9),
+                links=links,
+                stage_meta=dict(
+                    phase="iqft",
+                    layer_index=j,
+                    controlled_phase_pairs=len(prev_ctrls),
+                    iqft_native_cz=iqft_native_cz,
+                ),
+            )
+
+    # 4. Fluorescence readout
+    readout_map: dict[str, int] | None = None
+    if is_preview:
+        ro_title = "荧光读出（预览示意）"
+        ro_detail = "预设预览尚未执行抽样；点击「运行 Shor 仿真」后将载入真实代表性抽样的亮/暗荧光态。"
+    elif rep_shot is None:
+        ro_title = "荧光读出（无抽样记录）"
+        ro_detail = "当前结果未包含逐次抽样 CSV。"
+    elif rep_shot["readable"] and bits_str:
+        if is_semi:
+            readout_map = {control_ids[0]: int(bits_str[-1])}
+        else:
+            readout_map = {control_ids[k]: int(bits_str[k]) for k in range(m_count)}
+        ro_title = f"荧光读出 · y = {rep_shot['measured_y']} ({bits_str})"
+        ro_detail = (
+            f"样本 #{rep_shot['attempt']} 读出控制位串 {bits_str}（y={rep_shot['measured_y']} / Q={Q}）；"
+            "亮色原子表示态 |1⟩，暗色原子表示态 |0⟩。"
+        )
+    else:
+        readout_map = {cid: -1 for cid in control_ids}
+        ro_title = f"荧光读出未完成 · {rep_shot['terminal_status']}"
+        ro_detail = (
+            f"本次运行无因子恢复样本；代表性尝试 #{rep_shot['attempt']} 在读出前终止于 "
+            f"{rep_shot['terminal_status']}（诚实反映当前噪声条件，不伪造成功样本）。"
+        )
+
+    push(
+        "shor-readout",
+        "readout",
+        ro_title,
+        ro_detail,
+        control_ids,
+        150e-6,
+        measured_map=readout_map,
+        stage_meta=dict(phase="readout", measured_bits=bits_str, Q=Q),
+    )
+
+    # 5. Classical continued-fraction post-processing
+    if is_preview:
+        pp_title = "经典连分数后处理（预览）"
+        pp_detail = f"运行后将对测得的 y/{Q} 执行连分数展开与 gcd(a^(r/2) ± 1, {modulus}) 因子提取。"
+    elif rep_shot and rep_shot["recovered"]:
+        fac = rep_shot["extended_factors"] or rep_shot["direct_factors"] or "已恢复"
+        pp_title = f"连分数分解成功 · {modulus} = {fac}"
+        pp_detail = (
+            f"样本 #{rep_shot['attempt']}：y/Q = {rep_shot['measured_y']}/{Q} → 渐近分母 r₀={rep_shot['convergent_r']} "
+            f"→ 非平凡因子 ({fac})。"
+        )
+    elif rep_shot and rep_shot["readable"]:
+        pp_title = f"连分数未分解 · {rep_shot['terminal_status']}"
+        pp_detail = (
+            f"样本 #{rep_shot['attempt']}：y={rep_shot['measured_y']}，渐近分母 r₀={rep_shot['convergent_r']}，"
+            f"终态 {rep_shot['terminal_status']}。"
+        )
+    else:
+        pp_title = "无可读样本进入后处理"
+        pp_detail = "本次重噪声运行所有抽样均在读出前损失或泄漏，0 次进入连分数分解。"
+
+    push(
+        "shor-postprocess",
+        "postprocess",
+        pp_title,
+        pp_detail,
+        control_ids,
+        10e-6,
+        measured_map=readout_map,
+        stage_meta=dict(phase="postprocess", representative_shot=rep_shot),
+    )
+
+    return dict(
+        schema="neutral_atom/shor-stage-replay-v1",
+        shor_layout=True,
+        is_preview=is_preview,
+        validation="physical_validation_pending",
+        shor_is_error_corrected=False,
+        modulus=modulus,
+        base=base,
+        work_qubits=n_work,
+        counting_qubits=m_count,
+        qft_architecture=arch,
+        Q=Q,
+        rendered_atoms=len(all_ids),
+        total_compiled_cz=total_compiled_cz,
+        iqft_native_cz=iqft_native_cz,
+        schematic_disclaimer=SHOR_REPLAY_DISCLAIMER,
+        representative_shot=rep_shot,
+        sites=sites,
+        events=events,
+    )
+
+
+def preview_shor_replay(payload: dict) -> dict:
+    """Fast schematic replay preview for the currently configured Shor preset/form."""
+    from neutral_atom.layers.l5_circuit.shor.arithmetic import compile_shor_gate_budget
+
+    est = estimate_payload(payload)
+    if not est.get("valid") or not est.get("work_qubits"):
+        raise ValueError(est.get("error") or "无法为无效输入生成 Shor 回放预览")
+    modulus = int(est["modulus"])
+    base = int(est["base"])
+    n_work = int(est["work_qubits"])
+    m_count = int(est["counting_qubits"])
+    arch = str(est["qft_architecture"])
+    if arch == "standard_qpe" and m_count > 20:
+        raise ValueError("标准 QPE 预览控制位数过多，请切换半经典 QFT 或减小控制位数 m")
+    if arch == "semiclassical_qft" and m_count > 24:
+        raise ValueError("半经典 QFT 预览支持 4 ≤ m ≤ 24")
+
+    res_est: dict = {}
+    if est.get("standard_qpe_feasible"):
+        res_est["rsa5_compiled"] = compile_shor_gate_budget(modulus, base, m_count)
+    shor_stub = dict(
+        modulus=modulus,
+        base=base,
+        work_qubits=n_work,
+        counting_qubits=m_count,
+        qft_architecture=arch,
+    )
+    return build_shor_replay(shor_stub, res_est, None, is_preview=True)
+
+
 def load_shor_result(work_dir: Path) -> dict:
     """Load persisted Shor run outputs into a compact JSON response for AtomLab UI."""
     work_dir = Path(work_dir)
@@ -728,6 +1161,7 @@ def load_shor_result(work_dir: Path) -> dict:
     five_mem = json.loads(five_mem_path.read_text(encoding="utf-8")) if five_mem_path.is_file() else None
     scan_path = out_dir / "shor_scan.json"
     scan = json.loads(scan_path.read_text(encoding="utf-8")) if scan_path.is_file() else None
+    replay = build_shor_replay(report["shor"], res_est, sample_attempts, is_preview=False)
 
     return dict(
         key=work_dir.name,
@@ -741,6 +1175,7 @@ def load_shor_result(work_dir: Path) -> dict:
         sample_attempts=sample_attempts,
         five_logical_memory=five_mem,
         scan=scan,
+        replay=replay,
         has_csv=attempts_path.is_file(),
     )
 

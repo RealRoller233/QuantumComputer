@@ -14,6 +14,13 @@
   let shorWatching = false;
   let estTimer = null;
   let latestEstimate = null;
+  let shorReplay = null;
+  let shorViewer = null;
+  let shorView = 'gate';
+  let shorProgress = 1;
+  let shorTimer = null;
+  let shor3dStarting = false;
+  let shorWorkspaceVisible = false;
 
   const root = byId('shorWorkspace');
   if (!root) return;
@@ -98,6 +105,46 @@
         </fieldset>
       </aside>
       <div class="shorMain">
+        <section class="stage shorStage" id="shorStage">
+          <div class="top row">
+            <div class="flex">
+              <h2 id="shorSceneTitle">Shor 阶段级执行回放</h2>
+              <span class="badge" id="shorReplayBadge">阶段级架构回放 · 53S 参考台面</span>
+            </div>
+            <span id="shorReplayMeta" class="muted"></span>
+          </div>
+          <div class="row viewtools">
+            <div class="segment" id="shorViews">
+              <button type="button">整机 3D</button>
+              <button type="button" class="on">门区 3D</button>
+              <button type="button">二维图</button>
+            </div>
+            <div class="flex">
+              <button type="button" class="tool" id="shorPreviewBtn" title="按左侧参数预览寄存器与阶段回放">预览当前参数</button>
+              <button type="button" class="tool" id="shorFocusGate">门区特写</button>
+              <button type="button" class="tool" id="shorHome">复位</button>
+              <button type="button" class="tool" id="shorExpand">放大</button>
+            </div>
+          </div>
+          <div class="shorFrame" id="shorFrame">
+            <canvas id="shorWorld" aria-label="Shor 三维阶段回放，拖动旋转，滚轮缩放，右键平移"></canvas>
+            <div id="shorGuide">正在准备 Shor 三维舞台…</div>
+            <svg hidden id="shorDiagram" viewBox="0 0 800 280" role="img" aria-label="Shor 控制寄存器与工作寄存器二维阶段示意图"></svg>
+          </div>
+          <div id="shorCaption">
+            <span id="shorEventText"></span>
+            <small id="shorEventDetail"></small>
+          </div>
+          <div id="shorShortcuts"></div>
+          <div class="flex" id="shorPlayback">
+            <button type="button" id="shorPrev" aria-label="上一步">‹</button>
+            <button type="button" id="shorPlay" aria-label="播放">▶</button>
+            <button type="button" id="shorNext" aria-label="下一步">›</button>
+            <input id="shorStep" type="range" min="0" value="0" aria-label="Shor 阶段事件">
+            <span id="shorStepLabel"></span>
+          </div>
+          <div id="shorDisclaimer" class="shorStageDisclaimer"></div>
+        </section>
         <div class="flex tabs" id="shorTabs">
           <button class="on">结果总览与测量谱</button>
           <button>数学与资源口径</button>
@@ -119,6 +166,316 @@
     el.textContent = text;
     el.className = isErr ? 'shorNotice error' : 'shorNotice';
   }
+
+  function shorFmtDur(s) {
+    if (s == null || Number.isNaN(s)) return '—';
+    const [unit, scale] = s >= 0.001 ? ['ms', 1e3] : s >= 1e-6 ? ['μs', 1e6] : ['ns', 1e9];
+    return +(s * scale).toFixed(2) + ' ' + unit;
+  }
+
+  function stopShorPlay() {
+    cancelAnimationFrame(shorTimer);
+    shorTimer = null;
+    const btn = byId('shorPlay');
+    if (btn) {
+      btn.textContent = '▶';
+      btn.setAttribute('aria-label', '播放');
+    }
+  }
+
+  function chooseShorView(which, close = false) {
+    shorView = which;
+    const flat = which === 'flat';
+    Array.from(byId('shorViews').children).forEach((b, i) => {
+      const on = ['bench', 'gate', 'flat'][i] === which;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    byId('shorWorld').hidden = flat;
+    byId('shorDiagram').toggleAttribute('hidden', !flat);
+    byId('shorFocusGate').hidden = byId('shorHome').hidden = flat;
+    byId('shorFocusGate').textContent = which === 'bench' ? '科学腔' : '门区特写';
+    byId('shorGuide').hidden = flat && !!shorViewer;
+    if (shorViewer) {
+      byId('shorGuide').textContent = '拖动旋转 · 滚轮缩放 · 右键平移 · 阶段级示意';
+      if (!flat) shorViewer.setView(which, close);
+    }
+    if (shorReplay) drawShorStep();
+  }
+
+  async function startShor3d() {
+    if (shorViewer || shor3dStarting || !shorWorkspaceVisible) return;
+    shor3dStarting = true;
+    try {
+      const {createViewer} = await import('/viewer.js');
+      shorViewer = await createViewer(byId('shorWorld'), name => {
+        byId('shorGuide').textContent = name + ' · 53S 参考光学台器件';
+      });
+      if (shorReplay) {
+        shorViewer.load(shorReplay, shorReplay.events);
+      }
+      chooseShorView(shorView);
+      if (shorReplay) drawShorStep();
+    } catch (e) {
+      console.error(e);
+      chooseShorView('flat');
+      byId('shorGuide').textContent = '三维加载失败，已自动切换至二维阶段示意图。';
+    } finally {
+      shor3dStarting = false;
+    }
+  }
+
+  function renderShorDiagram(rep, idx) {
+    const ev = rep.events[idx];
+    const moveIdx = rep.events.findIndex(e => e.kind === 'move' && e.moves?.length);
+    const moved = moveIdx < 0 || idx >= moveIdx;
+    const sites = rep.sites || [];
+    const maxAbsX = Math.max(14, ...sites.map(s => Math.max(Math.abs(s.x_um), Math.abs(s.target_x_um ?? s.x_um))));
+    const scaleX = 320 / (maxAbsX + 3);
+    const mapXY = (xUm, yUm) => [400 + xUm * scaleX, 142 - yUm * 6.4];
+
+    const posMap = new Map();
+    let svg = `<defs>
+      <pattern id="shorDots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".8" fill="#5477aa" opacity=".36"/></pattern>
+      <radialGradient id="shorGlowWork"><stop stop-color="#fff"/><stop offset=".25" stop-color="#6cecff"/><stop offset="1" stop-color="#2594ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="shorGlowCtrl"><stop stop-color="#fff"/><stop offset=".25" stop-color="#ffcb74"/><stop offset="1" stop-color="#ff9933" stop-opacity="0"/></radialGradient>
+      <radialGradient id="shorGlowBright"><stop stop-color="#fff"/><stop offset=".28" stop-color="#ff72a6"/><stop offset="1" stop-color="#ff2e7a" stop-opacity="0"/></radialGradient>
+    </defs><rect width="800" height="280" fill="url(#shorDots)"/>`;
+
+    // Gate zone frame
+    svg += `<rect x="44" y="76" width="712" height="132" rx="14" stroke="#6f89c455" fill="#233b6626" stroke-dasharray="6 5"/>`;
+    svg += `<text x="58" y="94" fill="#ffcf82" font-size="11">${rep.qft_architecture === 'semiclassical_qft' ? '复用控制比特 (1 比特 Griffiths–Niu 迭代)' : `控制寄存器 (${rep.counting_qubits} 比特 · c0..c${rep.counting_qubits - 1})`}</text>`;
+    svg += `<text x="58" y="198" fill="#6ae6eb" font-size="11">工作寄存器 (${rep.work_qubits} 比特 · w0..w${rep.work_qubits - 1} · N=${rep.modulus})</text>`;
+
+    for (const s of sites) {
+      const [sx, sy] = mapXY(s.x_um, s.y_um);
+      const [tx, ty] = mapXY(s.target_x_um ?? s.x_um, s.target_y_um ?? s.y_um);
+      const cur = moved ? [tx, ty] : [sx, sy];
+      posMap.set(s.atom_id, cur);
+      const ringCol = s.role === 'work' ? '#49dee0' : s.role === 'reuse_ctrl' ? '#bba1ff' : '#ffbd64';
+      svg += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${ringCol}" stroke-dasharray="3 4" opacity="${idx === moveIdx ? 0.9 : 0.28}"/>`;
+      svg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="none" stroke="#456386" stroke-width="1"/>`;
+      svg += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="9" fill="#172844" stroke="${ringCol}" stroke-width="1.3" opacity="0.85"/>`;
+    }
+
+    // Active multi-atom interaction bridges
+    const linkCol = ev.kind === 'iqft' ? '#66e3ff' : '#d29dff';
+    for (const [a, b] of (ev.links || [])) {
+      const pa = posMap.get(a), pb = posMap.get(b);
+      if (!pa || !pb) continue;
+      svg += `<line x1="${pa[0].toFixed(1)}" y1="${pa[1].toFixed(1)}" x2="${pb[0].toFixed(1)}" y2="${pb[1].toFixed(1)}" stroke="${linkCol}" stroke-width="2.1" opacity="0.88"/>`;
+    }
+
+    // Atoms
+    const meas = ev.measured_map || null;
+    for (const s of sites) {
+      const [ax, ay] = posMap.get(s.atom_id);
+      const active = (ev.atom_ids || []).includes(s.atom_id);
+      const hasMeas = meas && Object.prototype.hasOwnProperty.call(meas, s.atom_id);
+      const mVal = hasMeas ? meas[s.atom_id] : null;
+      let glowId = s.role === 'work' ? 'shorGlowWork' : 'shorGlowCtrl';
+      let coreFill = '#e2fbff';
+      let bitTxt = '';
+      if (mVal === 1) {
+        glowId = 'shorGlowBright';
+        coreFill = '#ffe0ee';
+        bitTxt = '1';
+      } else if (mVal === 0) {
+        coreFill = '#566d8e';
+        bitTxt = '0';
+      } else if (mVal === -1) {
+        coreFill = '#78414e';
+        bitTxt = '×';
+      }
+      if (mVal !== 0 && mVal !== -1) {
+        svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="${active ? 19 : 13}" fill="url(#${glowId})"/>`;
+      }
+      if (active || mVal === 1) {
+        svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="13" fill="none" stroke="${mVal === 1 ? '#ff6fa0' : '#ffd899'}" stroke-width="1.6"/>`;
+      }
+      svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.6" fill="${coreFill}"/>`;
+      const ly = s.register === 'control' ? ay - 15 : ay + 21;
+      svg += `<text x="${ax.toFixed(1)}" y="${ly.toFixed(1)}" fill="#cfe0f7" text-anchor="middle" font-size="10">${esc(s.label)}${bitTxt ? '=' + bitTxt : ''}</text>`;
+    }
+
+    // Semi-classical accumulated bit register badge
+    const bitsSoFar = ev.stage_meta?.bits_so_far || ev.stage_meta?.measured_bits;
+    if (bitsSoFar) {
+      svg += `<rect x="520" y="14" width="240" height="24" rx="6" fill="#142742" stroke="#5378ad"/>`;
+      svg += `<text x="640" y="30" fill="#a8e6ff" text-anchor="middle" font-size="11" font-family="monospace">读出位串: ${esc(bitsSoFar)}</text>`;
+    }
+    byId('shorDiagram').innerHTML = svg;
+  }
+
+  function configureShorShortcuts() {
+    const holder = byId('shorShortcuts');
+    holder.replaceChildren();
+    if (!shorReplay) return;
+    const defs = [
+      ['load', '装载'],
+      ['move', '寄存器排布'],
+      ['x', '置 |1⟩'],
+      ['h', 'H 叠加'],
+      ['modmul', `受控模乘 (×${shorReplay.counting_qubits})`],
+      ['iqft', '逆 QFT'],
+      ['readout', '荧光读出'],
+      ['postprocess', '连分数后处理'],
+    ];
+    for (const [kind, title] of defs) {
+      const first = shorReplay.events.findIndex(e => e.kind === kind);
+      if (first < 0) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tool';
+      b.textContent = title;
+      b.dataset.kind = kind;
+      b.onclick = () => {
+        stopShorPlay();
+        const cur = +byId('shorStep').value;
+        const next = shorReplay.events.findIndex((e, j) => j > cur && e.kind === kind);
+        byId('shorStep').value = next < 0 ? first : next;
+        shorProgress = kind === 'move' ? 0.5 : 1;
+        if (shorViewer && shorView !== 'flat' && kind !== 'load') chooseShorView('gate', kind !== 'move');
+        drawShorStep();
+      };
+      holder.append(b);
+    }
+  }
+
+  function drawShorStep() {
+    if (!shorReplay || !shorReplay.events?.length) return;
+    const i = +byId('shorStep').value;
+    const list = shorReplay.events;
+    const ev = list[i];
+    shorViewer?.update(i, shorProgress, i === 0 && !shorTimer);
+    renderShorDiagram(shorReplay, i);
+    const kindNames = {
+      load: '装载', move: '排布', x: 'X 门', h: 'H 门',
+      modmul: '受控模乘', iqft: '逆 QFT', readout: '读出', postprocess: '后处理',
+    };
+    byId('shorStepLabel').textContent = `${i + 1}/${list.length}  ${kindNames[ev.kind] || ev.kind} · ${shorFmtDur(ev.duration_s)}`;
+    byId('shorEventText').textContent = ev.title || '';
+    const extra = ev.stage_meta?.compiled_cz != null
+      ? `（本阶段 Beauregard 精确编译 ${numFmt(ev.stage_meta.compiled_cz)} CZ，全线路 ${numFmt(shorReplay.total_compiled_cz)} CZ；画面为阶段级聚合示意）`
+      : '';
+    byId('shorEventDetail').textContent = (ev.detail || '') + extra;
+    for (const b of byId('shorShortcuts').children) {
+      b.classList.toggle('active', b.dataset.kind === ev.kind);
+    }
+  }
+
+  function setShorReplay(rep) {
+    stopShorPlay();
+    shorReplay = rep;
+    if (!rep) return;
+    const archTxt = rep.qft_architecture === 'semiclassical_qft'
+      ? `半经典 QFT · 1+${rep.work_qubits}=${rep.rendered_atoms} 示意原子 · ${rep.counting_qubits} 轮迭代`
+      : `标准 QPE · ${rep.work_qubits}+${rep.counting_qubits}=${rep.rendered_atoms} 示意原子`;
+    byId('shorSceneTitle').textContent = `N = ${rep.modulus}, a = ${rep.base} · Shor 阶段回放`;
+    byId('shorReplayMeta').textContent = archTxt + (rep.total_compiled_cz ? ` · 全线路编译 ${numFmt(rep.total_compiled_cz)} CZ` : '');
+    const shot = rep.representative_shot;
+    byId('shorReplayBadge').textContent = rep.is_preview
+      ? '架构预览（尚未抽样 · 53S 参考台面）'
+      : (shot?.recovered
+        ? `实测样本 #${shot.attempt}（已分解 ${shot.extended_factors || shot.direct_factors}）· 阶段示意`
+        : (shot ? `实测样本 #${shot.attempt}（${shot.terminal_status}）· 阶段示意` : '阶段级架构回放'));
+    byId('shorDisclaimer').textContent = rep.schematic_disclaimer || '';
+    shorProgress = 1;
+    byId('shorStep').max = Math.max(0, rep.events.length - 1);
+    byId('shorStep').value = 0;
+    configureShorShortcuts();
+    shorViewer?.load(rep, rep.events);
+    if (shorViewer && shorView !== 'flat') shorViewer.setView(shorView);
+    drawShorStep();
+  }
+
+  async function loadShorPreview() {
+    const nVal = parseInt(byId('shorN').value, 10);
+    const aVal = parseInt(byId('shorA').value, 10);
+    const mVal = parseInt(byId('shorM').value, 10);
+    const arch = byId('shorArch').value;
+    if (Number.isNaN(nVal)) return;
+    try {
+      const rep = await api('/shor/preview', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({modulus: nVal, base: Number.isNaN(aVal) ? 2 : aVal, counting_qubits: Number.isNaN(mVal) ? null : mVal, qft_architecture: arch}),
+      });
+      setShorReplay(rep);
+    } catch (e) {
+      shorNote('无法生成回放预览：' + e.message, true);
+    }
+  }
+
+  Array.from(byId('shorViews').children).forEach((b, i) => {
+    b.onclick = () => {
+      chooseShorView(['bench', 'gate', 'flat'][i]);
+      if (!shorViewer && i < 2) startShor3d();
+    };
+  });
+  byId('shorPreviewBtn').onclick = () => loadShorPreview();
+  byId('shorHome').onclick = () => shorViewer?.home();
+  byId('shorFocusGate').onclick = () => shorViewer?.home(true);
+  byId('shorExpand').onclick = () => {
+    const big = byId('shorStage').classList.toggle('big');
+    byId('shorExpand').textContent = big ? '收起' : '放大';
+    shorViewer?.resize();
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && byId('shorStage').classList.contains('big')) byId('shorExpand').click();
+  });
+  byId('shorPrev').onclick = () => {
+    stopShorPlay();
+    shorProgress = 1;
+    byId('shorStep').value = Math.max(0, +byId('shorStep').value - 1);
+    drawShorStep();
+  };
+  byId('shorNext').onclick = () => {
+    stopShorPlay();
+    if (!shorReplay) return;
+    shorProgress = 1;
+    byId('shorStep').value = Math.min(shorReplay.events.length - 1, +byId('shorStep').value + 1);
+    drawShorStep();
+  };
+  byId('shorStep').oninput = () => {
+    stopShorPlay();
+    shorProgress = 1;
+    drawShorStep();
+  };
+  byId('shorPlay').onclick = () => {
+    if (shorTimer) return stopShorPlay();
+    if (!shorReplay || !shorReplay.events?.length) return;
+    const lastIdx = shorReplay.events.length - 1;
+    if (+byId('shorStep').value === lastIdx && shorProgress === 1) byId('shorStep').value = 0;
+    if (shorProgress === 1) shorProgress = 0;
+    byId('shorPlay').textContent = 'Ⅱ';
+    byId('shorPlay').setAttribute('aria-label', '暂停');
+    let then = performance.now();
+    function tick(t) {
+      const i = +byId('shorStep').value;
+      const ev = shorReplay.events[i];
+      const stepMs = ev.kind === 'move' ? 1900 : ev.kind === 'modmul' ? 1150 : ev.kind === 'iqft' ? 800 : 1400;
+      shorProgress = Math.min(1, shorProgress + Math.min(100, t - then) / stepMs);
+      then = t;
+      if (shorView === 'gate' || !shorProgress) shorViewer?.update(i, shorProgress);
+      if (shorProgress >= 1) {
+        if (i === lastIdx) {
+          stopShorPlay();
+          drawShorStep();
+          return;
+        }
+        shorProgress = 0;
+        byId('shorStep').value = i + 1;
+        if (i === 0 && shorView === 'bench' && shorViewer && shorReplay.events[i + 1].kind === 'move') {
+          chooseShorView('gate');
+        }
+        drawShorStep();
+      }
+      shorTimer = requestAnimationFrame(tick);
+    }
+    shorTimer = requestAnimationFrame(tick);
+    drawShorStep();
+  };
 
   function setShorTab(idx) {
     shorTabIdx = idx;
@@ -254,6 +611,7 @@
     byId('shorFiveQec').checked = !!p.include_five_logical;
     togglePhysInputs();
     refreshEstimate();
+    if (!currentShor) loadShorPreview();
   }
 
   function renderPresets() {
@@ -360,6 +718,7 @@
       currentShor = data;
       currentShorKey = runKey;
       byId('shorHistory').value = runKey;
+      if (data.replay) setShorReplay(data.replay);
       renderAllTabs();
     } catch (e) {
       shorNote('加载 Shor 记录失败：' + e.message, true);
@@ -700,6 +1059,12 @@
   // Workspace switching (Optical Bench vs Shor)
   function switchWorkspace(which) {
     const isShor = which === 'shor';
+    shorWorkspaceVisible = isShor;
+    if (!isShor) stopShorPlay();
+    else {
+      const optPlay = byId('play');
+      if (optPlay && optPlay.textContent === 'Ⅱ') optPlay.click();
+    }
     byId('opticalWorkspace').hidden = isShor;
     byId('shorWorkspace').hidden = !isShor;
     Array.from(byId('wsSwitch').children).forEach((b, i) => {
@@ -710,7 +1075,10 @@
     if (isShor) {
       refreshEstimate();
       renderAllTabs();
+      if (!shorViewer) startShor3d();
+      else shorViewer.resize();
       if (!currentShor && shorRuns.length) loadShor(shorRuns[0]);
+      else if (!shorReplay) loadShorPreview();
     }
   }
   const sw = byId('wsSwitch');

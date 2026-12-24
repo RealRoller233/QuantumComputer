@@ -308,7 +308,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        if (not self.allowed() or self.path not in ("/run", "/cancel", "/shor/run", "/shor/estimate") or
+        if (not self.allowed() or self.path not in ("/run", "/cancel", "/shor/run", "/shor/estimate", "/shor/preview") or
                 self.headers.get("Origin") != "http://" + self.headers["Host"] or
                 self.headers.get_content_type() != "application/json"):
             return self.send_error(403)
@@ -328,6 +328,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/shor/estimate":
             try:
                 return self.send(shor_service.estimate_payload(payload))
+            except ValueError as exc:
+                return self.send_json_error(400, str(exc))
+
+        if self.path == "/shor/preview":
+            try:
+                return self.send(shor_service.preview_shor_replay(payload))
             except ValueError as exc:
                 return self.send_json_error(400, str(exc))
 

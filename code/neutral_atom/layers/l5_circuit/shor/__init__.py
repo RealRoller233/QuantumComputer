@@ -63,6 +63,7 @@ from .qec_bridge import (
     estimate_ft_shor_bridge,
     simulate_logical_extrapolated_shor,
 )
+from .fault_tolerant_shor21 import FaultTolerantShor21Config, run_fault_tolerant_shor21
 from .report import plot_shor_scan, render_shor_run
 from .semiclassical import (
     run_semiclassical_shor,
@@ -93,6 +94,7 @@ __all__ = [
     "estimate_ft_shor_bridge",
     "estimate_shor_resources",
     "evaluate_large_array_architecture",
+    "FaultTolerantShor21Config",
     "execute_shor",
     "execute_shor_ideal",
     "inverse_qft_native_ops",
@@ -106,6 +108,7 @@ __all__ = [
     "run_70s_ce_encoded_shor21",
     "run_beauregard_gate_by_gate",
     "run_encoded_shor21_hybrid",
+    "run_fault_tolerant_shor21",
     "run_ideal_shor",
     "run_native_shor_rearrangement_benchmark",
     "run_noisy_shor",
@@ -120,3 +123,4 @@ __all__ = [
     "verify_beauregard_stage_unitary",
     "verify_iqft_bit_order",
 ]
+

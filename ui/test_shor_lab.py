@@ -71,6 +71,90 @@ class ShorLabTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 shor_service.check_shor(bad)
 
+    def test_build_and_preview_shor_replay_standard_semiclassical_and_honest_failure(self):
+        # 1. Standard QPE preview for N=21 (5+11 = 16 schematic atoms, 11 modmul + 11 iqft)
+        p21 = shor_service.preview_shor_replay(dict(modulus=21, base=2, counting_qubits=11, qft_architecture="standard_qpe"))
+        self.assertTrue(p21["shor_layout"])
+        self.assertTrue(p21["is_preview"])
+        self.assertFalse(p21["shor_is_error_corrected"])
+        self.assertEqual(p21["rendered_atoms"], 16)
+        self.assertEqual(len(p21["sites"]), 16)
+        self.assertIn("53S", p21["schematic_disclaimer"])
+        modmul_evs = [e for e in p21["events"] if e["kind"] == "modmul"]
+        iqft_evs = [e for e in p21["events"] if e["kind"] == "iqft"]
+        self.assertEqual(len(modmul_evs), 11)
+        self.assertEqual(len(iqft_evs), 11)
+        self.assertEqual([e["stage_meta"]["multiplier_mod_N"] for e in modmul_evs], [16, 4, 16, 4, 16, 4, 16, 4, 16, 4, 2])
+        self.assertEqual(p21["total_compiled_cz"], 28351)
+        site_ids = {s["atom_id"] for s in p21["sites"]}
+        for ev in p21["events"]:
+            self.assertTrue(set(ev["atom_ids"]).issubset(site_ids))
+            for a_id, b_id in ev["links"]:
+                self.assertIn(a_id, site_ids)
+                self.assertIn(b_id, site_ids)
+
+        # 2. Semi-classical QFT preview for N=143 (1 reused control + 8 work = 9 atoms, 16 rounds, 0 separate iqft)
+        p143 = shor_service.preview_shor_replay(dict(modulus=143, base=2, counting_qubits=16, qft_architecture="semiclassical_qft"))
+        self.assertEqual(p143["rendered_atoms"], 9)
+        self.assertEqual(sum(1 for s in p143["sites"] if s["role"] == "reuse_ctrl"), 1)
+        self.assertEqual(sum(1 for s in p143["sites"] if s["role"] == "work"), 8)
+        self.assertEqual(sum(1 for e in p143["events"] if e["kind"] == "modmul"), 16)
+        self.assertEqual(sum(1 for e in p143["events"] if e["kind"] == "iqft"), 0)
+
+        # 3. Honest failure replay when zero shots recovered (never fabricate a recovered shot)
+        fail_rep = shor_service.build_shor_replay(
+            dict(modulus=21, base=2, work_qubits=5, counting_qubits=11, qft_architecture="standard_qpe"),
+            {},
+            [dict(attempt="0", terminal_status="gate_leakage", measured_bits="", measured_y="", convergent_r="", extended_factors="")],
+            is_preview=False,
+        )
+        self.assertFalse(fail_rep["representative_shot"]["recovered"])
+        self.assertFalse(fail_rep["representative_shot"]["readable"])
+        ro_ev = next(e for e in fail_rep["events"] if e["kind"] == "readout")
+        self.assertTrue(all(v == -1 for v in ro_ev["measured_map"].values()))
+        self.assertIn("gate_leakage", ro_ev["title"])
+
+        # 4. Beauregard 13q gate-by-gate preview renders 13 register atoms (c* + 5w + 6b + anc)
+        p21_bg = shor_service.preview_shor_replay(
+            dict(modulus=21, base=2, counting_qubits=11, qft_architecture="beauregard_gate_by_gate")
+        )
+        self.assertEqual(p21_bg["rendered_atoms"], 13)
+        self.assertEqual(len(p21_bg["sites"]), 13)
+        self.assertIn("anc", {s["atom_id"] for s in p21_bg["sites"]})
+
+        # 5. Estimate and check_shor accept P1-P2 options
+        e_bg = shor_service.estimate_payload(
+            dict(modulus=21, base=2, counting_qubits=11, qft_architecture="beauregard_gate_by_gate")
+        )
+        self.assertTrue(e_bg["can_run_simulation"])
+        self.assertEqual(e_bg["actually_simulated_statevector_qubits"], 13)
+        clean_native = shor_service.check_shor(
+            dict(
+                modulus=21,
+                base=2,
+                counting_qubits=11,
+                qft_architecture="standard_qpe",
+                noise_scope="qft_only",
+                physics_source="ref:ce",
+                shots=100,
+                rearrangement_mode="native_shor_planner",
+            )
+        )
+        self.assertEqual(clean_native["rearrangement_mode"], "native_shor_planner")
+        clean_rb = shor_service.check_shor(
+            dict(
+                modulus=21,
+                base=2,
+                counting_qubits=11,
+                qft_architecture="standard_qpe",
+                noise_scope="qft_only",
+                physics_source="ref:ce",
+                shots=100,
+                rearrangement_mode="rb5000_extrapolation",
+            )
+        )
+        self.assertEqual(clean_rb["rearrangement_mode"], "rb5000_extrapolation")
+
     def test_http_shor_estimate_run_result_and_scan(self):
         with tempfile.TemporaryDirectory() as tmp:
             runs = Path(tmp) / "runs"
@@ -94,10 +178,14 @@ class ShorLabTest(unittest.TestCase):
                         self.assertIn("rsa5_21_5plus11", st["shorPresets"])
                         self.assertTrue(any(s["id"] == "ref:ce" for s in st["shorPhysicsSources"]))
 
-                    # 2. POST /shor/estimate
+                    # 2. POST /shor/estimate and /shor/preview
                     code, est = _post_json(f"{base_url}/shor/estimate", dict(modulus=21, base=2, counting_qubits=11), host)
                     self.assertEqual(code, 200)
                     self.assertEqual(est["algorithm_circuit_qubits"], 16)
+                    code, prev = _post_json(f"{base_url}/shor/preview", dict(modulus=21, base=2, counting_qubits=11), host)
+                    self.assertEqual(code, 200)
+                    self.assertTrue(prev["shor_layout"])
+                    self.assertEqual(prev["rendered_atoms"], 16)
 
                     # 3. Invalid POST /shor/run returns 400
                     with self.assertRaises(urllib.error.HTTPError) as ctx:
@@ -144,6 +232,22 @@ class ShorLabTest(unittest.TestCase):
                         self.assertEqual(sum(res["shor"]["terminal_counts"].values()), 120)
                         self.assertIsNotNone(res["five_logical_memory"])
                         self.assertFalse(res["five_logical_memory"]["shor_is_error_corrected"])
+                        self.assertIsNotNone(res["five_logical_memory"]["ft_bridge"])
+                        self.assertFalse(res["five_logical_memory"]["ft_bridge"]["shor_is_error_corrected"])
+                        self.assertIsNotNone(res["five_logical_memory"]["candidate_comparison"])
+                        self.assertIsNotNone(res["five_logical_memory"]["qec_acceptance"])
+                        self.assertEqual(res["five_logical_memory"]["qec_acceptance"]["verdict"], "NO_QEC_GAIN")
+                        self.assertIsNotNone(res["five_logical_memory"]["transversal_clifford"])
+                        self.assertEqual(
+                            res["five_logical_memory"]["transversal_clifford"]["current"]["bases"]["z"]["effective_distance_verified"],
+                            3,
+                        )
+                        self.assertIsNotNone(res["five_logical_memory"]["logical_shor_extrapolation"])
+                        self.assertFalse(res["five_logical_memory"]["logical_shor_extrapolation"]["shor_is_error_corrected"])
+                        self.assertTrue(res["replay"]["shor_layout"])
+                        self.assertFalse(res["replay"]["is_preview"])
+                        self.assertEqual(res["replay"]["rendered_atoms"], 16)
+                        self.assertTrue(res["replay"]["representative_shot"]["recovered"])
                     with urllib.request.urlopen(f"{base_url}/shor/report/{run_key}") as resp:
                         rep = json.loads(resp.read().decode("utf-8"))
                         self.assertEqual(rep["status"], "completed")

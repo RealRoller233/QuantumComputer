@@ -13,6 +13,11 @@ from ....io import check, read, table, write
 from ....qec import interval
 from ....qec_mapping import camera_readout_flip_rate, raman_single_qubit_error
 from .arithmetic import compile_shor_gate_budget, estimate_shor_resources
+from .layout import (
+    assess_l1_feasibility,
+    load_rb5000_rearrangement_summary,
+    run_native_shor_rearrangement_benchmark,
+)
 from .circuit import (
     H_MAT,
     apply_1q,
@@ -116,6 +121,9 @@ def _load_external_rearrangement_rate(
                 "not a native 16-atom Shor geometric rearrangement solver."
             ),
         )
+    # Support PR #26 RB5000 summary.json (full.rate + threshold)
+    if isinstance(data.get("full"), dict) and "rate" in data["full"] and "threshold" in data:
+        return load_rb5000_rearrangement_summary(path)
     # Support simple summary dict with rearrangement_failure_rate
     if "rearrangement_failure_rate" in data:
         rate = float(data["rearrangement_failure_rate"])
@@ -142,11 +150,14 @@ def load_l1_l5_noise_profile(
     rearrangement_mode: str = "not_connected",
     rearrangement_report: Path | None = None,
     rearrangement_scenario: str | None = None,
+    rearrangement_trials: int = 60,
+    required_atoms: int = 16,
+    rearrangement_seed: int = 42,
 ) -> dict:
     """Read-only L1-L5 extraction with explicit provenance and non-masked unconnected status."""
     if loading_mode not in ("not_connected", "bernoulli_from_l2"):
         raise ValueError(f"unsupported loading_mode: {loading_mode}")
-    if rearrangement_mode not in ("not_connected", "external_batch_report"):
+    if rearrangement_mode not in ("not_connected", "external_batch_report", "native_shor_planner"):
         raise ValueError(f"unsupported rearrangement_mode: {rearrangement_mode}")
 
     run_dir = Path(run_dir)
@@ -180,11 +191,16 @@ def load_l1_l5_noise_profile(
         if "static_slm" in lasers:
             l1_summary["static_slm_delivered_mW"] = lasers["static_slm"].get("delivered_mw")
             l1_summary["static_slm_wavelength_nm"] = lasers["static_slm"].get("wavelength_nm")
+            l1_summary["static_slm_waist_um"] = lasers["static_slm"].get("waist_input_um")
         if "blue420" in lasers:
             l1_summary["rydberg_420_delivered_mW"] = lasers["blue420"].get("delivered_mw")
+            l1_summary["blue420_waist_um"] = lasers["blue420"].get("waist_input_um")
         if "infrared1013" in lasers:
             l1_summary["rydberg_1013_delivered_mW"] = lasers["infrared1013"].get("delivered_mw")
-        l1_fields_consumed.append("lasers.*.delivered_mw (mW), lasers.*.wavelength_nm (nm)")
+            l1_summary["infrared1013_waist_um"] = lasers["infrared1013"].get("waist_input_um")
+        if "local_imaging" in lasers:
+            l1_summary["local_imaging_waist_um"] = lasers["local_imaging"].get("waist_input_um")
+        l1_fields_consumed.append("lasers.*.delivered_mw (mW), lasers.*.wavelength_nm (nm), lasers.*.waist_input_um (um)")
     if l1_fields_path is not None:
         cf = read(l1_fields_path)
         l1_files.append(l1_fields_path.relative_to(run_dir).as_posix())
@@ -196,6 +212,11 @@ def load_l1_l5_noise_profile(
     if ctrl_table_path.is_file():
         l1_files.append("control_table.json")
         l1_fields_consumed.append("control_table event schedule")
+    l1_feasibility = assess_l1_feasibility(
+        l1_summary,
+        required_atoms=required_atoms,
+        reservoir_sites=reservoir_sites,
+    )
     l1_prov = dict(
         layer="L1_optics_and_control",
         enters_shor_shot_decision=False,
@@ -204,9 +225,10 @@ def load_l1_l5_noise_profile(
         fields_consumed=l1_fields_consumed,
         units=dict(power="mW", wavelength="nm", intensity="W/m^2", magnetic_field="T"),
         values=l1_summary,
+        feasibility=l1_feasibility,
         default_assumptions=(
             "L1 optical powers and fields influence upstream L4 Raman/Rydberg and L5 camera artifacts only; "
-            "no per-shot FOV, laser-power ceiling, or AOD scan clipping is applied to Shor shots."
+            "L1 static SLM power and beam waist feasibility are audited explicitly in l1_feasibility."
         ),
     )
 
@@ -317,6 +339,25 @@ def load_l1_l5_noise_profile(
         l3_rearr_values.update(ext_rearr)
         rearr_fields = ext_rearr["fields_consumed"]
         rearr_assumption = ext_rearr["note"]
+    elif rearrangement_mode == "native_shor_planner":
+        p_load_for_rearr = float(l2_p_load) if (l2_p_load is not None and 0.0 < float(l2_p_load) <= 1.0) else 0.5
+        res_for_rearr = int(reservoir_sites) if reservoir_sites is not None else max(int(required_atoms) * 3, 44)
+        native_rearr = run_native_shor_rearrangement_benchmark(
+            required_atoms,
+            res_for_rearr,
+            p_load=p_load_for_rearr,
+            trials=int(rearrangement_trials),
+            seed=int(rearrangement_seed),
+        )
+        rearr_connected = True
+        rearr_fail_rate = native_rearr["failure_rate"]
+        rearr_conn_status = "connected_native_shor_l3_planner"
+        l3_rearr_files.append("code/neutral_atom/layers/l3_rearrangement/planner.py")
+        l3_rearr_values.update(native_rearr)
+        rearr_fields = [
+            f"plan_rearrangement({res_for_rearr} sites -> {required_atoms} Shor targets, p_load={p_load_for_rearr}, trials={rearrangement_trials})"
+        ]
+        rearr_assumption = native_rearr["note"]
     else:
         rearr_connected = False
         rearr_fail_rate = None
@@ -610,6 +651,7 @@ def load_l1_l5_noise_profile(
         schema="neutral_atom/shor-noise-profile-v2",
         validation="physical_validation_pending",
         source_run=run_dir.as_posix(),
+        l1_feasibility=l1_feasibility,
         loading=dict(
             connected=l2_connected,
             mode=loading_mode,
@@ -1330,33 +1372,64 @@ def execute_shor(
 
         decimal_n = cfg.get("decimal_resource_modulus", 10403)
         qft_arch = cfg.get("qft_architecture", "standard_qpe")
-        if qft_arch == "semiclassical_qft":
+        n_work_cfg = cfg["modulus"].bit_length()
+        m_count_cfg = cfg.get("counting_qubits") or (2 * n_work_cfg)
+        req_atoms_cfg = (
+            (2 * n_work_cfg + 3)
+            if qft_arch == "beauregard_gate_by_gate"
+            else (n_work_cfg + 1 if qft_arch == "semiclassical_qft" else n_work_cfg + m_count_cfg)
+        )
+        rearr_trials_cfg = int(cfg.get("rearrangement_trials") or 60)
+
+        def _build_profile():
+            source_path = Path(cfg["physics_run"])
+            if not source_path.is_absolute() and config_path is not None:
+                source_path = (Path(config_path).parent / source_path).resolve()
+            rearr_rep = cfg.get("rearrangement_report")
+            if rearr_rep is not None:
+                rearr_path = Path(rearr_rep)
+                if not rearr_path.is_absolute() and config_path is not None:
+                    rearr_path = (Path(config_path).parent / rearr_path).resolve()
+            else:
+                rearr_path = None
+            return apply_noise_overrides(
+                load_l1_l5_noise_profile(
+                    source_path,
+                    loading_mode=cfg.get("loading_mode", "not_connected"),
+                    reservoir_sites=cfg.get("reservoir_sites"),
+                    rearrangement_mode=cfg.get("rearrangement_mode", "not_connected"),
+                    rearrangement_report=rearr_path,
+                    rearrangement_scenario=cfg.get("rearrangement_scenario"),
+                    rearrangement_trials=rearr_trials_cfg,
+                    required_atoms=req_atoms_cfg,
+                    rearrangement_seed=int(cfg["seed"]),
+                ),
+                noise_overrides,
+            )
+
+        if qft_arch == "beauregard_gate_by_gate":
+            from .beauregard_sim import run_beauregard_gate_by_gate
+
+            profile = None if scope == "ideal" else _build_profile()
+            payload = run_beauregard_gate_by_gate(
+                N=cfg["modulus"],
+                a=cfg["base"],
+                m=cfg.get("counting_qubits"),
+                noise_profile=profile,
+                noise_scope=scope,
+                shots=cfg["shots"],
+                seed=cfg["seed"],
+                max_multiplier=cfg.get("max_multiplier", 4),
+            )
+            gate_budget = payload["gate_budget"]
+            noise_profile = payload["noise_profile"]
+            if noise_profile is not None:
+                write(shor_dir / "noise_profile.json", noise_profile)
+            write(shor_dir / "beauregard_distribution.json", payload["distribution"])
+        elif qft_arch == "semiclassical_qft":
             from .semiclassical import run_semiclassical_shor
 
-            if scope == "ideal":
-                profile = None
-            else:
-                source_path = Path(cfg["physics_run"])
-                if not source_path.is_absolute() and config_path is not None:
-                    source_path = (Path(config_path).parent / source_path).resolve()
-                rearr_rep = cfg.get("rearrangement_report")
-                if rearr_rep is not None:
-                    rearr_path = Path(rearr_rep)
-                    if not rearr_path.is_absolute() and config_path is not None:
-                        rearr_path = (Path(config_path).parent / rearr_path).resolve()
-                else:
-                    rearr_path = None
-                profile = apply_noise_overrides(
-                    load_l1_l5_noise_profile(
-                        source_path,
-                        loading_mode=cfg.get("loading_mode", "not_connected"),
-                        reservoir_sites=cfg.get("reservoir_sites"),
-                        rearrangement_mode=cfg.get("rearrangement_mode", "not_connected"),
-                        rearrangement_report=rearr_path,
-                        rearrangement_scenario=cfg.get("rearrangement_scenario"),
-                    ),
-                    noise_overrides,
-                )
+            profile = None if scope == "ideal" else _build_profile()
             payload = run_semiclassical_shor(
                 N=cfg["modulus"],
                 a=cfg["base"],
@@ -1385,27 +1458,7 @@ def execute_shor(
             write(shor_dir / "ideal_distribution.json", payload["distribution"])
             noise_profile = None
         else:
-            source_path = Path(cfg["physics_run"])
-            if not source_path.is_absolute() and config_path is not None:
-                source_path = (Path(config_path).parent / source_path).resolve()
-            rearr_rep = cfg.get("rearrangement_report")
-            if rearr_rep is not None:
-                rearr_path = Path(rearr_rep)
-                if not rearr_path.is_absolute() and config_path is not None:
-                    rearr_path = (Path(config_path).parent / rearr_path).resolve()
-            else:
-                rearr_path = None
-            profile = apply_noise_overrides(
-                load_l1_l5_noise_profile(
-                    source_path,
-                    loading_mode=cfg.get("loading_mode", "not_connected"),
-                    reservoir_sites=cfg.get("reservoir_sites"),
-                    rearrangement_mode=cfg.get("rearrangement_mode", "not_connected"),
-                    rearrangement_report=rearr_path,
-                    rearrangement_scenario=cfg.get("rearrangement_scenario"),
-                ),
-                noise_overrides,
-            )
+            profile = _build_profile()
             payload = run_noisy_shor(
                 N=cfg["modulus"],
                 a=cfg["base"],

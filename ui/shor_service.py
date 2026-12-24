@@ -81,6 +81,38 @@ SHOR_PRESETS = {
         rearrangement_mode="not_connected",
         include_five_logical=False,
     ),
+    "rsa5_21_beauregard_exact": dict(
+        label="N=21 · 13q Beauregard 真实逐门原生 1Q+CZ (20 shots)",
+        modulus=21,
+        base=2,
+        counting_qubits=11,
+        qft_architecture="beauregard_gate_by_gate",
+        noise_scope="ideal",
+        physics_source="ref:ce",
+        shots=20,
+        seed=42,
+        max_multiplier=4,
+        loading_mode="not_connected",
+        reservoir_sites=None,
+        rearrangement_mode="not_connected",
+        include_five_logical=False,
+    ),
+    "rsa5_21_full_l1_l5_native": dict(
+        label="N=21 · 全流程 L1–L5 + 原生 16q 重排 (qft_only)",
+        modulus=21,
+        base=2,
+        counting_qubits=11,
+        qft_architecture="standard_qpe",
+        noise_scope="qft_only",
+        physics_source="ref:ce",
+        shots=600,
+        seed=20261223,
+        max_multiplier=4,
+        loading_mode="bernoulli_from_l2",
+        reservoir_sites=44,
+        rearrangement_mode="native_shor_planner",
+        include_five_logical=True,
+    ),
     "rsa10_1003_sc": dict(
         label="N=1003 · 10+20 半经典 QFT (11q 态矢量)",
         modulus=1003,
@@ -137,14 +169,28 @@ def list_physics_sources(root: Path = ROOT, reference_dir: Path | None = None, r
         if (path / "L4/mapping.json").is_file():
             sources.append(dict(id=f"ref:{name}", label=label, kind="reference", path=path.as_posix()))
 
-    # Include full local L1-L5 70S-CE run if present (contains L1/L2/L3/L4/L5 artifacts)
-    for local_name, label in (
-        ("phase4-70s-ce", "本机完整 L1–L5 · phase4-70s-ce (70S-CE)"),
-        ("shor21-physics-ce", "本机完整 L1–L5 · shor21-physics-ce (70S-CE)"),
-    ):
-        cand = root / "runs" / local_name
+    # Include full local L1-L5 70S-CE & short-range candidate runs if present (with L4 Raman 1Q + L1/ce)
+    local_candidates = [
+        ("phase4-70s-ce", "本机完整 L1–L5（含 L4 Raman 1Q）· phase4-70s-ce"),
+        ("shor21-physics-ce", "本机完整 L1–L5（含 L4 Raman 1Q）· shor21-physics-ce"),
+        ("short-range-70s", "本机短距候选 70S（PR #27）· short-range-70s"),
+    ]
+    runs_root = root / "runs"
+    if runs_root.is_dir():
+        for extra_dir in sorted(runs_root.glob("*short*")):
+            if extra_dir.is_dir() and extra_dir.name not in {n for n, _ in local_candidates}:
+                local_candidates.append((extra_dir.name, f"本机短距候选 70S · {extra_dir.name}"))
+    for local_name, label in local_candidates:
+        cand = runs_root / local_name
         if (cand / "L4/mapping.json").is_file():
-            sources.append(dict(id=f"local:{local_name}", label=label, kind="local_full", path=cand.as_posix()))
+            has_raman = (cand / "L4/raman_thermal.npz").is_file()
+            sources.append(dict(
+                id=f"local:{local_name}",
+                label=label,
+                kind="local_full",
+                has_l4_raman=has_raman,
+                path=cand.as_posix(),
+            ))
 
     if r_dir.is_dir():
         for ready in sorted(r_dir.glob("*/ready"), reverse=True):
@@ -200,11 +246,12 @@ def estimate_payload(payload: dict) -> dict:
             order_diag = true_multiplicative_order(raw_a, raw_n)
 
     arch = payload.get("qft_architecture", "standard_qpe")
-    if arch not in ("standard_qpe", "semiclassical_qft"):
+    if arch not in ("standard_qpe", "semiclassical_qft", "beauregard_gate_by_gate"):
         arch = "standard_qpe"
 
     std_feasible = raw_n <= 63 and (m_count + n_work) <= 20
     sc_feasible = raw_n <= 4095 and 4 <= m_count <= 24
+    bg_feasible = raw_n <= 63 and (2 * n_work + 3) <= 15 and 4 <= m_count <= 16
     alg_qubits = m_count + n_work
     beau_qubits = 2 * n_work + 3
 
@@ -212,7 +259,7 @@ def estimate_payload(payload: dict) -> dict:
     compiled_cz = None
     compiled_1q = None
     iqft_cz = None
-    if std_feasible and base_error is None:
+    if (std_feasible or bg_feasible) and base_error is None:
         gb = compile_shor_gate_budget(raw_n, raw_a, m_count)
         compiled_cz = gb["full_circuit_totals"]["cz_count"]
         compiled_1q = gb["full_circuit_totals"]["single_qubit_count"]
@@ -222,6 +269,10 @@ def estimate_payload(payload: dict) -> dict:
         sim_qubits = alg_qubits if std_feasible else None
         sim_ram_mib = ((1 << alg_qubits) * 16 / (1024**2)) if alg_qubits <= 40 else None
         can_run = std_feasible and base_error is None
+    elif arch == "beauregard_gate_by_gate":
+        sim_qubits = beau_qubits if bg_feasible else None
+        sim_ram_mib = ((1 << beau_qubits) * 16 / (1024**2)) if beau_qubits <= 30 else None
+        can_run = bg_feasible and base_error is None
     else:
         sim_qubits = (n_work + 1) if sc_feasible else None
         sim_ram_mib = ((1 << (n_work + 1)) * 16 / (1024**2)) if n_work <= 30 else None
@@ -281,8 +332,8 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
     modulus = p.get("modulus", 21)
     base = p.get("base", 2)
     arch = p.get("qft_architecture", "standard_qpe")
-    if arch not in ("standard_qpe", "semiclassical_qft"):
-        raise ValueError("qft_architecture 必须为 standard_qpe 或 semiclassical_qft")
+    if arch not in ("standard_qpe", "semiclassical_qft", "beauregard_gate_by_gate"):
+        raise ValueError("qft_architecture 必须为 standard_qpe、semiclassical_qft 或 beauregard_gate_by_gate")
     if not _is_odd_composite(modulus):
         raise ValueError("模数 N 必须为 ≥ 15 的奇合数")
     if type(base) is not int or not (2 <= base < modulus) or math.gcd(base, modulus) != 1:
@@ -295,19 +346,26 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
     if arch == "standard_qpe":
         if modulus > 63 or m_count < 4 or m_count + n_work > 20:
             raise ValueError("标准 QPE 模式要求 N ≤ 63 且 m + n ≤ 20（更大模数请切换半经典 QFT）")
+    elif arch == "beauregard_gate_by_gate":
+        if modulus > 63 or (2 * n_work + 3) > 15 or not (4 <= m_count <= 16):
+            raise ValueError("Beauregard 逐门原生 1Q+CZ 模式要求 N ≤ 63、2n+3 ≤ 15 且 4 ≤ m ≤ 16")
     else:
         if modulus > 4095 or not (4 <= m_count <= 24):
             raise ValueError("半经典 QFT 模式要求 N ≤ 4095 且 4 ≤ m ≤ 24")
 
     noise_scope = p.get("noise_scope", "ideal")
-    if noise_scope not in ("ideal", "qft_only", "beauregard_gate_budget_surrogate"):
+    if noise_scope not in ("ideal", "qft_only", "beauregard_gate_budget_surrogate", "full_compiled_gate_budget"):
         raise ValueError("无效的噪声模式")
 
-    shots = p.get("shots", 1000)
+    shots = p.get("shots", 20 if arch == "beauregard_gate_by_gate" else 1000)
     seed = p.get("seed", 20261223)
     max_mult = p.get("max_multiplier", 4)
-    if type(shots) is not int or not (50 <= shots <= 20000):
-        raise ValueError("shots 需在 50 至 20,000 之间")
+    if arch == "beauregard_gate_by_gate":
+        if type(shots) is not int or not (5 <= shots <= 200):
+            raise ValueError("Beauregard 逐门原生模式每次执行数万物理门，shots 需在 5 至 200 之间")
+    else:
+        if type(shots) is not int or not (50 <= shots <= 20000):
+            raise ValueError("shots 需在 50 至 20,000 之间")
     if type(seed) is not int or not (0 <= seed <= 2147483647):
         raise ValueError("seed 需为 0 至 2,147,483,647 的整数")
     if type(max_mult) is not int or not (1 <= max_mult <= 16):
@@ -330,7 +388,7 @@ def check_shor(p: dict, root: Path = ROOT, reference_dir: Path | None = None, ru
         reservoir_sites = None
 
     rearr_mode = p.get("rearrangement_mode", "not_connected")
-    if rearr_mode not in ("not_connected", "d100_p50_extrapolation"):
+    if rearr_mode not in ("not_connected", "d100_p50_extrapolation", "rb5000_extrapolation", "native_shor_planner"):
         raise ValueError("无效的 rearrangement_mode")
 
     include_five_logical = p.get("include_five_logical", False)
@@ -415,7 +473,11 @@ def _run_worker(work_dir: Path) -> None:
         run_noisy_shor,
     )
     from neutral_atom.layers.l5_circuit.shor.semiclassical import run_semiclassical_shor
-    from neutral_atom.qec import compare_multi_patch_memory
+    from neutral_atom.qec import (
+        compare_multi_patch_memory,
+        five_logical_transversal_clifford,
+        verify_qec_gain_acceptance,
+    )
     from neutral_atom.qec_mapping import build_extended_noise
 
     spec = read(work_dir / "job_spec.json")
@@ -423,9 +485,22 @@ def _run_worker(work_dir: Path) -> None:
     physics_dir = Path(spec["physics_path"]) if spec.get("physics_path") else None
     out_dir = work_dir / "output"
 
-    rearr_mode = "external_batch_report" if p["rearrangement_mode"] == "d100_p50_extrapolation" else "not_connected"
-    rearr_report = str((ROOT / "results/d100_pr22/500us/report.json").resolve()) if rearr_mode == "external_batch_report" else None
-    rearr_scenario = "p50" if rearr_mode == "external_batch_report" else None
+    if p["rearrangement_mode"] == "d100_p50_extrapolation":
+        rearr_mode = "external_batch_report"
+        rearr_report = str((ROOT / "results/d100_pr22/500us/report.json").resolve())
+        rearr_scenario = "p50"
+    elif p["rearrangement_mode"] == "rb5000_extrapolation":
+        rearr_mode = "external_batch_report"
+        rearr_report = str((ROOT / "results/rb5000/summary.json").resolve())
+        rearr_scenario = None
+    elif p["rearrangement_mode"] == "native_shor_planner":
+        rearr_mode = "native_shor_planner"
+        rearr_report = None
+        rearr_scenario = None
+    else:
+        rearr_mode = "not_connected"
+        rearr_report = None
+        rearr_scenario = None
 
     shor_cfg = dict(
         schema="neutral_atom/shor-config-v1",
@@ -443,6 +518,7 @@ def _run_worker(work_dir: Path) -> None:
         rearrangement_mode=rearr_mode,
         rearrangement_report=rearr_report,
         rearrangement_scenario=rearr_scenario,
+        rearrangement_trials=60 if rearr_mode == "native_shor_planner" else None,
         decimal_resource_modulus=10403,
     )
     cfg_path = work_dir / "shor_config.json"
@@ -459,6 +535,12 @@ def _run_worker(work_dir: Path) -> None:
 
     # Optional independent 5-patch d=3 logical storage verification (explicitly decoupled from Shor)
     if p["include_five_logical"] and physics_dir is not None:
+        from neutral_atom.layers.l5_circuit.shor.qec_bridge import (
+            compare_qec_memory_candidates,
+            estimate_ft_shor_bridge,
+            simulate_logical_extrapolated_shor,
+        )
+
         mapping = read(physics_dir / "L4/mapping.json")
         comp_path = physics_dir / "L5/comparison.json"
         comp_ref = read(comp_path) if comp_path.is_file() else read(physics_dir / "report.json").get("comparison", {})
@@ -503,6 +585,86 @@ def _run_worker(work_dir: Path) -> None:
             extended_noise=ext_noise,
             n_patches=5,
         )
+        res_est_out = read(out_dir / "resource_estimate.json") if (out_dir / "resource_estimate.json").is_file() else {}
+        gb_for_bridge = res_est_out.get("rsa5_compiled") or {}
+        mean_d3_ext = 0.5 * (
+            float(ext_rep["bases"]["x"]["mean_single_patch_encoded_rate"])
+            + float(ext_rep["bases"]["z"]["mean_single_patch_encoded_rate"])
+        )
+        p_cz_tot = float(
+            sum(mapping["cz_conditional_pauli_probabilities"].values())
+            - mapping["cz_conditional_pauli_probabilities"]["II"]
+        ) + float(mapping["leakage_probability_excluded"])
+        ft_bridge = estimate_ft_shor_bridge(
+            gb_for_bridge,
+            observed_d3_logical_error_per_cycle=mean_d3_ext,
+            observed_physical_2q_error=min(1.0, p_cz_tot),
+        )
+        cand_map: dict[str, Path] = {}
+        for cname, cpath in (
+            ("70S-CE", ROOT / "results/week2/d_handoff/ce"),
+            ("70S-Cold-5uK", ROOT / "results/week2/d_handoff/ce_cold"),
+        ):
+            if (cpath / "L4/mapping.json").is_file():
+                cand_map[cname] = cpath
+        if physics_dir not in cand_map.values():
+            cand_map["selected_source"] = physics_dir
+        cand_cmp = compare_qec_memory_candidates(
+            cand_map,
+            gate_budget=gb_for_bridge,
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"],
+            n_patches=5,
+            work_dir=mem_dir / "candidates",
+        )
+        # Track A: 5-point QEC gain acceptance check on selected source (honest d=3 vs d=5 vs bare)
+        qec_accept = verify_qec_gain_acceptance(
+            distances=(3, 5),
+            rounds=max(3, rounds),
+            round_time_s=round_time_s,
+            idle_flip_rate_hz=idle_rate,
+            pauli2=ext_noise["cx_pauli_channel_2"],
+            p_1q=float(ext_noise["single_qubit_y_error"]),
+            p_ro=float(ext_noise["readout_flip_probability"]),
+            loss_handling="depolarize_bound",
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"] + 50,
+            label=f"selected_source:{physics_dir.name}",
+            calibrated_hardware=False,
+        )
+        # Track B: 5-logical (85 physical qubits) cross-patch transversal Clifford (current vs 0.15% target)
+        tx_cur = five_logical_transversal_clifford(
+            rounds=3,
+            round_time_s=round_time_s,
+            idle_flip_rate_hz=idle_rate,
+            pauli2=ext_noise["cx_pauli_channel_2"],
+            p_1q=float(ext_noise["single_qubit_y_error"]),
+            p_ro=float(ext_noise["readout_flip_probability"]),
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"] + 60,
+            label=f"current:{physics_dir.name}",
+        )
+        tx_tgt = five_logical_transversal_clifford(
+            rounds=3,
+            round_time_s=200e-6,
+            idle_flip_rate_hz=25.0,
+            p_2q=0.001,
+            p_1q=0.0002,
+            p_ro=0.001,
+            shots=min(p["qec_shots"], 2000),
+            seed=p["seed"] + 70,
+            label="model_conditional_target_0.1pct_2Q",
+        )
+        # Track C: Logical-level Shor QEC extrapolation (bare d=1 vs d=3,5,7,9 at 0.1% physical 2Q error)
+        logical_shor_ext = simulate_logical_extrapolated_shor(
+            N=p["modulus"] if p["modulus"] <= 63 else 21,
+            a=p["base"] if p["modulus"] <= 63 else 2,
+            m=p["counting_qubits"] if p["modulus"] <= 63 else 11,
+            physical_2q_error=1e-3,
+            distances=(1, 3, 5, 7, 9),
+            shots_per_distance=120,
+            seed=p["seed"] + 80,
+        )
         write(
             mem_dir / "summary.json",
             dict(
@@ -517,6 +679,11 @@ def _run_worker(work_dir: Path) -> None:
                 fits_within_100_atom_target=True,
                 conditional_pauli=cond_rep,
                 extended_leakage_bound=ext_rep,
+                ft_bridge=ft_bridge,
+                candidate_comparison=cand_cmp,
+                qec_acceptance=qec_accept,
+                transversal_clifford=dict(current=tx_cur, model_conditional_target=tx_tgt),
+                logical_shor_extrapolation=logical_shor_ext,
             ),
         )
 
@@ -659,7 +826,12 @@ def simulate_shor(
 
 def _compact_spectrum(shor_dir: Path) -> dict:
     """Build a compact UI-friendly spectrum payload (<= 512 bins + exact top peaks)."""
-    for fname in ("noisy_distribution.json", "ideal_distribution.json", "semiclassical_distribution.json"):
+    for fname in (
+        "beauregard_distribution.json",
+        "noisy_distribution.json",
+        "ideal_distribution.json",
+        "semiclassical_distribution.json",
+    ):
         path = shor_dir / fname
         if not path.is_file():
             continue
@@ -703,6 +875,475 @@ def _compact_spectrum(shor_dir: Path) -> dict:
     return dict(source_file=None, Q=0, readable_shots=0, bins_ideal=None, bins_obs=None, top_peaks=[])
 
 
+SHOR_REPLAY_DISCLAIMER = (
+    "整机为 Blender 53S 参考装置示意；门区 3D/2D 为阶段级架构回放"
+    "（非 28,351 门逐门动画，亦非经物理标定的多原子光学硬件设计；"
+    "validation: physical_validation_pending；非纠错执行）。"
+)
+
+
+def _select_representative_shot(sample_attempts: list[dict] | None) -> dict | None:
+    """Pick an honest representative shot: first factor recovery if any, else first observed/failed attempt."""
+    if not sample_attempts:
+        return None
+    chosen = None
+    for row in sample_attempts:
+        if row.get("terminal_status") == "factor_recovered":
+            chosen = row
+            break
+    if chosen is None:
+        for row in sample_attempts:
+            if row.get("measured_bits"):
+                chosen = row
+                break
+    if chosen is None:
+        chosen = sample_attempts[0]
+
+    bits = str(chosen.get("measured_bits") or "").strip()
+    raw_y = chosen.get("measured_y")
+    raw_r = chosen.get("convergent_r")
+    ext_f = str(chosen.get("extended_factors") or "").strip()
+    dir_f = str(chosen.get("direct_factors") or "").strip()
+    status = str(chosen.get("terminal_status") or "unknown")
+    return dict(
+        attempt=int(chosen["attempt"]) if str(chosen.get("attempt", "")).isdigit() else 0,
+        terminal_status=status,
+        readable=bool(bits),
+        recovered=(status == "factor_recovered"),
+        measured_bits=bits,
+        measured_y=int(raw_y) if str(raw_y or "").isdigit() else None,
+        convergent_r=int(raw_r) if str(raw_r or "").isdigit() else None,
+        direct_factors=dir_f or None,
+        extended_factors=ext_f or None,
+    )
+
+
+def build_shor_replay(
+    shor_data: dict,
+    res_est: dict | None = None,
+    sample_attempts: list[dict] | None = None,
+    *,
+    is_preview: bool = False,
+) -> dict:
+    """Build a stage-level 3D/2D schematic replay timeline for AtomLab Shor workspace."""
+    modulus = int(shor_data["modulus"])
+    base = int(shor_data["base"])
+    n_work = int(shor_data.get("work_qubits") or modulus.bit_length())
+    m_count = int(shor_data.get("counting_qubits") or (2 * n_work))
+    arch = str(shor_data.get("qft_architecture") or "standard_qpe")
+    Q = 1 << m_count
+    is_semi = arch in ("semiclassical_qft", "beauregard_gate_by_gate")
+    is_beauregard = arch == "beauregard_gate_by_gate"
+
+    # Schematic register coordinates in micrometres (centered around origin).
+    ctrl_pitch = 4.2 if m_count <= 12 else max(3.0, 48.0 / max(1, m_count - 1))
+    work_pitch = 4.6 if n_work <= 8 else max(3.2, 40.0 / max(1, n_work - 1))
+    y_ctrl_start, y_ctrl_gate = 14.5, 4.8
+    y_work_start, y_work_gate = -14.5, -4.8
+
+    sites: list[dict] = []
+    control_ids: list[str] = []
+    work_ids: list[str] = []
+    batch_moves: list[dict] = []
+
+    if is_beauregard:
+        cid = "c_reuse"
+        control_ids.append(cid)
+        sites.append(dict(
+            atom_id=cid, label="c*", role="reuse_ctrl", register="control", qubit_index=0,
+            x_um=0.0, y_um=y_ctrl_start, target_x_um=0.0, target_y_um=5.8,
+        ))
+        batch_moves.append(dict(atom_id=cid, start_xyz_m=[0.0, y_ctrl_start * 1e-6, 0.0], end_xyz_m=[0.0, 5.8e-6, 0.0]))
+        # Work (n) + Fourier accumulator b (n+1) + carry ancilla (1) = 2n+2 lower-register atoms
+        n_lower = 2 * n_work + 2
+        low_pitch = 3.8 if n_lower <= 12 else max(2.8, 46.0 / max(1, n_lower - 1))
+        x0_low = -0.5 * (n_lower - 1) * low_pitch
+        for j in range(n_lower):
+            if j < n_work:
+                aid, lbl, role = f"w{j}", f"w{j}", "work"
+            elif j < 2 * n_work + 1:
+                bi = j - n_work
+                aid, lbl, role = f"b{bi}", f"b{bi}", "control"
+            else:
+                aid, lbl, role = "anc", "anc", "reuse_ctrl"
+            wx = round(x0_low + j * low_pitch, 4)
+            work_ids.append(aid)
+            sites.append(dict(
+                atom_id=aid, label=lbl, role=role, register="work", qubit_index=j,
+                x_um=wx, y_um=y_work_start, target_x_um=wx, target_y_um=-4.8,
+            ))
+            batch_moves.append(dict(atom_id=aid, start_xyz_m=[wx * 1e-6, y_work_start * 1e-6, 0.0], end_xyz_m=[wx * 1e-6, -4.8e-6, 0.0]))
+    elif is_semi:
+        cid = "c_reuse"
+        control_ids.append(cid)
+        sites.append(
+            dict(
+                atom_id=cid,
+                label="c*",
+                role="reuse_ctrl",
+                register="control",
+                qubit_index=0,
+                x_um=0.0,
+                y_um=y_ctrl_start,
+                target_x_um=0.0,
+                target_y_um=y_ctrl_gate,
+            )
+        )
+        batch_moves.append(
+            dict(
+                atom_id=cid,
+                start_xyz_m=[0.0, y_ctrl_start * 1e-6, 0.0],
+                end_xyz_m=[0.0, y_ctrl_gate * 1e-6, 0.0],
+            )
+        )
+    else:
+        x0_ctrl = -0.5 * (m_count - 1) * ctrl_pitch
+        for k in range(m_count):
+            cid = f"c{k}"
+            cx = round(x0_ctrl + k * ctrl_pitch, 4)
+            control_ids.append(cid)
+            sites.append(
+                dict(
+                    atom_id=cid,
+                    label=cid,
+                    role="control",
+                    register="control",
+                    qubit_index=k,
+                    x_um=cx,
+                    y_um=y_ctrl_start,
+                    target_x_um=cx,
+                    target_y_um=y_ctrl_gate,
+                )
+            )
+            batch_moves.append(
+                dict(
+                    atom_id=cid,
+                    start_xyz_m=[cx * 1e-6, y_ctrl_start * 1e-6, 0.0],
+                    end_xyz_m=[cx * 1e-6, y_ctrl_gate * 1e-6, 0.0],
+                )
+            )
+
+    if not is_beauregard:
+        x0_work = -0.5 * (n_work - 1) * work_pitch
+        for j in range(n_work):
+            wid = f"w{j}"
+            wx = round(x0_work + j * work_pitch, 4)
+            work_ids.append(wid)
+            sites.append(
+                dict(
+                    atom_id=wid,
+                    label=wid,
+                    role="work",
+                    register="work",
+                    qubit_index=j,
+                    x_um=wx,
+                    y_um=y_work_start,
+                    target_x_um=wx,
+                    target_y_um=y_work_gate,
+                )
+            )
+            batch_moves.append(
+                dict(
+                    atom_id=wid,
+                    start_xyz_m=[wx * 1e-6, y_work_start * 1e-6, 0.0],
+                    end_xyz_m=[wx * 1e-6, y_work_gate * 1e-6, 0.0],
+                )
+            )
+
+    all_ids = control_ids + work_ids
+    compiled_stages: dict[int, dict] = {}
+    iqft_native_cz = None
+    total_compiled_cz = None
+    if isinstance(res_est, dict):
+        rsa_c = res_est.get("rsa5_compiled")
+        if isinstance(rsa_c, dict) and rsa_c.get("counting_qubits") == m_count and rsa_c.get("modulus") == modulus:
+            for st in rsa_c.get("stages") or []:
+                compiled_stages[int(st["stage_index"])] = st
+            iqft_native_cz = rsa_c.get("iqft_totals", {}).get("cz_count")
+            total_compiled_cz = rsa_c.get("full_circuit_totals", {}).get("cz_count")
+
+    audit_stages = (shor_data.get("order_and_bit_order_audit") or {}).get("stage_multipliers") or []
+    rep_shot = None if is_preview else _select_representative_shot(sample_attempts)
+    bits_str = rep_shot["measured_bits"] if (rep_shot and rep_shot["readable"] and len(rep_shot["measured_bits"]) == m_count) else ""
+
+    events: list[dict] = []
+    t_s = 0.0
+
+    def push(
+        event_id: str,
+        kind: str,
+        title: str,
+        detail: str,
+        atom_ids: list[str],
+        duration_s: float,
+        *,
+        links: list[list[str]] | None = None,
+        moves: list[dict] | None = None,
+        measured_map: dict[str, int] | None = None,
+        stage_meta: dict | None = None,
+    ) -> None:
+        nonlocal t_s
+        ev = dict(
+            event_id=event_id,
+            kind=kind,
+            title=title,
+            detail=detail,
+            atom_ids=atom_ids,
+            start_s=round(t_s, 9),
+            duration_s=duration_s,
+            links=links or [],
+        )
+        if moves is not None:
+            ev["moves"] = moves
+        if measured_map is not None:
+            ev["measured_map"] = measured_map
+        if stage_meta is not None:
+            ev["stage_meta"] = stage_meta
+        events.append(ev)
+        t_s += duration_s
+
+    # 1. Load & register arrangement
+    arch_desc = (
+        f"1 复用控制 + {n_work} 工作 + {n_work + 1} 累加 + 1 辅助（Beauregard {2 * n_work + 3}q 原生 1Q+CZ）"
+        if is_beauregard
+        else (f"1 复用控制 + {n_work} 工作（半经典 QFT）" if is_semi else f"{m_count} 控制 + {n_work} 工作（标准 QPE）")
+    )
+    push(
+        "shor-load",
+        "load",
+        "MOT 装载与阵列初态",
+        f"装载 {len(all_ids)} 个示意原子（{arch_desc}），待搬运至门区。",
+        all_ids,
+        100e-3,
+        stage_meta=dict(phase="load", rendered_atoms=len(all_ids)),
+    )
+    push(
+        "shor-move",
+        "move",
+        "光镊排布至控制/工作寄存器",
+        f"将 {len(control_ids)} 个控制位与 {len(work_ids)} 个工作位平滑移入双行门区（示意布局）。",
+        all_ids,
+        205e-6,
+        moves=batch_moves,
+        stage_meta=dict(phase="move"),
+    )
+    init_work_target = f"w{n_work - 1}" if f"w{n_work - 1}" in work_ids else work_ids[-1]
+    push(
+        "shor-init-x",
+        "x",
+        f"工作寄存器置 |1⟩（X 作用于 {init_work_target}）",
+        f"准备初始本征叠加输入态 |0…01⟩（N={modulus}, a={base}）。",
+        [init_work_target],
+        1.0e-6,
+        stage_meta=dict(phase="init_work"),
+    )
+    if not is_semi:
+        push(
+            "shor-h-ctrl",
+            "h",
+            f"控制寄存器全局叠加 H^⊗{m_count}",
+            f"将全部 {m_count} 个控制原子置为均匀叠加态，准备受控模乘。",
+            control_ids,
+            1.0e-6,
+            stage_meta=dict(phase="hadamard"),
+        )
+
+    # 2. m controlled modular multiplication stages
+    for k in range(m_count):
+        bit_weight = m_count - 1 - k
+        if k < len(audit_stages):
+            exponent = int(audit_stages[k].get("exponent", 1 << bit_weight))
+            mult = int(audit_stages[k].get("multiplier_mod_N", pow(base, exponent, modulus)))
+        else:
+            exponent = 1 << bit_weight
+            mult = pow(base, exponent, modulus)
+        c_stage = compiled_stages.get(k)
+        st_cz = int(c_stage["cz_count"]) if c_stage else None
+        st_1q = int(c_stage["single_qubit_count"]) if c_stage else None
+        active_ctrl = control_ids[0] if is_semi else control_ids[k]
+        links = [[active_ctrl, wid] for wid in work_ids]
+        cz_note = f" · Beauregard 编译本阶段 {st_cz:,} CZ / {st_1q:,} 1Q" if st_cz is not None else ""
+        if is_semi:
+            round_bit = int(bits_str[k]) if bits_str else None
+            bits_so_far = bits_str[: k + 1] if bits_str else ""
+            bit_note = f" → 中间测量 b{k}={round_bit}（累计 {bits_so_far}）" if round_bit is not None else " → 相位前馈 + 中间测量与重置"
+            detail = f"第 {k + 1}/{m_count} 轮半经典迭代：H → 受控 ×{mult} (mod {modulus}) → Rz(φ_{k}) → H{bit_note}{cz_note}"
+            meas_map = {active_ctrl: round_bit} if round_bit is not None else None
+        else:
+            bits_so_far = ""
+            round_bit = None
+            detail = f"控制位 {active_ctrl}（位权 2^{bit_weight}）驱动受控模乘 U_{{a^(2^{bit_weight})}} = ×{mult} (mod {modulus}){cz_note}"
+            meas_map = None
+        dur_s = (st_cz * 302.4e-9) if st_cz else 20e-6
+        push(
+            f"shor-modmul-{k}",
+            "modmul",
+            f"受控模乘 {k + 1}/{m_count} · ×{mult} mod {modulus}",
+            detail,
+            [active_ctrl, *work_ids],
+            round(max(dur_s, 1e-6), 9),
+            links=links,
+            measured_map=meas_map,
+            stage_meta=dict(
+                phase="modmul",
+                stage_index=k,
+                bit_weight=bit_weight,
+                exponent=exponent,
+                multiplier_mod_N=mult,
+                compiled_cz=st_cz,
+                compiled_1q=st_1q,
+                round_bit=round_bit,
+                bits_so_far=bits_so_far,
+            ),
+        )
+
+    # 3. Inverse QFT (standard QPE only; semi-classical folds iQFT into per-round feed-forward)
+    if not is_semi:
+        for j in range(m_count):
+            target = control_ids[j]
+            prev_ctrls = control_ids[:j]
+            links = [[target, p] for p in prev_ctrls]
+            pair_note = f"{len(prev_ctrls)} 组受控相位 + H" if prev_ctrls else "首比特 H 门"
+            iqft_total_note = f"（全逆 QFT 原生 {iqft_native_cz} CZ）" if iqft_native_cz is not None else ""
+            push(
+                f"shor-iqft-{j}",
+                "iqft",
+                f"逆 QFT 层 {j + 1}/{m_count} · {target}",
+                f"对控制位 {target} 执行 {pair_note}{iqft_total_note}，将周期相位映射为频率峰值。",
+                [target, *prev_ctrls],
+                round((2 * len(prev_ctrls) * 302.4e-9) + 1e-6, 9),
+                links=links,
+                stage_meta=dict(
+                    phase="iqft",
+                    layer_index=j,
+                    controlled_phase_pairs=len(prev_ctrls),
+                    iqft_native_cz=iqft_native_cz,
+                ),
+            )
+
+    # 4. Fluorescence readout
+    readout_map: dict[str, int] | None = None
+    if is_preview:
+        ro_title = "荧光读出（预览示意）"
+        ro_detail = "预设预览尚未执行抽样；点击「运行 Shor 仿真」后将载入真实代表性抽样的亮/暗荧光态。"
+    elif rep_shot is None:
+        ro_title = "荧光读出（无抽样记录）"
+        ro_detail = "当前结果未包含逐次抽样 CSV。"
+    elif rep_shot["readable"] and bits_str:
+        if is_semi:
+            readout_map = {control_ids[0]: int(bits_str[-1])}
+        else:
+            readout_map = {control_ids[k]: int(bits_str[k]) for k in range(m_count)}
+        ro_title = f"荧光读出 · y = {rep_shot['measured_y']} ({bits_str})"
+        ro_detail = (
+            f"样本 #{rep_shot['attempt']} 读出控制位串 {bits_str}（y={rep_shot['measured_y']} / Q={Q}）；"
+            "亮色原子表示态 |1⟩，暗色原子表示态 |0⟩。"
+        )
+    else:
+        readout_map = {cid: -1 for cid in control_ids}
+        ro_title = f"荧光读出未完成 · {rep_shot['terminal_status']}"
+        ro_detail = (
+            f"本次运行无因子恢复样本；代表性尝试 #{rep_shot['attempt']} 在读出前终止于 "
+            f"{rep_shot['terminal_status']}（诚实反映当前噪声条件，不伪造成功样本）。"
+        )
+
+    push(
+        "shor-readout",
+        "readout",
+        ro_title,
+        ro_detail,
+        control_ids,
+        150e-6,
+        measured_map=readout_map,
+        stage_meta=dict(phase="readout", measured_bits=bits_str, Q=Q),
+    )
+
+    # 5. Classical continued-fraction post-processing
+    if is_preview:
+        pp_title = "经典连分数后处理（预览）"
+        pp_detail = f"运行后将对测得的 y/{Q} 执行连分数展开与 gcd(a^(r/2) ± 1, {modulus}) 因子提取。"
+    elif rep_shot and rep_shot["recovered"]:
+        fac = rep_shot["extended_factors"] or rep_shot["direct_factors"] or "已恢复"
+        pp_title = f"连分数分解成功 · {modulus} = {fac}"
+        pp_detail = (
+            f"样本 #{rep_shot['attempt']}：y/Q = {rep_shot['measured_y']}/{Q} → 渐近分母 r₀={rep_shot['convergent_r']} "
+            f"→ 非平凡因子 ({fac})。"
+        )
+    elif rep_shot and rep_shot["readable"]:
+        pp_title = f"连分数未分解 · {rep_shot['terminal_status']}"
+        pp_detail = (
+            f"样本 #{rep_shot['attempt']}：y={rep_shot['measured_y']}，渐近分母 r₀={rep_shot['convergent_r']}，"
+            f"终态 {rep_shot['terminal_status']}。"
+        )
+    else:
+        pp_title = "无可读样本进入后处理"
+        pp_detail = "本次重噪声运行所有抽样均在读出前损失或泄漏，0 次进入连分数分解。"
+
+    push(
+        "shor-postprocess",
+        "postprocess",
+        pp_title,
+        pp_detail,
+        control_ids,
+        10e-6,
+        measured_map=readout_map,
+        stage_meta=dict(phase="postprocess", representative_shot=rep_shot),
+    )
+
+    return dict(
+        schema="neutral_atom/shor-stage-replay-v1",
+        shor_layout=True,
+        is_preview=is_preview,
+        validation="physical_validation_pending",
+        shor_is_error_corrected=False,
+        modulus=modulus,
+        base=base,
+        work_qubits=n_work,
+        counting_qubits=m_count,
+        qft_architecture=arch,
+        Q=Q,
+        rendered_atoms=len(all_ids),
+        total_compiled_cz=total_compiled_cz,
+        iqft_native_cz=iqft_native_cz,
+        schematic_disclaimer=SHOR_REPLAY_DISCLAIMER,
+        representative_shot=rep_shot,
+        sites=sites,
+        events=events,
+    )
+
+
+def preview_shor_replay(payload: dict) -> dict:
+    """Fast schematic replay preview for the currently configured Shor preset/form."""
+    from neutral_atom.layers.l5_circuit.shor.arithmetic import compile_shor_gate_budget
+
+    est = estimate_payload(payload)
+    if not est.get("valid") or not est.get("work_qubits"):
+        raise ValueError(est.get("error") or "无法为无效输入生成 Shor 回放预览")
+    modulus = int(est["modulus"])
+    base = int(est["base"])
+    n_work = int(est["work_qubits"])
+    m_count = int(est["counting_qubits"])
+    arch = str(est["qft_architecture"])
+    if arch == "standard_qpe" and m_count > 20:
+        raise ValueError("标准 QPE 预览控制位数过多，请切换半经典 QFT 或减小控制位数 m")
+    if arch == "beauregard_gate_by_gate" and (modulus > 63 or m_count > 16):
+        raise ValueError("Beauregard 逐门原生预览支持 N ≤ 63 且 4 ≤ m ≤ 16")
+    if arch == "semiclassical_qft" and m_count > 24:
+        raise ValueError("半经典 QFT 预览支持 4 ≤ m ≤ 24")
+
+    res_est: dict = {}
+    if est.get("standard_qpe_feasible") or (arch == "beauregard_gate_by_gate" and modulus <= 63):
+        res_est["rsa5_compiled"] = compile_shor_gate_budget(modulus, base, m_count)
+    shor_stub = dict(
+        modulus=modulus,
+        base=base,
+        work_qubits=n_work,
+        counting_qubits=m_count,
+        qft_architecture=arch,
+    )
+    return build_shor_replay(shor_stub, res_est, None, is_preview=True)
+
+
 def load_shor_result(work_dir: Path) -> dict:
     """Load persisted Shor run outputs into a compact JSON response for AtomLab UI."""
     work_dir = Path(work_dir)
@@ -728,6 +1369,7 @@ def load_shor_result(work_dir: Path) -> dict:
     five_mem = json.loads(five_mem_path.read_text(encoding="utf-8")) if five_mem_path.is_file() else None
     scan_path = out_dir / "shor_scan.json"
     scan = json.loads(scan_path.read_text(encoding="utf-8")) if scan_path.is_file() else None
+    replay = build_shor_replay(report["shor"], res_est, sample_attempts, is_preview=False)
 
     return dict(
         key=work_dir.name,
@@ -741,6 +1383,7 @@ def load_shor_result(work_dir: Path) -> dict:
         sample_attempts=sample_attempts,
         five_logical_memory=five_mem,
         scan=scan,
+        replay=replay,
         has_csv=attempts_path.is_file(),
     )
 

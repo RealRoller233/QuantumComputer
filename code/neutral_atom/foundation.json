@@ -1679,7 +1679,7 @@
         "modulus": {"type": "integer", "minimum": 15, "maximum": 4095},
         "base": {"type": "integer", "minimum": 2},
         "counting_qubits": {"type": "integer", "minimum": 4, "maximum": 24},
-        "qft_architecture": {"enum": ["standard_qpe", "semiclassical_qft"]},
+        "qft_architecture": {"enum": ["standard_qpe", "semiclassical_qft", "beauregard_gate_by_gate"]},
         "shots": {"type": "integer", "minimum": 1, "maximum": 100000},
         "seed": {"type": "integer", "minimum": 0, "maximum": 9223372036854775806},
         "max_multiplier": {"type": "integer", "minimum": 1, "maximum": 16},
@@ -1694,9 +1694,10 @@
         "physics_run": {"type": ["string", "null"]},
         "loading_mode": {"enum": ["not_connected", "bernoulli_from_l2"]},
         "reservoir_sites": {"type": ["integer", "null"], "minimum": 1},
-        "rearrangement_mode": {"enum": ["not_connected", "external_batch_report"]},
+        "rearrangement_mode": {"enum": ["not_connected", "external_batch_report", "native_shor_planner"]},
         "rearrangement_report": {"type": ["string", "null"]},
         "rearrangement_scenario": {"type": ["string", "null"]},
+        "rearrangement_trials": {"type": ["integer", "null"], "minimum": 10, "maximum": 2000},
         "decimal_resource_modulus": {"type": "integer", "minimum": 10000}
       }
     }

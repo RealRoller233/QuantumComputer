@@ -79,7 +79,9 @@ function buildBench(model,shapes){
 }
 function illuminate(bench,e,overview){
   const active={load:/mot|push|repump/i,move:/slm|aod/i,cz:/420|1013/,
-    readout:/imaging|collection/i,hold:/slm/i,h:/global_raman/}
+    modmul:/420|1013/,iqft:/420|1013|global_raman/,
+    readout:/imaging|collection/i,postprocess:/imaging|collection/i,
+    hold:/slm/i,h:/global_raman/,x:/global_raman/}
   for(const {part,name} of bench.lights){
     part.visible=overview||!!active[e.kind]?.test(name)||
       (e.kind==='h'&&name===(/^h-/.test(e.event_id)?e.event_id:'h-1'))
@@ -178,10 +180,139 @@ function makeGate(data,events,atomShape,texture){
   }
   return {group,update}
 }
+function makeShorGate(data,events,atomShape,texture){
+  const group=new T.Group(),atoms=new Map(),moveMap=new Map(),paths=[]
+  const size=.82
+  const xyz=([x,y,z])=>V(x*1e6,z*1e6,-y*1e6)
+  const maxAbsX=Math.max(14,...data.sites.map(s=>Math.max(Math.abs(s.x_um),Math.abs(s.target_x_um??s.x_um))))
+  const gridSize=Math.ceil((maxAbsX*2+26)/10)*10
+  const grid=new T.GridHelper(gridSize,Math.max(20,Math.round(gridSize/2)),0x3c618b,0x203b5f)
+  grid.position.y=-.6*size
+  grid.material.transparent=true;grid.material.opacity=.58
+  group.add(grid)
+
+  const roleColor={work:0x49dee0,control:0xffbd64,reuse_ctrl:0xbba1ff}
+  const roleGlow={work:0x26edff,control:0xffbe55,reuse_ctrl:0xc2a3ff}
+  const moveIdx=events.findIndex(e=>e.kind==='move'&&e.moves?.length)
+
+  for(const s of data.sites){
+    const startPos=xyz([s.x_um*1e-6,s.y_um*1e-6,0])
+    const endPos=xyz([(s.target_x_um??s.x_um)*1e-6,(s.target_y_um??s.y_um)*1e-6,0])
+    ring(group,startPos,1.02,0x456386,.7)
+    ring(group,endPos,1.16,roleColor[s.role]||0x49dee0,.95)
+    if(startPos.distanceTo(endPos)>.05){
+      const path=new T.Line(new T.BufferGeometry().setFromPoints([startPos,endPos]),
+        new T.LineDashedMaterial({color:roleColor[s.role]||0x79a7d6,transparent:true,opacity:.4,dashSize:.45,gapSize:.35}))
+      path.computeLineDistances();group.add(path)
+      paths.push(path)
+    }
+    moveMap.set(s.atom_id,{a:startPos,b:endPos,role:s.role})
+    const node=new T.Group()
+    node.position.copy(startPos)
+    const core=add(node,atomShape,simple(0xd9fff9))
+    core.scale.setScalar(size*3.6)
+    const glow=new T.Sprite(new T.SpriteMaterial({map:texture,color:roleGlow[s.role]||0x21f5f5,transparent:true,
+      blending:T.AdditiveBlending,depthWrite:false}))
+    glow.scale.setScalar(size*5.0);node.add(glow)
+    const target=ring(node,V(0,0,0),size*1.55,roleColor[s.role]||0xffbd64)
+    const beam=segment(node,V(0,0,0),V(0,size*8.5,0),.2*size,simple(0xffb057,.65))
+    const envelope=segment(node,V(0,0,0),V(0,size*8.5,0),.76*size,simple(0xffc16b,.12))
+    atoms.set(s.atom_id,{node,core,target,glow,beam,envelope,role:s.role})
+    group.add(node)
+  }
+
+  const maxLinks=Math.max(1,...events.map(e=>(e.links||[]).length))
+  const bridges=[]
+  for(let k=0;k<maxLinks;k++){
+    const b=add(group,new T.CylinderGeometry(.11*size,.11*size,1,16),simple(0xe5adff,.88))
+    b.visible=false
+    bridges.push(b)
+  }
+  const colors={move:0x51e1fe,h:0xffb253,x:0xf182ff,cz:0xbba1ff,modmul:0xc996ff,iqft:0x66e3ff,readout:0xff729a,postprocess:0x5be6b4}
+
+  function update(i,u){
+    const e=events[i],pulse=Math.sin(Math.PI*u)
+    const smooth=u*u*u*(10-15*u+6*u*u)
+    for(const path of paths){
+      path.material.opacity=moveIdx>=0?(i===moveIdx?.92:i<moveIdx?.42:.14):.14
+    }
+    for(const [id,m] of moveMap){
+      const node=atoms.get(id).node
+      if(moveIdx<0||i>moveIdx)node.position.copy(m.b)
+      else if(i<moveIdx)node.position.copy(m.a)
+      else node.position.lerpVectors(m.a,m.b,smooth)
+    }
+    const meas=e.measured_map||null
+    for(const [id,obj] of atoms){
+      const inEvent=e.atom_ids.includes(id)
+      const active=inEvent&&!!colors[e.kind]
+      const mVal=meas&&Object.prototype.hasOwnProperty.call(meas,id)?meas[id]:null
+      if(mVal!==null){
+        if(mVal===1){
+          obj.core.material.color.setHex(0xffe1ee)
+          obj.glow.material.color.setHex(0xff649c)
+          obj.glow.scale.setScalar(size*(5.8+1.1*pulse))
+          obj.target.visible=obj.beam.visible=obj.envelope.visible=true
+          for(const part of [obj.target,obj.beam,obj.envelope])part.material.color.setHex(0xff649c)
+          obj.beam.material.opacity=.48+.45*pulse
+          obj.target.scale.setScalar(1+.2*pulse)
+        }else if(mVal===0){
+          obj.core.material.color.setHex(0x526a8b)
+          obj.glow.material.color.setHex(0x284369)
+          obj.glow.scale.setScalar(size*2.9)
+          obj.target.visible=obj.beam.visible=obj.envelope.visible=false
+        }else{
+          obj.core.material.color.setHex(0x6d404d)
+          obj.glow.material.color.setHex(0x5c303c)
+          obj.glow.scale.setScalar(size*2.5)
+          obj.target.visible=obj.beam.visible=obj.envelope.visible=false
+        }
+        continue
+      }
+      obj.core.material.color.setHex(0xd9fff9)
+      obj.glow.scale.setScalar(size*(active?5.4:4.6))
+      obj.target.visible=obj.beam.visible=obj.envelope.visible=active
+      obj.glow.material.color.setHex(active?colors[e.kind]:(roleGlow[obj.role]||0x26edff))
+      if(active){
+        for(const part of [obj.target,obj.beam,obj.envelope])part.material.color.setHex(colors[e.kind])
+        obj.beam.material.opacity=.38+.45*pulse
+        obj.target.scale.setScalar(1+.18*pulse)
+      }
+    }
+    const links=e.links||[]
+    const bridgeColor=e.kind==='iqft'?0x66e3ff:0xd8a8ff
+    for(let k=0;k<bridges.length;k++){
+      const br=bridges[k]
+      if(k<links.length){
+        const [aid,bid]=links[k]
+        const oa=atoms.get(aid),ob=atoms.get(bid)
+        if(oa&&ob){
+          const a=oa.node.position,b=ob.node.position,d=b.clone().sub(a)
+          br.visible=true
+          br.material.color.setHex(bridgeColor)
+          br.position.lerpVectors(a,b,.5)
+          br.scale.set(1+.65*pulse,Math.max(.01,d.length()),1+.65*pulse)
+          br.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
+          continue
+        }
+      }
+      br.visible=false
+    }
+  }
+  return {group,update,span:Math.max(24,maxAbsX*2+12)}
+}
+let benchModelPromise
+function fetchBenchModel(){
+  if(!benchModelPromise){
+    benchModelPromise=fetch('/bench.json').then(r=>{
+      if(!r.ok)throw Error('无法读取 Blender 模型')
+      return r.json()
+    })
+  }
+  return benchModelPromise
+}
 export async function createViewer(canvas,onPick){
-  const response=await fetch('/bench.json')
-  if(!response.ok)throw Error('无法读取 Blender 模型')
-  const model=await response.json()
+  const model=await fetchBenchModel()
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
   renderer.setPixelRatio(Math.min(devicePixelRatio,2))
   const scene=new T.Scene(),eye=new T.PerspectiveCamera(33,1,.001,400)
@@ -201,12 +332,14 @@ export async function createViewer(canvas,onPick){
   }
   function home(close=false){
     const wide=Math.max(1,1.5/eye.aspect)
+    const sSpan=gate?.span||36
     const [target,delta]=mode==='bench'
       ?close?[V(0,0,0),V(-.157,.195,-.21)]:[V(0,-.124,.16),V(.77,.92,1.02)]
-      :data.sites?close?[V(18.6,0,0),V(6,10,14)]:[V(0,0,0),V(7,32,43)]
+      :data?.shor_layout?close?[V(0,0,0),V(0,sSpan*.42,sSpan*.54)]:[V(0,0,0),V(0,sSpan*.68,sSpan*.86)]
+      :data?.sites?close?[V(18.6,0,0),V(6,10,14)]:[V(0,0,0),V(7,32,43)]
         :[V(0,0,0),V(1.4,5.6,7.5)]
     controls.minDistance=mode==='bench'?.018:1
-    controls.maxDistance=mode==='bench'?6:180
+    controls.maxDistance=mode==='bench'?6:220
     controls.target.copy(target);eye.position.copy(target).addScaledVector(delta,wide)
     controls.update();paint()
   }
@@ -231,7 +364,7 @@ export async function createViewer(canvas,onPick){
       })
     }
     data=d
-    gate=makeGate(d,ev,shapes[model.atom],texture)
+    gate=d.shor_layout?makeShorGate(d,ev,shapes[model.atom],texture):makeGate(d,ev,shapes[model.atom],texture)
     gate.events=ev
     scene.add(gate.group)
     setView(mode);update(0,1,true)

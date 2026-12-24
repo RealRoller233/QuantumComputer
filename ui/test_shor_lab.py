@@ -154,6 +154,33 @@ class ShorLabTest(unittest.TestCase):
             )
         )
         self.assertEqual(clean_rb["rearrangement_mode"], "rb5000_extrapolation")
+        # Apparatus-coupled 6-logical (102-atom) RB5000 preset validation
+        clean_rb_enc = shor_service.check_shor(
+            dict(
+                modulus=21,
+                base=2,
+                counting_qubits=11,
+                qft_architecture="semiclassical_qft",
+                noise_scope="ideal",
+                physics_source="apparatus:rb5000",
+                shots=60,
+                include_encoded_6logical=True,
+            )
+        )
+        self.assertTrue(clean_rb_enc["include_encoded_6logical"])
+        with self.assertRaises(ValueError):
+            shor_service.check_shor(
+                dict(
+                    modulus=21,
+                    base=2,
+                    counting_qubits=11,
+                    qft_architecture="semiclassical_qft",
+                    noise_scope="qft_only",
+                    physics_source="apparatus:rb5000",
+                    shots=60,
+                    include_encoded_6logical=True,
+                )
+            )
 
     def test_http_shor_estimate_run_result_and_scan(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -177,7 +204,9 @@ class ShorLabTest(unittest.TestCase):
                         self.assertEqual(st["version"], "studio-2")
                         self.assertIn("rsa5_21_5plus11", st["shorPresets"])
                         self.assertIn("rsa5_21_upgraded_100atom", st["shorPresets"])
+                        self.assertIn("rsa5_21_rb5000_encoded_6logical", st["shorPresets"])
                         self.assertTrue(any(s["id"] == "ref:ce" for s in st["shorPhysicsSources"]))
+                        self.assertTrue(any(s["id"] == "apparatus:rb5000" for s in st["shorPhysicsSources"]))
                         self.assertTrue(any(s["id"] == "target:course_100atom" for s in st["shorPhysicsSources"]))
 
                     # 2. POST /shor/estimate and /shor/preview

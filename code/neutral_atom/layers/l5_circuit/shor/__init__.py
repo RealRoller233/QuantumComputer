@@ -10,6 +10,16 @@ from .beauregard_sim import (
     validate_beauregard_sim_inputs,
     verify_beauregard_stage_unitary,
 )
+from .ft_architecture import (
+    count_beauregard_nonclifford_gates,
+    estimate_ft_shor21_full_architecture,
+    sample_stim_surface_code_scaling,
+)
+from .nir_array import (
+    compare_850_vs_1055_architectures,
+    compute_far_detuned_trap,
+    evaluate_large_array_architecture,
+)
 from .circuit import (
     continued_fraction_convergents,
     continued_fraction_factor,
@@ -49,13 +59,18 @@ __all__ = [
     "apply_noise_overrides",
     "assess_l1_feasibility",
     "build_shor_rearrangement_grid",
+    "compare_850_vs_1055_architectures",
     "compare_qec_memory_candidates",
     "compile_controlled_modmul_beauregard",
     "compile_shor_gate_budget",
+    "compute_far_detuned_trap",
     "continued_fraction_convergents",
     "continued_fraction_factor",
+    "count_beauregard_nonclifford_gates",
+    "estimate_ft_shor21_full_architecture",
     "estimate_ft_shor_bridge",
     "estimate_shor_resources",
+    "evaluate_large_array_architecture",
     "execute_shor",
     "execute_shor_ideal",
     "inverse_qft_native_ops",
@@ -71,6 +86,7 @@ __all__ = [
     "run_native_shor_rearrangement_benchmark",
     "run_noisy_shor",
     "run_semiclassical_shor",
+    "sample_stim_surface_code_scaling",
     "semiclassical_exact_distribution",
     "simulate_logical_extrapolated_shor",
     "validate_beauregard_sim_inputs",

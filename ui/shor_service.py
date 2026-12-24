@@ -560,6 +560,7 @@ def _run_worker(work_dir: Path) -> None:
 
     # Optional independent 5-patch d=3 logical storage verification (explicitly decoupled from Shor)
     if p["include_five_logical"] and physics_dir is not None:
+        from neutral_atom.layers.l5_circuit.shor.ft_architecture import estimate_ft_shor21_full_architecture
         from neutral_atom.layers.l5_circuit.shor.qec_bridge import (
             compare_qec_memory_candidates,
             estimate_ft_shor_bridge,
@@ -717,6 +718,18 @@ def _run_worker(work_dir: Path) -> None:
             shots_per_distance=120,
             seed=p["seed"] + 80,
         )
+        # Deep FT Shor-21 full architecture ledger (Stim d=3..7 + T-count + 15-to-1 factory + 1055 nm budget)
+        ft_full_arch = estimate_ft_shor21_full_architecture(
+            N=p["modulus"] if p["modulus"] <= 63 else 21,
+            a=p["base"] if p["modulus"] <= 63 else 2,
+            m=p["counting_qubits"] if p["modulus"] <= 63 else 11,
+            p_2q=min(0.002, p_cz_tot) if (is_upgraded_target and p_cz_tot < 0.01) else 0.001,
+            p_1q=float(ext_noise["single_qubit_y_error"]) if is_upgraded_target else 0.0002,
+            p_ro=float(ext_noise["readout_flip_probability"]) if is_upgraded_target else 0.001,
+            p_leak_per_2q=0.0001,
+            stim_shots=min(p["qec_shots"], 1500),
+            seed=p["seed"] + 90,
+        )
         write(
             mem_dir / "summary.json",
             dict(
@@ -737,6 +750,7 @@ def _run_worker(work_dir: Path) -> None:
                 qec_acceptance=qec_accept,
                 transversal_clifford=dict(current=tx_cur, model_conditional_target=tx_tgt),
                 logical_shor_extrapolation=logical_shor_ext,
+                ft_full_architecture=ft_full_arch,
             ),
         )
 
